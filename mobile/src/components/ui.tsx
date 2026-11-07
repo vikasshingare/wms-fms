@@ -4,7 +4,8 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
+  Text as NativeText,
+  TextProps,
   TextInput,
   TextInputProps,
   View,
@@ -17,18 +18,35 @@ import { pretty, Row, shortDate, time } from "../lib/types";
 import { useStore } from "../lib/store";
 
 export const C = {
-  purple: "#663BE5",
-  purpleDark: "#40238B",
-  navy: "#181E41",
-  ink: "#202240",
-  muted: "#85879D",
-  line: "#ECECF4",
-  bg: "#F7F7FC",
-  lavender: "#F0EBFF",
-  green: "#1D9F70",
-  amber: "#C88315",
-  red: "#D55E76",
+  navy: "#090D3B",
+  indigo: "#17105C",
+  purple: "#5825E8",
+  bright: "#743BFF",
+  purpleDark: "#4320B4",
+  lavender: "#F1EDFF",
+  brandLavender: "#B99AFF",
+  ink: "#171936",
+  muted: "#686B85",
+  subtle: "#9294A9",
+  line: "#E7E3F5",
+  bg: "#F8F8FF",
+  green: "#17845E",
+  amber: "#B9780D",
+  blue: "#3672C8",
+  red: "#C64155",
 };
+export function Text(props: TextProps) {
+  const size = StyleSheet.flatten(props.style)?.fontSize;
+  return (
+    <NativeText
+      {...props}
+      style={[
+        props.style,
+        { fontFamily: "Inter", fontSize: typeof size === "number" && size < 12 ? 12 : size || 14 },
+      ]}
+    />
+  );
+}
 export const Icon = ({
   name,
   size = 20,
@@ -48,7 +66,7 @@ export function Logo({
   return (
     <View style={s.logo}>
       <LinearGradient
-        colors={["#A389FF", "#6539E5"]}
+        colors={[C.brandLavender, C.purple]}
         style={[s.logoIcon, small && { width: 34, height: 38 }]}
       >
         <Icon name="box" size={small ? 23 : 35} color="#FFF" />
@@ -83,7 +101,7 @@ export function Header({
 }) {
   return (
     <LinearGradient
-      colors={["#392279", "#623CD0"]}
+      colors={[C.navy, C.indigo]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
     >
@@ -177,24 +195,33 @@ export function Button({
       accessibilityLabel={title}
       disabled={disabled || busy}
       onPress={onPress}
-      style={({ pressed }) => [
-        s.button,
-        secondary ? s.secondary : danger ? { backgroundColor: C.red } : null,
-        (pressed || disabled || busy) && { opacity: 0.65 },
-      ]}
+      style={({ pressed }) => [(pressed || disabled || busy) && { opacity: 0.65 }]}
     >
-      {busy ? (
-        <ActivityIndicator color={secondary ? C.purple : "#FFF"} />
-      ) : (
-        <>
-          {icon && (
-            <Icon name={icon} color={secondary ? C.purple : "#FFF"} size={17} />
-          )}
-          <Text style={[s.buttonText, secondary && { color: C.purple }]}>
-            {title}
-          </Text>
-        </>
-      )}
+      <LinearGradient
+        colors={
+          secondary
+            ? ["#FFFFFF", "#F8F5FF"]
+            : danger
+              ? ["#D34B60", C.red]
+              : [C.bright, C.purple]
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[s.button, secondary && s.secondary]}
+      >
+        {busy ? (
+          <ActivityIndicator color={secondary ? C.purple : "#FFF"} />
+        ) : (
+          <>
+            {icon && (
+              <Icon name={icon} color={secondary ? C.purple : "#FFF"} size={17} />
+            )}
+            <Text style={[s.buttonText, secondary && { color: C.purple }]}>
+              {title}
+            </Text>
+          </>
+        )}
+      </LinearGradient>
     </Pressable>
   );
 }
@@ -206,10 +233,11 @@ export function Field({
     <View style={{ gap: 8 }}>
       {label && <Text style={s.fieldLabel}>{label}</Text>}
       <TextInput
-        placeholderTextColor="#A1A2B4"
+      placeholderTextColor={C.subtle}
         {...props}
         style={[
           s.input,
+          { fontFamily: "Inter" },
           props.multiline && { minHeight: 95, textAlignVertical: "top" },
           props.style,
         ]}
@@ -366,15 +394,15 @@ export const s = StyleSheet.create({
   content: { padding: 22, paddingBottom: 32, gap: 18 },
   header: {
     paddingHorizontal: 24,
-    paddingTop: 22,
-    paddingBottom: 25,
+    paddingTop: 20,
+    paddingBottom: 23,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
   },
   headerBack: { paddingRight: 5, paddingVertical: 4 },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: "700",
     color: "#FFF",
     letterSpacing: -0.4,
@@ -411,13 +439,13 @@ export const s = StyleSheet.create({
     flexDirection: "row",
     gap: 9,
   },
-  buttonText: { color: "#FFF", fontSize: 14, fontWeight: "700" },
+  buttonText: { color: "#FFF", fontSize: 15, fontWeight: "600" },
   secondary: {
     backgroundColor: "#F2EDFF",
     borderWidth: 1,
     borderColor: "#DDD1FF",
   },
-  fieldLabel: { color: C.ink, fontSize: 12, fontWeight: "600" },
+  fieldLabel: { color: C.ink, fontSize: 13, fontWeight: "600" },
   input: {
     minHeight: 49,
     borderWidth: 1,
@@ -433,8 +461,8 @@ export const s = StyleSheet.create({
     backgroundColor: "#FFF",
     borderWidth: 1,
     borderColor: C.line,
-    borderRadius: 15,
-    padding: 17,
+    borderRadius: 16,
+    padding: 18,
     gap: 12,
     boxShadow: "0 3px 12px rgba(37, 25, 88, 0.025)",
   },
@@ -445,21 +473,21 @@ export const s = StyleSheet.create({
     marginTop: 4,
   },
   sectionTitle: {
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: "700",
     color: C.ink,
     letterSpacing: -0.25,
   },
-  link: { fontSize: 12, fontWeight: "600", color: C.purple },
+  link: { fontSize: 13, fontWeight: "600", color: C.purple },
   badge: {
     paddingVertical: 5,
     paddingHorizontal: 8,
     borderRadius: 6,
     alignSelf: "flex-start",
   },
-  badgeText: { fontSize: 10, fontWeight: "700" },
-  body: { fontSize: 13, lineHeight: 20, color: C.muted },
-  small: { fontSize: 11, lineHeight: 17, color: C.muted },
+  badgeText: { fontSize: 11, fontWeight: "600" },
+  body: { fontSize: 14, lineHeight: 22, color: C.muted },
+  small: { fontSize: 12, lineHeight: 18, color: C.muted },
   info: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -468,9 +496,9 @@ export const s = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#F2F1F7",
   },
-  infoLabel: { fontSize: 12, color: C.muted, flex: 1 },
+  infoLabel: { fontSize: 13, color: C.muted, flex: 1 },
   infoValue: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: "600",
     color: C.ink,
     flex: 1.5,

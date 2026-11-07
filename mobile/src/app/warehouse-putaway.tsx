@@ -1,7 +1,17 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Redirect } from "expo-router";
-import { Text, View } from "react-native";
-import { Button, Card, ErrorText, Header, Screen, s } from "../components/ui";
+import {
+  View,
+} from "react-native";
+import {
+  Text,
+  Button,
+  Card,
+  ErrorText,
+  Header,
+  Screen,
+  s,
+} from "../components/ui";
 import { Scanner } from "../components/Scanner";
 import { request } from "../lib/api";
 import { useStore } from "../lib/store";

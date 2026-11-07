@@ -1,6 +1,7 @@
 import React from "react";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { Stack } from "expo-router";
+import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Provider, useStore } from "../lib/store";
@@ -8,11 +9,14 @@ import { C } from "../components/ui";
 
 function Routes() {
   const { ready } = useStore();
+  const [fontsLoaded, fontError] = useFonts({
+    Inter: require("../../assets/fonts/Inter-Variable.ttf"),
+  });
   return (
     <View style={styles.outer}>
       <View style={styles.phone}>
         <StatusBar style="light" />
-        {ready ? (
+        {ready && (fontsLoaded || fontError) ? (
           <Stack
             screenOptions={{
               headerShown: false,

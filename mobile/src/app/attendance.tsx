@@ -1,9 +1,13 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import {
+  StyleSheet,
+  View,
+} from "react-native";
 import { useStore } from "../lib/store";
 import { captureLocation } from "../lib/location";
 import { time } from "../lib/types";
 import {
+  Text,
   Button,
   C,
   Card,

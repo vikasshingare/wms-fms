@@ -20,6 +20,8 @@ try{
  ({pool}=await import('../server/src/db.js'));
  const {migrateInbound}=await import('../server/src/inbound-schema.js');
  await migrateInbound();
+ const {migrateFsm}=await import('../server/src/fsm-schema.js');
+ await migrateFsm();
  console.log('Existing database migrated without replacing application data.');
 }finally{
  if(pool)await pool.end();

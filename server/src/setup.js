@@ -1,4 +1,5 @@
 import {migrateInbound,seedInboundMasters} from './inbound-schema.js';
+import {migrateFsm} from './fsm-schema.js';
 import 'dotenv/config';
 import mysql from 'mysql2/promise';
 import bcrypt from 'bcryptjs';
@@ -22,6 +23,7 @@ await admin.changeUser({database:DB});
 await admin.query("SET time_zone = '+00:00'");
 for (const sql of schema) await admin.query(sql);
 await migrateInbound(admin);
+await migrateFsm(admin);
 const [[existing]]=await admin.query('SELECT COUNT(*) count FROM users');
 if(existing.count){await seedInboundMasters(admin);console.log('Service360 schema ready; existing data preserved.');await admin.end();process.exit(0);}
 const hash=await bcrypt.hash('Service360!',12);

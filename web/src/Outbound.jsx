@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
+import {Search} from 'lucide-react';
 import './outbound.css';
 
 const types={INTERNAL:'Internal WH transfer',EXTERNAL:'External WH transfer',ENGINEER:'Field engineer dispatch'};
@@ -8,6 +9,7 @@ const blankLine=()=>({product_id:'',qty:'',description:''});
 const stateLabel=status=>({DRAFT:'Awaiting pick list',RESERVED:'Awaiting picking',PICKED:'Ready for ship-out',IN_TRANSIT:'Shipped',RECEIVED:'Received',CANCELLED:'Cancelled'}[status]||status);
 const canWrite=data=>data.user?.permissions?.some(p=>p==='*'||p==='warehouse.write');
 const Field=({label,children})=><label className="field"><span>{label}</span>{children}</label>;
+const SearchField=({label,placeholder,value,onChange})=><Field label={label}><div className="table-search outbound-search"><Search size={17} aria-hidden="true"/><input aria-label={label} placeholder={placeholder} value={value} onChange={onChange}/></div></Field>;
 const Button=({children,...props})=><button type="button" className="btn secondary" {...props}>{children}</button>;
 const Intro=({title,children})=><div className="page-intro"><div><div className="eyebrow">WAREHOUSE MANAGEMENT</div><h1>{title}</h1></div><div className="inline-actions">{children}</div></div>;
 const Table=({headers,children})=><div className="table-scroll"><table><thead><tr>{headers.map(header=><th key={header}>{header}</th>)}</tr></thead><tbody>{children}</tbody></table></div>;
@@ -108,7 +110,7 @@ export function Transfers({data,call,refresh,open,setModal}){
   <Intro title="Transfers & dispatch"><Button onClick={()=>open('pick-lists')}>Pick lists</Button><Button onClick={()=>open('gate-ship-out')}>Gate ship-out</Button>{canWrite(data)&&<button className="btn primary" onClick={()=>setCreating(true)}>Create transfer</button>}</Intro>
   {creating&&<TransferForm data={data} call={call} onCancel={()=>setCreating(false)} onSave={async result=>{await refresh();open('pick-lists',result.id)}}/>}
   <section className="panel outbound-form">
-   <Field label="Search transfers"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="STN, order number or location"/></Field>
+   <SearchField label="Search transfers" placeholder="Search by STN number or location" value={search} onChange={e=>setSearch(e.target.value)}/>
    <Table headers={['STN no.','Transfer type','Source','Destination','Quantity','Status','Actions']}>
     {rows.map(row=><tr key={row.id}>
      <td><b>{row.code}</b><small className="cell-sub">{row.outbound?.order_no||'—'}</small></td><td>{types[row.outbound?.type]||'Stock transfer'}</td>
@@ -201,7 +203,7 @@ export function OutboundWork({data,call,refresh,open,id,shipOut}){
    <PickDocument transfer={selected} shipOut={shipOut} products={data.products}/>
   </section>}
   <section className="panel outbound-form">
-   <Field label="Search by STN, order or destination"><input value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/></Field>
+   <SearchField label={shipOut?'Search gate ship-outs':'Search FIFO pick lists'} placeholder="Search by STN number or destination" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/>
    <Table headers={['STN no.','Transfer type','Destination','Date','Status','Actions']}>
     {filtered.slice((current-1)*10,current*10).map(row=><tr key={row.id}><td><b>{row.code}</b></td><td>{types[row.outbound.type]}</td><td>{row.destination_name}</td><td>{row.outbound.gate?.date||row.outbound.order_date}</td><td>{stateLabel(row.status)}</td><td><Button disabled={busy} onClick={()=>open(shipOut?'gate-ship-out':'pick-lists',row.id)}>{shipOut?'View ship-out':'View pick list'}</Button></td></tr>)}
     {!filtered.length&&<tr><td colSpan={6} className="inbound-empty">No matching orders.</td></tr>}

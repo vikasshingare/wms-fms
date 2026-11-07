@@ -5,7 +5,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -23,6 +22,7 @@ import {
   time,
 } from "../../lib/types";
 import {
+  Text,
   Badge,
   Button,
   C,
@@ -57,6 +57,7 @@ export default function WorkOrder() {
     [error, setError] = useState(""),
     [scanner, setScanner] = useState(false),
     [scanFor, setScanFor] = useState("serial"),
+    [deviceSerial, setDeviceSerial] = useState(""),
     [serial, setSerial] = useState(""),
     [oldSerial, setOldSerial] = useState(""),
     [checks, setChecks] = useState<Record<string, boolean>>({}),
@@ -175,8 +176,12 @@ export default function WorkOrder() {
       );
       setNotice(
         r.queued
-          ? "Action saved on device. Sync to update your team."
-          : `${pretty(command)} recorded.`,
+          ? command === "accept"
+            ? "Work order acceptance saved on device. Sync to update your team."
+            : "Action saved on device. Sync to update your team."
+          : command === "accept"
+            ? "Work Order accepted successfully."
+            : `${pretty(command)} recorded.`,
       );
       if (command === "start") setStage(1);
     } catch (e: any) {
@@ -210,6 +215,7 @@ export default function WorkOrder() {
   };
   const validateScan = async (value: string, target = scanFor) => {
     if (target === "old_serial") setOldSerial(value);
+    else if (target === "bank_device") { setDeviceSerial(value); setSerial(value); }
     else setSerial(value);
     setScanMessage("");
     setError("");
@@ -425,6 +431,12 @@ export default function WorkOrder() {
                 <Info label="Customer" value={task.customer_name} />
                 <Info label="Service location" value={task.site_name} />
                 <Info label="Site ID" value={task.site_code} />
+                {task.bank_ticket_no && <>
+                  <Info label="Bank ticket" value={task.bank_ticket_no} />
+                  <Info label="TID" value={task.tid || "Not specified"} />
+                  <Info label="Branch" value={task.branch_code || task.site_code} />
+                  <Info label="State / city" value={[task.state_name,task.city_name].filter(Boolean).join(" / ")} />
+                </>}
                 <Info label="Asset / product" value={task.product_name} />
                 <Info
                   label="Scheduled"
@@ -475,6 +487,16 @@ export default function WorkOrder() {
               )}
               {!isExecution && (
                 <>
+                  {task.bank_ticket_no && needSerial && task.allocated_asset_id && <Card>
+                    <Text style={s.sectionTitle}>Confirm assigned bank device</Text>
+                    <Info label="Allocated serial" value={task.allocated_serial} />
+                    {task.device_confirmed_at ? <Text style={s.body}>Device confirmed. Continue with site service.</Text> : <>
+                      <Field label="Device barcode" value={deviceSerial} onChangeText={setDeviceSerial} autoCapitalize="none" />
+                      <Button title="Scan allocated device" secondary onPress={() => { setScanFor("bank_device"); setScanner(true); }} />
+                      <Button title="Confirm device" disabled={busy || offline || !deviceSerial.trim()} onPress={() => action("confirm_device",{serial:deviceSerial.trim()})} />
+                      {offline && <Text style={s.small}>Reconnect to confirm device custody before starting installation.</Text>}
+                    </>}
+                  </Card>}
                   <ErrorText error={error} />
                   {task.status === "ASSIGNED" ||
                   task.status === "ASSET_PARTS_ALLOCATED" ? (
@@ -520,6 +542,7 @@ export default function WorkOrder() {
                       title="Start service"
                       icon="tool"
                       busy={busy}
+                      disabled={Boolean(task.bank_ticket_no && needSerial && !task.device_confirmed_at)}
                       onPress={() => action("start")}
                     />
                   ) : (

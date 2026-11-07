@@ -48,7 +48,7 @@ CREATE TABLE `activities` (
 
 LOCK TABLES `activities` WRITE;
 /*!40000 ALTER TABLE `activities` DISABLE KEYS */;
-INSERT INTO `activities` VALUES (1,'work_order',1,'ASSIGNED','WO-100245 assigned to Rahul Sharma',1,NULL,'2026-11-05 16:09:15'),(2,'carton',1,'QC_PASSED','MC-000781 passed inbound quality checks',1,NULL,'2026-11-05 16:09:15'),(3,'asn',2,'RECEIVED','GRN created for ASN-000562',1,NULL,'2026-11-05 16:09:15'),(4,'work_order',8,'COMPLETED','WO-100239 completed by Rahul Sharma',1,NULL,'2026-11-05 16:09:15'),(5,'transfer',1,'DISPATCHED','Stock dispatched from North Hub to Rahul Sharma',1,NULL,'2026-11-05 16:09:15'),(6,'return',1,'RETURN_REQUESTED','Return initiated for SN78451245',1,NULL,'2026-11-05 16:09:15');
+INSERT INTO `activities` VALUES (1,'work_order',1,'ASSIGNED','WO-100245 assigned to Rahul Sharma',1,NULL,'2026-11-07 18:02:01'),(2,'carton',1,'QC_PASSED','MC-000781 passed inbound quality checks',1,NULL,'2026-11-07 18:02:01'),(3,'asn',2,'RECEIVED','GRN created for ASN-000562',1,NULL,'2026-11-07 18:02:01'),(4,'work_order',8,'COMPLETED','WO-100239 completed by Rahul Sharma',1,NULL,'2026-11-07 18:02:01'),(5,'transfer',1,'DISPATCHED','Stock dispatched from North Hub to Rahul Sharma',1,NULL,'2026-11-07 18:02:01'),(6,'return',1,'RETURN_REQUESTED','Return initiated for SN78451245',1,NULL,'2026-11-07 18:02:01');
 /*!40000 ALTER TABLE `activities` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -136,7 +136,7 @@ CREATE TABLE `asns` (
 
 LOCK TABLES `asns` WRITE;
 /*!40000 ALTER TABLE `asns` DISABLE KEYS */;
-INSERT INTO `asns` VALUES (1,'ASN-000561','TechSupply Solutions',1,'HO Warehouse',4,4,'QC_PASSED','2026-11-05','2026-11-05 16:09:15',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(2,'ASN-000562','TechSupply Solutions',1,'HO Warehouse',4,4,'RECEIVED','2026-11-05','2026-11-05 16:09:15',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(3,'ASN-000563','TechSupply Solutions',1,'HO Warehouse',4,0,'EXPECTED','2026-11-05','2026-11-05 16:09:15',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+INSERT INTO `asns` VALUES (1,'ASN-000561','TechSupply Solutions',1,'HO Warehouse',4,4,'QC_PASSED','2026-11-07','2026-11-07 18:02:01',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(2,'ASN-000562','TechSupply Solutions',1,'HO Warehouse',4,4,'RECEIVED','2026-11-07','2026-11-07 18:02:01',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL),(3,'ASN-000563','TechSupply Solutions',1,'HO Warehouse',4,0,'EXPECTED','2026-11-07','2026-11-07 18:02:01',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `asns` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -168,7 +168,7 @@ CREATE TABLE `asset_site_assignments` (
 
 LOCK TABLES `asset_site_assignments` WRITE;
 /*!40000 ALTER TABLE `asset_site_assignments` DISABLE KEYS */;
-INSERT INTO `asset_site_assignments` VALUES (1,3,1,NULL,'2026-11-05 16:09:15',NULL),(2,10,1,NULL,'2026-11-05 16:09:15',NULL),(3,4,2,NULL,'2026-11-05 16:09:15',NULL),(4,12,2,NULL,'2026-11-05 16:09:15',NULL),(5,5,3,NULL,'2026-11-05 16:09:15',NULL),(6,6,4,NULL,'2026-11-05 16:09:15',NULL);
+INSERT INTO `asset_site_assignments` VALUES (1,3,1,NULL,'2026-11-07 18:02:01',NULL),(2,10,1,NULL,'2026-11-07 18:02:01',NULL),(3,4,2,NULL,'2026-11-07 18:02:01',NULL),(4,12,2,NULL,'2026-11-07 18:02:01',NULL),(5,5,3,NULL,'2026-11-07 18:02:01',NULL),(6,6,4,NULL,'2026-11-07 18:02:01',NULL);
 /*!40000 ALTER TABLE `asset_site_assignments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -222,7 +222,7 @@ CREATE TABLE `assets` (
 
 LOCK TABLES `assets` WRITE;
 /*!40000 ALTER TABLE `assets` DISABLE KEYS */;
-INSERT INTO `assets` VALUES (1,'SN78451236',1,'ISSUED_TO_ENGINEER','NEW',6,3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(2,'SN78451237',1,'ISSUED_TO_ENGINEER','NEW',6,3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(3,'SN78451238',1,'INSTALLED','NEW',8,NULL,1,1,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(4,'SN78451239',1,'INSTALLED','NEW',9,NULL,2,1,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(5,'SN78451240',1,'INSTALLED','NEW',10,NULL,3,2,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(6,'SN78451241',1,'INSTALLED','NEW',11,NULL,4,3,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(7,'SN78451242',1,'IN_TRANSIT','NEW',4,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(8,'SN78451243',1,'IN_TRANSIT','NEW',4,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(9,'SC20000001',2,'ISSUED_TO_ENGINEER','NEW',6,3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(10,'SC20000002',2,'INSTALLED','NEW',8,NULL,1,1,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(11,'SC20000003',2,'AVAILABLE','NEW',3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(12,'TP80000001',3,'INSTALLED','NEW',9,NULL,2,1,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(13,'SN78451244',1,'ISSUED_TO_ENGINEER','NEW',7,4,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(14,'SN78451245',1,'RETURNED_TO_ENGINEER','NEW',6,3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(15,'SN78451246',1,'REPAIR','NEW',13,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(16,'SN-STOCK-0001',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(17,'SN-STOCK-0002',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(18,'SN-STOCK-0003',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(19,'SN-STOCK-0004',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(20,'SN-STOCK-0005',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(21,'SN-STOCK-0006',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(22,'SN-STOCK-0007',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(23,'SN-STOCK-0008',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(24,'SN-STOCK-0009',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(25,'SN-STOCK-0010',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(26,'SN-STOCK-0011',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(27,'SN-STOCK-0012',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(28,'SN-STOCK-0013',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(29,'SN-STOCK-0014',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(30,'SN-STOCK-0015',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(31,'SN-STOCK-0016',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(32,'SN-STOCK-0017',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(33,'SN-STOCK-0018',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(34,'SN-STOCK-0019',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(35,'SN-STOCK-0020',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(36,'POS-111-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,2,1,2,1,1,'GRN-000341','2026-11-05 16:09:15','2026-11-05 16:09:15'),(37,'POS-112-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,2,1,2,1,1,'GRN-000341','2026-11-05 16:09:15','2026-11-05 16:09:15'),(38,'POS-121-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,3,1,3,1,1,'GRN-000341','2026-11-05 16:09:15','2026-11-05 16:09:15'),(39,'POS-122-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,3,1,3,1,1,'GRN-000341','2026-11-05 16:09:15','2026-11-05 16:09:15'),(40,'POS-211-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,5,4,5,4,2,'GRN-000342','2026-11-05 16:09:15','2026-11-05 16:09:15'),(41,'POS-212-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,5,4,5,4,2,'GRN-000342','2026-11-05 16:09:15','2026-11-05 16:09:15'),(42,'POS-221-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,6,4,6,4,2,'GRN-000342','2026-11-05 16:09:15','2026-11-05 16:09:15'),(43,'POS-222-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,6,4,6,4,2,'GRN-000342','2026-11-05 16:09:15','2026-11-05 16:09:15'),(44,'POS-311-2026',1,'EXPECTED','NEW',1,NULL,NULL,NULL,8,7,8,7,3,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(45,'POS-312-2026',1,'EXPECTED','NEW',1,NULL,NULL,NULL,8,7,8,7,3,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(46,'POS-321-2026',1,'EXPECTED','NEW',1,NULL,NULL,NULL,9,7,9,7,3,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15'),(47,'POS-322-2026',1,'EXPECTED','NEW',1,NULL,NULL,NULL,9,7,9,7,3,NULL,'2026-11-05 16:09:15','2026-11-05 16:09:15');
+INSERT INTO `assets` VALUES (1,'SN78451236',1,'ISSUED_TO_ENGINEER','NEW',6,3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(2,'SN78451237',1,'ISSUED_TO_ENGINEER','NEW',6,3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(3,'SN78451238',1,'INSTALLED','NEW',8,NULL,1,1,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(4,'SN78451239',1,'INSTALLED','NEW',9,NULL,2,1,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(5,'SN78451240',1,'INSTALLED','NEW',10,NULL,3,2,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(6,'SN78451241',1,'INSTALLED','NEW',11,NULL,4,3,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(7,'SN78451242',1,'IN_TRANSIT','NEW',4,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(8,'SN78451243',1,'IN_TRANSIT','NEW',4,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(9,'SC20000001',2,'ISSUED_TO_ENGINEER','NEW',6,3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(10,'SC20000002',2,'INSTALLED','NEW',8,NULL,1,1,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(11,'SC20000003',2,'AVAILABLE','NEW',3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(12,'TP80000001',3,'INSTALLED','NEW',9,NULL,2,1,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(13,'SN78451244',1,'ISSUED_TO_ENGINEER','NEW',7,4,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(14,'SN78451245',1,'RETURNED_TO_ENGINEER','NEW',6,3,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(15,'SN78451246',1,'REPAIR','NEW',13,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(16,'SN-STOCK-0001',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(17,'SN-STOCK-0002',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(18,'SN-STOCK-0003',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(19,'SN-STOCK-0004',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(20,'SN-STOCK-0005',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(21,'SN-STOCK-0006',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(22,'SN-STOCK-0007',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(23,'SN-STOCK-0008',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(24,'SN-STOCK-0009',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(25,'SN-STOCK-0010',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(26,'SN-STOCK-0011',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(27,'SN-STOCK-0012',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(28,'SN-STOCK-0013',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(29,'SN-STOCK-0014',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(30,'SN-STOCK-0015',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(31,'SN-STOCK-0016',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(32,'SN-STOCK-0017',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(33,'SN-STOCK-0018',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(34,'SN-STOCK-0019',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(35,'SN-STOCK-0020',1,'AVAILABLE','NEW',2,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(36,'POS-111-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,2,1,2,1,1,'GRN-000341','2026-11-07 18:02:01','2026-11-07 18:02:01'),(37,'POS-112-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,2,1,2,1,1,'GRN-000341','2026-11-07 18:02:01','2026-11-07 18:02:01'),(38,'POS-121-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,3,1,3,1,1,'GRN-000341','2026-11-07 18:02:01','2026-11-07 18:02:01'),(39,'POS-122-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,3,1,3,1,1,'GRN-000341','2026-11-07 18:02:01','2026-11-07 18:02:01'),(40,'POS-211-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,5,4,5,4,2,'GRN-000342','2026-11-07 18:02:01','2026-11-07 18:02:01'),(41,'POS-212-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,5,4,5,4,2,'GRN-000342','2026-11-07 18:02:01','2026-11-07 18:02:01'),(42,'POS-221-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,6,4,6,4,2,'GRN-000342','2026-11-07 18:02:01','2026-11-07 18:02:01'),(43,'POS-222-2026',1,'RECEIVED','NEW',1,NULL,NULL,NULL,6,4,6,4,2,'GRN-000342','2026-11-07 18:02:01','2026-11-07 18:02:01'),(44,'POS-311-2026',1,'EXPECTED','NEW',1,NULL,NULL,NULL,8,7,8,7,3,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(45,'POS-312-2026',1,'EXPECTED','NEW',1,NULL,NULL,NULL,8,7,8,7,3,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(46,'POS-321-2026',1,'EXPECTED','NEW',1,NULL,NULL,NULL,9,7,9,7,3,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01'),(47,'POS-322-2026',1,'EXPECTED','NEW',1,NULL,NULL,NULL,9,7,9,7,3,NULL,'2026-11-07 18:02:01','2026-11-07 18:02:01');
 /*!40000 ALTER TABLE `assets` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -285,6 +285,39 @@ CREATE TABLE `auth_sessions` (
 LOCK TABLES `auth_sessions` WRITE;
 /*!40000 ALTER TABLE `auth_sessions` DISABLE KEYS */;
 /*!40000 ALTER TABLE `auth_sessions` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `bank_import_batches`
+--
+
+DROP TABLE IF EXISTS `bank_import_batches`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `bank_import_batches` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `customer_id` int NOT NULL,
+  `filename` varchar(180) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `row_count` int NOT NULL,
+  `created_count` int NOT NULL DEFAULT '0',
+  `existing_count` int NOT NULL DEFAULT '0',
+  `created_by` int NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `customer_id` (`customer_id`),
+  KEY `created_by` (`created_by`),
+  CONSTRAINT `bank_import_batches_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
+  CONSTRAINT `bank_import_batches_ibfk_2` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `bank_import_batches`
+--
+
+LOCK TABLES `bank_import_batches` WRITE;
+/*!40000 ALTER TABLE `bank_import_batches` DISABLE KEYS */;
+/*!40000 ALTER TABLE `bank_import_batches` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -405,6 +438,7 @@ CREATE TABLE `customers` (
   `phone` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `sla_hours` int NOT NULL DEFAULT '48',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `organization_type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'CUSTOMER',
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -416,7 +450,7 @@ CREATE TABLE `customers` (
 
 LOCK TABLES `customers` WRITE;
 /*!40000 ALTER TABLE `customers` DISABLE KEYS */;
-INSERT INTO `customers` VALUES (1,'CUS-001','ACME Retail Pvt. Ltd.','Retail','John Mathew','john@acme.example','+91 98765 43210',48,'2026-11-05 16:09:15'),(2,'CUS-002','Delta Electronics','Electronics','Meera Shah','meera@delta.example','+91 98765 43211',24,'2026-11-05 16:09:15'),(3,'CUS-003','City Mart','Retail','Vikram Rao','vikram@citymart.example','+91 98765 43212',48,'2026-11-05 16:09:15');
+INSERT INTO `customers` VALUES (1,'CUS-001','ACME Retail Pvt. Ltd.','Retail','John Mathew','john@acme.example','+91 98765 43210',48,'2026-11-07 18:02:01','CUSTOMER'),(2,'CUS-002','Delta Electronics','Electronics','Meera Shah','meera@delta.example','+91 98765 43211',24,'2026-11-07 18:02:01','CUSTOMER'),(3,'CUS-003','City Mart','Retail','Vikram Rao','vikram@citymart.example','+91 98765 43212',48,'2026-11-07 18:02:01','CUSTOMER');
 /*!40000 ALTER TABLE `customers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -450,6 +484,131 @@ CREATE TABLE `evidence` (
 LOCK TABLES `evidence` WRITE;
 /*!40000 ALTER TABLE `evidence` DISABLE KEYS */;
 /*!40000 ALTER TABLE `evidence` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `fsm_fse_profiles`
+--
+
+DROP TABLE IF EXISTS `fsm_fse_profiles`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `fsm_fse_profiles` (
+  `user_id` int NOT NULL,
+  `state_id` int NOT NULL,
+  `city_id` int NOT NULL,
+  `region_id` int NOT NULL,
+  PRIMARY KEY (`user_id`),
+  KEY `state_id` (`state_id`),
+  KEY `city_id` (`city_id`),
+  KEY `region_id` (`region_id`),
+  CONSTRAINT `fsm_fse_profiles_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `fsm_fse_profiles_ibfk_2` FOREIGN KEY (`state_id`) REFERENCES `service_states` (`id`),
+  CONSTRAINT `fsm_fse_profiles_ibfk_3` FOREIGN KEY (`city_id`) REFERENCES `service_cities` (`id`),
+  CONSTRAINT `fsm_fse_profiles_ibfk_4` FOREIGN KEY (`region_id`) REFERENCES `fsm_masters` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `fsm_fse_profiles`
+--
+
+LOCK TABLES `fsm_fse_profiles` WRITE;
+/*!40000 ALTER TABLE `fsm_fse_profiles` DISABLE KEYS */;
+/*!40000 ALTER TABLE `fsm_fse_profiles` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `fsm_masters`
+--
+
+DROP TABLE IF EXISTS `fsm_masters`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `fsm_masters` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `kind` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `code` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(180) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `state_id` int DEFAULT NULL,
+  `city_id` int DEFAULT NULL,
+  `customer_id` int DEFAULT NULL,
+  `parent_id` int DEFAULT NULL,
+  `product_id` int DEFAULT NULL,
+  `location_id` int DEFAULT NULL,
+  `address` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `pincode` varchar(6) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `contact_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `fsm_kind_code` (`kind`,`code`),
+  KEY `state_id` (`state_id`),
+  KEY `city_id` (`city_id`),
+  KEY `customer_id` (`customer_id`),
+  KEY `parent_id` (`parent_id`),
+  KEY `product_id` (`product_id`),
+  KEY `location_id` (`location_id`),
+  CONSTRAINT `fsm_masters_ibfk_1` FOREIGN KEY (`state_id`) REFERENCES `service_states` (`id`),
+  CONSTRAINT `fsm_masters_ibfk_2` FOREIGN KEY (`city_id`) REFERENCES `service_cities` (`id`),
+  CONSTRAINT `fsm_masters_ibfk_3` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
+  CONSTRAINT `fsm_masters_ibfk_4` FOREIGN KEY (`parent_id`) REFERENCES `fsm_masters` (`id`),
+  CONSTRAINT `fsm_masters_ibfk_5` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`),
+  CONSTRAINT `fsm_masters_ibfk_6` FOREIGN KEY (`location_id`) REFERENCES `locations` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `fsm_masters`
+--
+
+LOCK TABLES `fsm_masters` WRITE;
+/*!40000 ALTER TABLE `fsm_masters` DISABLE KEYS */;
+/*!40000 ALTER TABLE `fsm_masters` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `fsm_ticket_links`
+--
+
+DROP TABLE IF EXISTS `fsm_ticket_links`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `fsm_ticket_links` (
+  `work_order_id` int NOT NULL,
+  `customer_id` int NOT NULL,
+  `terminal_id` int DEFAULT NULL,
+  `import_batch_id` int DEFAULT NULL,
+  `bank_ticket_no` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `payload_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `remark_id` int DEFAULT NULL,
+  `client_id` int DEFAULT NULL,
+  `device_confirmed_at` datetime DEFAULT NULL,
+  `device_confirmed_by` int DEFAULT NULL,
+  `confirmed_asset_id` int DEFAULT NULL,
+  PRIMARY KEY (`work_order_id`),
+  UNIQUE KEY `bank_ticket_reference` (`customer_id`,`bank_ticket_no`),
+  KEY `terminal_id` (`terminal_id`),
+  KEY `import_batch_id` (`import_batch_id`),
+  KEY `remark_id` (`remark_id`),
+  KEY `client_id` (`client_id`),
+  CONSTRAINT `fsm_ticket_links_ibfk_1` FOREIGN KEY (`work_order_id`) REFERENCES `work_orders` (`id`),
+  CONSTRAINT `fsm_ticket_links_ibfk_2` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
+  CONSTRAINT `fsm_ticket_links_ibfk_3` FOREIGN KEY (`terminal_id`) REFERENCES `service_terminals` (`id`),
+  CONSTRAINT `fsm_ticket_links_ibfk_4` FOREIGN KEY (`import_batch_id`) REFERENCES `bank_import_batches` (`id`),
+  CONSTRAINT `fsm_ticket_links_ibfk_5` FOREIGN KEY (`remark_id`) REFERENCES `fsm_masters` (`id`),
+  CONSTRAINT `fsm_ticket_links_ibfk_6` FOREIGN KEY (`client_id`) REFERENCES `fsm_masters` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `fsm_ticket_links`
+--
+
+LOCK TABLES `fsm_ticket_links` WRITE;
+/*!40000 ALTER TABLE `fsm_ticket_links` DISABLE KEYS */;
+/*!40000 ALTER TABLE `fsm_ticket_links` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -545,7 +704,7 @@ CREATE TABLE `inbound_masters` (
 
 LOCK TABLES `inbound_masters` WRITE;
 /*!40000 ALTER TABLE `inbound_masters` DISABLE KEYS */;
-INSERT INTO `inbound_masters` (`id`, `kind`, `code`, `name`, `warehouse_id`, `parent_id`, `location_id`, `product_id`, `city`, `address`, `region`, `capacity`, `units_per_inner`, `inners_per_master`, `items`, `active`, `created_at`, `location_type`) VALUES (1,'WAREHOUSE','HO-WH','HO Warehouse',NULL,NULL,1,NULL,NULL,NULL,'Central',NULL,NULL,NULL,NULL,1,'2026-11-05 16:09:15',NULL),(2,'ZONE','HO-STORAGE','Storage zone',1,NULL,NULL,NULL,NULL,NULL,'Central',NULL,NULL,NULL,NULL,1,'2026-11-05 16:09:15',NULL),(3,'PALLET','A-01-01','HO Warehouse · Bin A-01-01',1,2,2,NULL,NULL,NULL,'Central',200,NULL,NULL,NULL,1,'2026-11-05 16:09:15','BIN'),(4,'PALLET','A-01-02','HO Warehouse · Bin A-01-02',1,2,3,NULL,NULL,NULL,'Central',200,NULL,NULL,NULL,1,'2026-11-05 16:09:15','BIN'),(5,'PALLET','B-01-01','HO Warehouse · Bin B-01-01',1,2,14,NULL,NULL,NULL,'Central',200,NULL,NULL,NULL,1,'2026-11-05 16:09:15','BIN'),(6,'MATERIAL_SOURCE','SUPPLIER','Supplier / purchase receipt',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-05 16:09:15',NULL),(7,'MATERIAL_SOURCE','STN','Stock transfer note',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-05 16:09:15',NULL),(8,'MATERIAL_SOURCE','CUSTOMER_RETURN','Customer return',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-05 16:09:15',NULL),(9,'TRANSPORT','ROAD','Road',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-05 16:09:15',NULL),(10,'TRANSPORT','AIR','Air',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-05 16:09:15',NULL),(11,'TRANSPORT','SEA','Sea',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-05 16:09:15',NULL),(12,'TRANSPORT','RAIL','Rail',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-05 16:09:15',NULL);
+INSERT INTO `inbound_masters` (`id`, `kind`, `code`, `name`, `warehouse_id`, `parent_id`, `location_id`, `product_id`, `city`, `address`, `region`, `capacity`, `units_per_inner`, `inners_per_master`, `items`, `active`, `created_at`, `location_type`) VALUES (1,'WAREHOUSE','HO-WH','HO Warehouse',NULL,NULL,1,NULL,NULL,NULL,'Central',NULL,NULL,NULL,NULL,1,'2026-11-07 18:02:01',NULL),(2,'ZONE','HO-STORAGE','Storage zone',1,NULL,NULL,NULL,NULL,NULL,'Central',NULL,NULL,NULL,NULL,1,'2026-11-07 18:02:01',NULL),(3,'PALLET','A-01-01','HO Warehouse · Bin A-01-01',1,2,2,NULL,NULL,NULL,'Central',200,NULL,NULL,NULL,1,'2026-11-07 18:02:01','BIN'),(4,'PALLET','A-01-02','HO Warehouse · Bin A-01-02',1,2,3,NULL,NULL,NULL,'Central',200,NULL,NULL,NULL,1,'2026-11-07 18:02:01','BIN'),(5,'PALLET','B-01-01','HO Warehouse · Bin B-01-01',1,2,14,NULL,NULL,NULL,'Central',200,NULL,NULL,NULL,1,'2026-11-07 18:02:01','BIN'),(6,'MATERIAL_SOURCE','SUPPLIER','Supplier / purchase receipt',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-07 18:02:01',NULL),(7,'MATERIAL_SOURCE','STN','Stock transfer note',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-07 18:02:01',NULL),(8,'MATERIAL_SOURCE','CUSTOMER_RETURN','Customer return',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-07 18:02:01',NULL),(9,'TRANSPORT','ROAD','Road',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-07 18:02:01',NULL),(10,'TRANSPORT','AIR','Air',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-07 18:02:01',NULL),(11,'TRANSPORT','SEA','Sea',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-07 18:02:01',NULL),(12,'TRANSPORT','RAIL','Rail',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,1,'2026-11-07 18:02:01',NULL);
 /*!40000 ALTER TABLE `inbound_masters` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -614,7 +773,7 @@ CREATE TABLE `movements` (
 
 LOCK TABLES `movements` WRITE;
 /*!40000 ALTER TABLE `movements` DISABLE KEYS */;
-INSERT INTO `movements` VALUES (1,1,NULL,NULL,6,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(2,2,NULL,NULL,6,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(3,3,NULL,NULL,8,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(4,4,NULL,NULL,9,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(5,5,NULL,NULL,10,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(6,6,NULL,NULL,11,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(7,7,NULL,NULL,4,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(8,8,NULL,NULL,4,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(9,9,NULL,NULL,6,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(10,10,NULL,NULL,8,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(11,11,NULL,NULL,3,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(12,12,NULL,NULL,9,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(13,13,NULL,NULL,7,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(14,14,NULL,NULL,6,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(15,15,NULL,NULL,13,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(16,16,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(17,17,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(18,18,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(19,19,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(20,20,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(21,21,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(22,22,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(23,23,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(24,24,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(25,25,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(26,26,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(27,27,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(28,28,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(29,29,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(30,30,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(31,31,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(32,32,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(33,33,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(34,34,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(35,35,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(36,36,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(37,37,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(38,38,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(39,39,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(40,40,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(41,41,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(42,42,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15'),(43,43,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-05 16:09:15');
+INSERT INTO `movements` VALUES (1,1,NULL,NULL,6,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(2,2,NULL,NULL,6,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(3,3,NULL,NULL,8,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(4,4,NULL,NULL,9,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(5,5,NULL,NULL,10,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(6,6,NULL,NULL,11,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(7,7,NULL,NULL,4,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(8,8,NULL,NULL,4,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(9,9,NULL,NULL,6,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(10,10,NULL,NULL,8,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(11,11,NULL,NULL,3,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(12,12,NULL,NULL,9,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(13,13,NULL,NULL,7,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(14,14,NULL,NULL,6,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(15,15,NULL,NULL,13,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(16,16,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(17,17,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(18,18,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(19,19,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(20,20,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(21,21,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(22,22,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(23,23,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(24,24,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(25,25,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(26,26,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(27,27,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(28,28,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(29,29,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(30,30,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(31,31,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(32,32,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(33,33,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(34,34,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(35,35,NULL,NULL,2,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(36,36,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(37,37,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(38,38,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(39,39,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(40,40,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(41,41,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(42,42,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01'),(43,43,NULL,NULL,1,'OPENING_BALANCE','seed',NULL,1,'Seeded local demonstration inventory','2026-11-07 18:02:01');
 /*!40000 ALTER TABLE `movements` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -670,7 +829,7 @@ CREATE TABLE `products` (
 
 LOCK TABLES `products` WRITE;
 /*!40000 ALTER TABLE `products` DISABLE KEYS */;
-INSERT INTO `products` VALUES (1,'POS-PRO-X1','POS Terminal','Pro X1','Devices',1,2,2,'2026-11-05 16:09:15'),(2,'SCAN-S200','Barcode Scanner','S200','Devices',1,2,2,'2026-11-05 16:09:15'),(3,'PRINT-T80','Thermal Printer','T80','Accessories',1,2,2,'2026-11-05 16:09:15');
+INSERT INTO `products` VALUES (1,'POS-PRO-X1','POS Terminal','Pro X1','Devices',1,2,2,'2026-11-07 18:02:01'),(2,'SCAN-S200','Barcode Scanner','S200','Devices',1,2,2,'2026-11-07 18:02:01'),(3,'PRINT-T80','Thermal Printer','T80','Accessories',1,2,2,'2026-11-07 18:02:01');
 /*!40000 ALTER TABLE `products` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -781,7 +940,7 @@ CREATE TABLE `return_records` (
 
 LOCK TABLES `return_records` WRITE;
 /*!40000 ALTER TABLE `return_records` DISABLE KEYS */;
-INSERT INTO `return_records` VALUES (1,'RT-000032',14,6,4,'Screen damage reported at customer site','DAMAGED','AWAITING_RECEIPT',NULL,3,'2026-11-05 16:09:15',NULL),(2,'RT-000031',15,4,13,'Power supply fault','DAMAGED','REPAIR',NULL,1,'2026-11-05 16:09:15',NULL);
+INSERT INTO `return_records` VALUES (1,'RT-000032',14,6,4,'Screen damage reported at customer site','DAMAGED','AWAITING_RECEIPT',NULL,3,'2026-11-07 18:02:01',NULL),(2,'RT-000031',15,4,13,'Power supply fault','DAMAGED','REPAIR',NULL,1,'2026-11-07 18:02:01',NULL);
 /*!40000 ALTER TABLE `return_records` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -813,6 +972,107 @@ LOCK TABLES `security_audit` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `service_cities`
+--
+
+DROP TABLE IF EXISTS `service_cities`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `service_cities` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `state_id` int NOT NULL,
+  `code` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `city_state_code` (`state_id`,`code`),
+  UNIQUE KEY `city_state_name` (`state_id`,`name`),
+  CONSTRAINT `service_cities_ibfk_1` FOREIGN KEY (`state_id`) REFERENCES `service_states` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `service_cities`
+--
+
+LOCK TABLES `service_cities` WRITE;
+/*!40000 ALTER TABLE `service_cities` DISABLE KEYS */;
+/*!40000 ALTER TABLE `service_cities` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `service_states`
+--
+
+DROP TABLE IF EXISTS `service_states`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `service_states` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `code` varchar(12) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `code` (`code`),
+  UNIQUE KEY `name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `service_states`
+--
+
+LOCK TABLES `service_states` WRITE;
+/*!40000 ALTER TABLE `service_states` DISABLE KEYS */;
+/*!40000 ALTER TABLE `service_states` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `service_terminals`
+--
+
+DROP TABLE IF EXISTS `service_terminals`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `service_terminals` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `customer_id` int NOT NULL,
+  `site_id` int NOT NULL,
+  `tid` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `asset_id` int DEFAULT NULL,
+  `machine_type_id` int DEFAULT NULL,
+  `model_id` int DEFAULT NULL,
+  `service_provider_id` int DEFAULT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `bank_tid` (`customer_id`,`tid`),
+  KEY `site_id` (`site_id`),
+  KEY `asset_id` (`asset_id`),
+  KEY `machine_type_id` (`machine_type_id`),
+  KEY `model_id` (`model_id`),
+  KEY `service_provider_id` (`service_provider_id`),
+  CONSTRAINT `service_terminals_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
+  CONSTRAINT `service_terminals_ibfk_2` FOREIGN KEY (`site_id`) REFERENCES `sites` (`id`),
+  CONSTRAINT `service_terminals_ibfk_3` FOREIGN KEY (`asset_id`) REFERENCES `assets` (`id`),
+  CONSTRAINT `service_terminals_ibfk_4` FOREIGN KEY (`machine_type_id`) REFERENCES `fsm_masters` (`id`),
+  CONSTRAINT `service_terminals_ibfk_5` FOREIGN KEY (`model_id`) REFERENCES `fsm_masters` (`id`),
+  CONSTRAINT `service_terminals_ibfk_6` FOREIGN KEY (`service_provider_id`) REFERENCES `fsm_masters` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `service_terminals`
+--
+
+LOCK TABLES `service_terminals` WRITE;
+/*!40000 ALTER TABLE `service_terminals` DISABLE KEYS */;
+/*!40000 ALTER TABLE `service_terminals` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `sites`
 --
 
@@ -833,12 +1093,27 @@ CREATE TABLE `sites` (
   `longitude` decimal(10,7) DEFAULT NULL,
   `geofence_radius` int DEFAULT '500',
   `location_id` int NOT NULL,
+  `state_id` int DEFAULT NULL,
+  `city_id` int DEFAULT NULL,
+  `branch_code` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `pincode` varchar(6) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `region_id` int DEFAULT NULL,
+  `client_id` int DEFAULT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`),
-  KEY `customer_id` (`customer_id`),
+  UNIQUE KEY `bank_branch_code` (`customer_id`,`branch_code`),
   KEY `location_id` (`location_id`),
+  KEY `sites_state_fk` (`state_id`),
+  KEY `sites_city_fk` (`city_id`),
+  KEY `sites_region_fk` (`region_id`),
+  KEY `sites_client_fk` (`client_id`),
+  CONSTRAINT `sites_city_fk` FOREIGN KEY (`city_id`) REFERENCES `service_cities` (`id`),
+  CONSTRAINT `sites_client_fk` FOREIGN KEY (`client_id`) REFERENCES `fsm_masters` (`id`),
   CONSTRAINT `sites_ibfk_1` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
-  CONSTRAINT `sites_ibfk_2` FOREIGN KEY (`location_id`) REFERENCES `locations` (`id`)
+  CONSTRAINT `sites_ibfk_2` FOREIGN KEY (`location_id`) REFERENCES `locations` (`id`),
+  CONSTRAINT `sites_region_fk` FOREIGN KEY (`region_id`) REFERENCES `fsm_masters` (`id`),
+  CONSTRAINT `sites_state_fk` FOREIGN KEY (`state_id`) REFERENCES `service_states` (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -848,7 +1123,7 @@ CREATE TABLE `sites` (
 
 LOCK TABLES `sites` WRITE;
 /*!40000 ALTER TABLE `sites` DISABLE KEYS */;
-INSERT INTO `sites` VALUES (1,'SIT-00045','ABC Retail Store',1,'24, MG Road, Connaught Place','New Delhi','North','Amit Kapoor','+91 98765 41001',28.6315000,77.2167000,500,8),(2,'SIT-00046','ACME Flagship Store',1,'18, Sector 18 Market','Noida','North','Anita Singh','+91 98765 41002',28.5706000,77.3272000,500,9),(3,'SIT-00047','Delta Electronics',2,'45, Residency Road','Bengaluru','South','Meera Shah','+91 98765 41003',12.9716000,77.5946000,500,10),(4,'SIT-00048','City Mart',3,'72, Civil Lines','New Delhi','North','Vikram Rao','+91 98765 41004',28.6833000,77.2264000,500,11);
+INSERT INTO `sites` VALUES (1,'SIT-00045','ABC Retail Store',1,'24, MG Road, Connaught Place','New Delhi','North','Amit Kapoor','+91 98765 41001',28.6315000,77.2167000,500,8,NULL,NULL,NULL,NULL,NULL,NULL,1),(2,'SIT-00046','ACME Flagship Store',1,'18, Sector 18 Market','Noida','North','Anita Singh','+91 98765 41002',28.5706000,77.3272000,500,9,NULL,NULL,NULL,NULL,NULL,NULL,1),(3,'SIT-00047','Delta Electronics',2,'45, Residency Road','Bengaluru','South','Meera Shah','+91 98765 41003',12.9716000,77.5946000,500,10,NULL,NULL,NULL,NULL,NULL,NULL,1),(4,'SIT-00048','City Mart',3,'72, Civil Lines','New Delhi','North','Vikram Rao','+91 98765 41004',28.6833000,77.2264000,500,11,NULL,NULL,NULL,NULL,NULL,NULL,1);
 /*!40000 ALTER TABLE `sites` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -973,7 +1248,7 @@ CREATE TABLE `transfers` (
 
 LOCK TABLES `transfers` WRITE;
 /*!40000 ALTER TABLE `transfers` DISABLE KEYS */;
-INSERT INTO `transfers` VALUES (1,'ST-000084',4,6,'IN_TRANSIT','[7, 8]',1,'2026-11-05 16:09:15',NULL,NULL,NULL);
+INSERT INTO `transfers` VALUES (1,'ST-000084',4,6,'IN_TRANSIT','[7, 8]',1,'2026-11-07 18:02:01',NULL,NULL,NULL);
 /*!40000 ALTER TABLE `transfers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1032,7 +1307,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Alex Morgan','admin@service360.local','$2b$12$J8tXOIABSh5DfMV5Dw/qO.Xv8j5OX.gssTEahLrKi38H3QHMtK3AW','admin',NULL,NULL,'All','Operations'),(2,'John Mathew','customer@service360.local','$2b$12$J8tXOIABSh5DfMV5Dw/qO.Xv8j5OX.gssTEahLrKi38H3QHMtK3AW','customer',1,NULL,'North',NULL),(3,'Rahul Sharma','rahul@service360.local','$2b$12$J8tXOIABSh5DfMV5Dw/qO.Xv8j5OX.gssTEahLrKi38H3QHMtK3AW','engineer',NULL,6,'North','Installation, Service, Replacement'),(4,'Priya Nair','priya@service360.local','$2b$12$J8tXOIABSh5DfMV5Dw/qO.Xv8j5OX.gssTEahLrKi38H3QHMtK3AW','engineer',NULL,7,'South','Installation, Service, Inspection');
+INSERT INTO `users` VALUES (1,'Alex Morgan','admin@service360.local','$2b$12$gajCJPz/zgmEEmO46qtxSOcf56psjBMsx2IQnswHmMLMr1AkMOS6.','admin',NULL,NULL,'All','Operations'),(2,'John Mathew','customer@service360.local','$2b$12$gajCJPz/zgmEEmO46qtxSOcf56psjBMsx2IQnswHmMLMr1AkMOS6.','customer',1,NULL,'North',NULL),(3,'Rahul Sharma','rahul@service360.local','$2b$12$gajCJPz/zgmEEmO46qtxSOcf56psjBMsx2IQnswHmMLMr1AkMOS6.','engineer',NULL,6,'North','Installation, Service, Replacement'),(4,'Priya Nair','priya@service360.local','$2b$12$gajCJPz/zgmEEmO46qtxSOcf56psjBMsx2IQnswHmMLMr1AkMOS6.','engineer',NULL,7,'South','Installation, Service, Inspection');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1089,7 +1364,7 @@ CREATE TABLE `work_orders` (
 
 LOCK TABLES `work_orders` WRITE;
 /*!40000 ALTER TABLE `work_orders` DISABLE KEYS */;
-INSERT INTO `work_orders` VALUES (1,'WO-100245','Installation','ASSIGNED','High','Install a new POS terminal at checkout','Install a new POS terminal at checkout',1,1,3,NULL,1,1,'2026-11-05 10:00:00','2026-11-07 16:09:15','2026-11-05 16:09:15',NULL,NULL,'[]','[]',NULL,1),(2,'WO-100246','Service','IN_PROGRESS','High','Payment terminal intermittently disconnects','Payment terminal intermittently disconnects',3,4,3,6,NULL,1,'2026-11-05 13:00:00','2026-11-07 16:09:15','2026-11-05 16:09:15',NULL,NULL,'[]','[]',NULL,1),(3,'WO-100247','De-installation','ASSIGNED','Medium','Remove terminal from the old service counter','Remove terminal from the old service counter',2,3,3,5,NULL,1,'2026-11-05 15:30:00','2026-11-07 16:09:15','2026-11-05 16:09:15',NULL,NULL,'[]','[]',NULL,1),(4,'WO-100248','Replacement','ASSIGNED','High','Replace damaged checkout terminal','Replace damaged checkout terminal',1,2,3,4,2,1,'2026-11-05 16:00:00','2026-11-07 16:09:15','2026-11-05 16:09:15',NULL,NULL,'[]','[]',NULL,1),(5,'WO-100249','Preventive Maintenance','CREATED','Low','Quarterly equipment health check','Quarterly equipment health check',1,1,NULL,3,NULL,1,'2026-11-05 11:30:00','2026-11-07 16:09:15','2026-11-05 16:09:15',NULL,NULL,'[]','[]',NULL,1),(6,'WO-100250','Inspection','PENDING','Medium','Network and site readiness inspection','Network and site readiness inspection',2,3,4,NULL,NULL,1,'2026-11-05 14:00:00','2026-11-07 16:09:15','2026-11-05 16:09:15',NULL,NULL,'[]','[]',NULL,1),(7,'WO-100238','Installation','CLOSED','Medium','Install thermal receipt printer','Install thermal receipt printer',1,2,4,12,NULL,3,'2026-11-05 09:00:00','2026-11-07 16:09:15','2026-11-05 16:09:15','2026-11-05 16:09:15','Service verified and customer confirmation recorded.','[]','[]',NULL,1),(8,'WO-100239','Service','COMPLETED','Medium','Scanner connectivity resolved','Scanner connectivity resolved',1,1,3,10,NULL,2,'2026-11-05 09:00:00','2026-11-07 16:09:15','2026-11-05 16:09:15','2026-11-05 16:09:15','Service verified and customer confirmation recorded.','[]','[]',NULL,1),(9,'WO-100240','Service','CLOSED','Low','Firmware upgrade completed','Firmware upgrade completed',1,1,3,3,NULL,1,'2026-11-05 09:00:00','2026-11-07 16:09:15','2026-11-05 16:09:15','2026-11-05 16:09:15','Service verified and customer confirmation recorded.','[]','[]',NULL,1),(10,'WO-100251','Installation','CREATED','Medium','New terminal for seasonal checkout','New terminal for seasonal checkout',1,2,NULL,NULL,NULL,1,'2026-11-05 17:00:00','2026-11-07 16:09:15','2026-11-05 16:09:15',NULL,NULL,'[]','[]',NULL,1);
+INSERT INTO `work_orders` VALUES (1,'WO-100245','Installation','ASSIGNED','High','Install a new POS terminal at checkout','Install a new POS terminal at checkout',1,1,3,NULL,1,1,'2026-11-07 10:00:00','2026-11-09 18:02:01','2026-11-07 18:02:01',NULL,NULL,'[]','[]',NULL,1),(2,'WO-100246','Service','IN_PROGRESS','High','Payment terminal intermittently disconnects','Payment terminal intermittently disconnects',3,4,3,6,NULL,1,'2026-11-07 13:00:00','2026-11-09 18:02:01','2026-11-07 18:02:01',NULL,NULL,'[]','[]',NULL,1),(3,'WO-100247','De-installation','ASSIGNED','Medium','Remove terminal from the old service counter','Remove terminal from the old service counter',2,3,3,5,NULL,1,'2026-11-07 15:30:00','2026-11-09 18:02:01','2026-11-07 18:02:01',NULL,NULL,'[]','[]',NULL,1),(4,'WO-100248','Replacement','ASSIGNED','High','Replace damaged checkout terminal','Replace damaged checkout terminal',1,2,3,4,2,1,'2026-11-07 16:00:00','2026-11-09 18:02:01','2026-11-07 18:02:01',NULL,NULL,'[]','[]',NULL,1),(5,'WO-100249','Preventive Maintenance','CREATED','Low','Quarterly equipment health check','Quarterly equipment health check',1,1,NULL,3,NULL,1,'2026-11-07 11:30:00','2026-11-09 18:02:01','2026-11-07 18:02:01',NULL,NULL,'[]','[]',NULL,1),(6,'WO-100250','Inspection','PENDING','Medium','Network and site readiness inspection','Network and site readiness inspection',2,3,4,NULL,NULL,1,'2026-11-07 14:00:00','2026-11-09 18:02:01','2026-11-07 18:02:01',NULL,NULL,'[]','[]',NULL,1),(7,'WO-100238','Installation','CLOSED','Medium','Install thermal receipt printer','Install thermal receipt printer',1,2,4,12,NULL,3,'2026-11-07 09:00:00','2026-11-09 18:02:01','2026-11-07 18:02:01','2026-11-07 18:02:01','Service verified and customer confirmation recorded.','[]','[]',NULL,1),(8,'WO-100239','Service','COMPLETED','Medium','Scanner connectivity resolved','Scanner connectivity resolved',1,1,3,10,NULL,2,'2026-11-07 09:00:00','2026-11-09 18:02:01','2026-11-07 18:02:01','2026-11-07 18:02:01','Service verified and customer confirmation recorded.','[]','[]',NULL,1),(9,'WO-100240','Service','CLOSED','Low','Firmware upgrade completed','Firmware upgrade completed',1,1,3,3,NULL,1,'2026-11-07 09:00:00','2026-11-09 18:02:01','2026-11-07 18:02:01','2026-11-07 18:02:01','Service verified and customer confirmation recorded.','[]','[]',NULL,1),(10,'WO-100251','Installation','CREATED','Medium','New terminal for seasonal checkout','New terminal for seasonal checkout',1,2,NULL,NULL,NULL,1,'2026-11-07 17:00:00','2026-11-09 18:02:01','2026-11-07 18:02:01',NULL,NULL,'[]','[]',NULL,1);
 /*!40000 ALTER TABLE `work_orders` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

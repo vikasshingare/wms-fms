@@ -1,8 +1,12 @@
 import React from "react";
-import { Pressable, Text, View } from "react-native";
+import {
+  Pressable,
+  View,
+} from "react-native";
 import { router } from "expo-router";
 import { useStore } from "../../lib/store";
 import {
+  Text,
   Button,
   C,
   Card,

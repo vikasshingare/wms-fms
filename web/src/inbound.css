@@ -6,3 +6,56 @@
 .grn-inspection { padding: 12px 0; }
 .grn-inspection summary { cursor: pointer; font-weight: 600; }
 .grn-cartons { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 12px; }
+
+/* Warehouse Masters route refinements; scoped to its panel only. */
+.warehouse-masters{min-width:0}
+.warehouse-masters .inbound-master-tabs{display:flex;flex-wrap:nowrap;align-items:stretch;gap:8px;padding:0 18px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#c9b7f2 transparent}
+.warehouse-masters .inbound-master-tabs button{flex:0 0 auto;min-height:52px;padding:15px 12px 13px;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:#686b85;font-size:11px;font-weight:500;white-space:nowrap;transition:background-color .15s,color .15s,border-color .15s}
+.warehouse-masters .inbound-master-tabs button:hover{background:#faf8ff;color:#17105c}
+.warehouse-masters .inbound-master-tabs button.active{border-bottom-color:#5825e8;background:#f8f5ff;color:#5825e8;font-weight:600}
+.warehouse-masters .inbound-master-layout{grid-template-columns:minmax(330px,.88fr) minmax(0,1.12fr);align-items:stretch;min-width:0}
+.warehouse-masters .inbound-master-layout.read-only{grid-template-columns:minmax(0,1fr)}
+.warehouse-masters .inbound-master-form{min-width:0;padding:25px;background:linear-gradient(180deg,#fcfbff 0%,#fff 100%);border-right:1px solid #e7e3f5}
+.warehouse-masters .inbound-master-form h3{margin:0 0 20px;color:#171936;font-size:17px;font-weight:600;line-height:1.4}
+.warehouse-masters .inbound-master-form .form-grid{gap:16px 18px;align-items:start}
+.warehouse-masters .inbound-master-form .field{min-width:0;gap:7px}
+.warehouse-masters .inbound-master-form .field>span{color:#363653;font-size:12px;font-weight:600;line-height:1.4}
+.warehouse-masters .inbound-master-form input,
+.warehouse-masters .inbound-master-form select{min-width:0;min-height:42px;border:1px solid #d9d3ed;border-radius:9px;background:#fff;color:#171936;font-size:12px;line-height:1.45;box-shadow:0 1px 2px #17105c08}
+.warehouse-masters .inbound-master-form input::placeholder{color:#686b85;opacity:1}
+.warehouse-masters .inbound-master-form input:focus,
+.warehouse-masters .inbound-master-form select:focus{border-color:#8051eb;box-shadow:0 0 0 3px #743bff17;outline:none}
+.warehouse-masters .inbound-master-form .btn.primary{width:100%;min-height:42px;margin-top:20px;border-radius:9px;font-size:12px;font-weight:600}
+.warehouse-masters .inbound-master-form .info-banner{margin:0;padding:13px 15px;border-color:#e3daf8;border-radius:10px;background:#f5f1ff;color:#686b85;font-size:12px;line-height:1.55}
+.warehouse-masters .info-banner[role="status"]{margin:14px 18px 0}
+.warehouse-masters .form-error[role="alert"]{margin:14px 18px 0}
+.warehouse-masters .table-scroll{min-width:0;max-width:100%;align-self:stretch}
+.warehouse-masters .table-scroll table{width:100%;min-width:540px;border-collapse:separate;border-spacing:0}
+.warehouse-masters .table-scroll th{position:sticky;top:0;z-index:1;padding:13px 16px;background:#f1edff;color:#514a71;font-size:11px;font-weight:600;white-space:nowrap}
+.warehouse-masters .table-scroll td{padding:15px 16px;color:#373a58;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.warehouse-masters .table-scroll td:first-child b{color:#17105c;font-weight:600}
+.warehouse-masters .table-scroll tbody tr{transition:background-color .14s ease}
+.warehouse-masters .table-scroll tbody tr:hover{background:#f7f4ff}
+.warehouse-masters .inbound-empty{padding:30px 18px;color:#686b85;font-size:12px;text-align:center}
+.warehouse-masters .table-toolbar{align-items:center;gap:12px;padding:15px 18px}
+.warehouse-masters .table-toolbar>p{color:#686b85;font-size:12px;line-height:1.5}
+.warehouse-masters .table-toolbar .btn{min-height:38px;border-radius:9px;font-size:12px}
+@media(max-width:1100px){
+ .warehouse-masters .inbound-master-layout{grid-template-columns:minmax(0,1fr)}
+ .warehouse-masters .inbound-master-form{border-right:0;border-bottom:1px solid #e7e3f5}
+}
+@media(max-width:760px){
+ .warehouse-masters .inbound-master-tabs{gap:5px;padding:0 12px}
+ .warehouse-masters .inbound-master-tabs button{min-height:48px;padding:13px 10px 11px;font-size:11px}
+ .warehouse-masters .inbound-master-form{padding:19px 17px}
+ .warehouse-masters .table-scroll th,.warehouse-masters .table-scroll td{padding-left:13px;padding-right:13px}
+ .warehouse-masters .table-toolbar{align-items:stretch;flex-wrap:wrap}
+}
+@media(max-width:520px){
+ .warehouse-masters .inbound-master-form{padding:17px 14px}
+ .warehouse-masters .inbound-master-form .form-grid{grid-template-columns:minmax(0,1fr)}
+ .warehouse-masters .inbound-master-form .field.wide,.warehouse-masters .inbound-master-form .wide{grid-column:auto}
+ .warehouse-masters .inbound-master-form .info-banner{font-size:11px}
+ .warehouse-masters .table-toolbar{padding:13px}
+ .warehouse-masters .table-scroll table{min-width:520px}
+}

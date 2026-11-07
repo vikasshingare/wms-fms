@@ -1,4 +1,46 @@
 .outbound-form { margin-bottom: 20px; padding: 22px; }
+.outbound-form .outbound-search {
+ display: flex;
+ align-items: center;
+ width: 100%;
+ max-width: none;
+ min-height: 43px;
+ gap: 9px;
+ padding: 0 12px;
+ color: var(--s360-muted);
+ background: var(--s360-card);
+ border: 1px solid var(--s360-border);
+ border-radius: 9px;
+ transition: border-color .16s, box-shadow .16s, background .16s;
+}
+.outbound-form .outbound-search:hover { border-color: #cfc5e7; }
+.outbound-form .outbound-search:active { border-color: var(--s360-purple); }
+.outbound-form .outbound-search:focus-within {
+ border-color: var(--s360-purple);
+ box-shadow: 0 0 0 3px #743bff17;
+}
+.outbound-form .outbound-search > svg { width: 17px; height: 17px; flex: 0 0 17px; color: var(--s360-muted); }
+.outbound-form .field .outbound-search input,
+.outbound-form .field .outbound-search input:focus {
+ flex: 1 1 auto;
+ width: 100%;
+ min-width: 0;
+ min-height: 0;
+ height: auto;
+ margin: 0;
+ padding: 0;
+ border: 0;
+ border-radius: 0;
+ outline: 0;
+ background: transparent;
+ color: var(--s360-text);
+ font: inherit;
+ font-size: 13px;
+ box-shadow: none;
+}
+.outbound-form .outbound-search input::placeholder { color: var(--s360-muted); opacity: 1; }
+.outbound-form .outbound-search input:disabled { cursor: not-allowed; opacity: .6; }
+.outbound-form .outbound-search:has(input:disabled) { cursor: not-allowed; background: #f5f3fa; }
 .outbound-form > form { margin-top: 16px; }
 .outbound-form h3 { margin-top: 20px; }
 .outbound-form .table-scroll { margin: 16px 0; }

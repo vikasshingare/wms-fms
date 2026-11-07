@@ -1,8 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  View,
+} from "react-native";
 import { useStore } from "../lib/store";
 import { request } from "../lib/api";
 import {
+  Text,
   Badge,
   Button,
   C,

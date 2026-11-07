@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import { Button, ErrorText, Field, Icon, s } from "./ui";
+import { Button, ErrorText, Field, Icon, s, Text } from "./ui";
 export function Scanner({
   visible,
   onClose,

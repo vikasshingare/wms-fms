@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
-import { PanResponder, Pressable, Text, View } from "react-native";
+import { PanResponder, Pressable, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { C, s } from "./ui";
+import { C, s, Text } from "./ui";
 export function Signature({
   points,
   onChange,

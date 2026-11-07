@@ -1,7 +1,11 @@
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import {
+  Pressable,
+  View,
+} from "react-native";
 import { useStore } from "../lib/store";
 import {
+  Text,
   Badge,
   Button,
   C,
