@@ -4,6 +4,7 @@ import {createHash,randomBytes} from 'node:crypto';
 import {query,transaction,fail,required,int,decode} from './db.js';
 import {assertLocation,permittedLocations,globalRole,hasPermission} from './authorization.js';
 import {audit} from './data.js';
+import {mountWarehouseImport} from './warehouse-master-import.js';
 
 const kinds=['WAREHOUSE','HUB','ZONE','PALLET','PACK','COMBO','PARTNER','MATERIAL_SOURCE','TRANSPORT','FACTORY'];
 const text=(value,max=180)=>value==null?null:String(value).trim().slice(0,max)||null;
@@ -79,22 +80,21 @@ inboundRouter.post('/masters/storage-grid',async(req,res)=>{
  });
  res.status(201).json(result);
 });
-inboundRouter.post('/masters',async(req,res)=>{
- requireMasterWrite(req.user);
- const b=req.body,kind=required(b.kind,'Master type');if(!kinds.includes(kind))fail('Invalid master type');
+export async function createInboundMaster(c,user,input){
+ requireMasterWrite(user);
+ const b={...input},kind=required(b.kind,'Master type');if(!kinds.includes(kind))fail('Invalid master type');
  if(kind==='PACK'&&Object.hasOwn(b,'units_per_master')){b.units_per_inner=int(b.units_per_master,'Pieces per master carton');b.inners_per_master=1;}
- res.status(201).json(await transaction(async c=>{
-  if(['WAREHOUSE','HUB'].includes(kind)&&!globalRole(req.user))fail('Central administration permission required',403);
+  if(['WAREHOUSE','HUB'].includes(kind)&&!globalRole(user))fail('Central administration permission required',403);
   let warehouse=null,location_id=null;
-  if(kind==='ZONE'){warehouse=await master(b.warehouse_id,'WAREHOUSE',c);await warehouseScope(req.user,warehouse,c);}
+  if(kind==='ZONE'){warehouse=await master(b.warehouse_id,'WAREHOUSE',c);await warehouseScope(user,warehouse,c);}
   if(kind==='PALLET'){
-   const {warehouse,zone}=await storageZone(req.user,b,c);
+   const {warehouse,zone}=await storageZone(user,b,c);
    const row=await createStorage(c,warehouse,zone,b);
-   await audit(c,req.user,'inbound_master',row.id,'CREATED',`Storage position ${row.code} created`);
+   await audit(c,user,'inbound_master',row.id,'CREATED',`Storage position ${row.code} created`);
    return {...row,items:[]};
   }
   if(['WAREHOUSE','HUB'].includes(kind)){
-    if(b.location_id){const [l]=await query('SELECT * FROM locations WHERE id=?',[int(b.location_id,'Receiving location')],c);if(!l||!['STAGING','HUB'].includes(l.type))fail('Invalid receiving location');await assertLocation(req.user,l.id,c);location_id=l.id;}
+    if(b.location_id){const [l]=await query('SELECT * FROM locations WHERE id=?',[int(b.location_id,'Receiving location')],c);if(!l||!['STAGING','HUB'].includes(l.type))fail('Invalid receiving location');await assertLocation(user,l.id,c);location_id=l.id;}
     else{const l=await query('INSERT INTO locations(code,name,type,region) VALUES (?,?,?,?)',[required(b.code,'Code')+'-RCV',required(b.name,'Name')+' · Receiving',kind==='HUB'?'HUB':'STAGING',text(b.region,80)||''],c);location_id=l.insertId;}
   }
   let product=null;if(kind==='PACK'){const [p]=await query('SELECT * FROM products WHERE id=?',[int(b.product_id,'Product')],c);if(!p)fail('Product not found');product=p;}
@@ -105,10 +105,11 @@ inboundRouter.post('/masters',async(req,res)=>{
   }
   const r=await query('INSERT INTO inbound_masters(kind,code,name,warehouse_id,parent_id,location_id,product_id,city,address,region,capacity,units_per_inner,inners_per_master,items,location_type) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',[
    kind,required(b.code,'Code').slice(0,60),required(b.name,'Name').slice(0,180),warehouse?.id||null,null,location_id,product?.id||null,text(b.city,100),text(b.address,255),text(b.region||warehouse?.region,80),null,kind==='PACK'?int(b.units_per_inner,'Units per inner carton'):null,kind==='PACK'?int(b.inners_per_master,'Inner cartons per master'):null,JSON.stringify(items),['WAREHOUSE','HUB'].includes(kind)?kind:null],c);
-  await audit(c,req.user,'inbound_master',r.insertId,'CREATED',`${kind} master ${b.code} created`);
+  await audit(c,user,'inbound_master',r.insertId,'CREATED',`${kind} master ${b.code} created`);
   return {...(await query('SELECT * FROM inbound_masters WHERE id=?',[r.insertId],c))[0],items};
- }));
-});
+}
+inboundRouter.post('/masters',async(req,res)=>res.status(201).json(await transaction(c=>createInboundMaster(c,req.user,req.body))));
+mountWarehouseImport(inboundRouter,createInboundMaster,requireMasterWrite);
 
 export async function createInboundAsn(c,user,b){
  const warehouse=await master(b.warehouse_id,'WAREHOUSE',c);await warehouseScope(user,warehouse,c);

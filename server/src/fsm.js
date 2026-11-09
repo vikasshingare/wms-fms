@@ -7,6 +7,7 @@ import {hasPermission,permittedLocations,assertLocation} from './authorization.j
 import {audit,getWork} from './data.js';
 import {createWork,assignWork,workTypes} from './work-orders.js';
 import {normalizeOptionalPhone} from './validation.js';
+import {saveState,mountStateImport} from './state-master.js';
 
 export const fsmRouter=Router();
 export const masterKinds=['REGION','RE_LOCATION','STATUS','REMARK','MACHINE_TYPE','SERVICE_PROVIDER','MODEL','CLIENT','REPAIR_CENTRE','VENDOR','ACCESSORY','PAPER_ROLL'];
@@ -97,9 +98,11 @@ async function saveBank(user,b,id,c){
 fsmRouter.post('/banks',async(req,res)=>{permit(req.user,'master.write');res.status(201).json(await transaction(c=>saveBank(req.user,req.body,optionalId(req.body.customer_id,'Customer'),c)));});
 fsmRouter.post('/banks/:id',async(req,res)=>{permit(req.user,'master.write');res.json(await transaction(c=>saveBank(req.user,req.body,int(req.params.id,'Bank'),c)));});
 
+mountStateImport(fsmRouter);
 for(const type of ['states','cities']){
  const table=type==='states'?'service_states':'service_cities',label=type==='states'?'State':'City';
  async function save(user,b,id,c){
+  if(type==='states')return saveState(user,b,id,c);
   const name=text(b.name,label+' name',100,true),value=code(b.code,label+' code',type==='states'?12:30),enabled=active(b.active);
   if(id)await one(table,id,label,c,false);
   let stateId=null;

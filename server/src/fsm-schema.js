@@ -12,12 +12,14 @@ export const fsmSchema=[
 
 export async function migrateFsm(c){
  for(const sql of fsmSchema)await query(sql,[],c);
- const columns={customers:{organization_type:"VARCHAR(20) NOT NULL DEFAULT 'CUSTOMER'"},sites:{state_id:'INT NULL',city_id:'INT NULL',branch_code:'VARCHAR(60) NULL',pincode:'VARCHAR(6) NULL',region_id:'INT NULL',client_id:'INT NULL',active:'BOOLEAN NOT NULL DEFAULT TRUE'},fsm_ticket_links:{device_confirmed_at:'DATETIME NULL',device_confirmed_by:'INT NULL',confirmed_asset_id:'INT NULL'}};
+ const columns={service_states:{gst_code:'VARCHAR(2) NULL'},customers:{organization_type:"VARCHAR(20) NOT NULL DEFAULT 'CUSTOMER'"},sites:{state_id:'INT NULL',city_id:'INT NULL',branch_code:'VARCHAR(60) NULL',pincode:'VARCHAR(6) NULL',region_id:'INT NULL',client_id:'INT NULL',active:'BOOLEAN NOT NULL DEFAULT TRUE'},fsm_ticket_links:{device_confirmed_at:'DATETIME NULL',device_confirmed_by:'INT NULL',confirmed_asset_id:'INT NULL'}};
  for(const [table,fields] of Object.entries(columns)){
   const existing=await query('SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?',[table],c);
   const names=new Set(existing.map(r=>r.COLUMN_NAME));
   for(const [name,type] of Object.entries(fields))if(!names.has(name))await query(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`,[],c);
  }
+ const gstIndex=await query("SELECT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='service_states' AND INDEX_NAME='state_gst_code'",[],c);
+ if(!gstIndex.length)await query('ALTER TABLE service_states ADD UNIQUE KEY state_gst_code(gst_code)',[],c);
  const indexes=await query("SELECT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='sites' AND INDEX_NAME='bank_branch_code'",[],c);
  if(!indexes.length)await query('ALTER TABLE sites ADD UNIQUE KEY bank_branch_code(customer_id,branch_code)',[],c);
  const constraints=await query("SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND TABLE_NAME='sites'",[],c);
