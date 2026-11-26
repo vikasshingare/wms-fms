@@ -23,6 +23,8 @@ Full warehouse administration and outbound creation remain in the WMS web app.
   changing the header does not change a bound token's application. Refresh cannot
   switch apps. Signing out of one app does not revoke the other app's sessions.
 - Browser tokens and mobile offline queues/cache use distinct application keys.
+- An incompatible cached mobile account from the earlier combined application is
+  signed out before its workspace is restored. Pending queue records are retained.
 - Warehouse-only roles cannot sign into Service360; field engineers and customer
   roles cannot sign into WMS. Central operations/admin roles can use both within
   their existing permissions. Role, customer, region and warehouse scopes remain.

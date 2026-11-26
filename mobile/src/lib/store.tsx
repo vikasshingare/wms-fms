@@ -8,8 +8,8 @@ import React, {
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiError, key, newId, request, tokenStore } from "./api";
-import { Bootstrap, QueueItem, Row, User, canPutAway } from "./types";
-import {IS_WMS,APP_NAME} from './application';
+import { Bootstrap, QueueItem, Row, User } from "./types";
+import {IS_WMS,APP_NAME,supportsMobileAccount} from './application';
 
 type Store = {
   token: string | null;
@@ -144,6 +144,13 @@ export function Provider({ children }: { children: React.ReactNode }) {
         const saved = await AsyncStorage.getItem(`${key}.user`);
         if (t && saved) {
           const u = JSON.parse(saved);
+          if (!supportsMobileAccount(u)) {
+            await tokenStore.remove();
+            await tokenStore.removeRefresh();
+            await AsyncStorage.removeItem(`${key}.user`);
+            setNotice('Saved account belongs to a different application. Sign in again.');
+            return;
+          }
           tokenRef.current = t;
           userRef.current = u;
           setToken(t);
@@ -173,7 +180,7 @@ export function Provider({ children }: { children: React.ReactNode }) {
     setBusy(true);
     try {
       const auth = await request("/auth/login", null, { email, password });
-      if (IS_WMS ? !canPutAway(auth.user) : !["engineer","FIELD_ENGINEER"].includes(auth.user.role)) {
+      if (!supportsMobileAccount(auth.user)) {
         await request('/auth/logout',auth.token,{});
         throw new Error(`Use ${IS_WMS?'a warehouse operator':'a field engineer'} account in the ${APP_NAME} Android app. Administrative accounts use the web app.`);
       }
