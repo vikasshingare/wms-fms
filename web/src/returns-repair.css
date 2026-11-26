@@ -1,0 +1,150 @@
+/* Returns & Repair route styles stay isolated from other workspace pages. */
+.returns-repair-shell {
+  --returns-ink: #171735;
+  --returns-muted: #686b85;
+  --returns-border: #e7e3f5;
+  --returns-canvas: #f7f6ff;
+  --returns-purple: #6428f5;
+  --returns-shadow: 0 8px 24px rgba(23, 16, 92, .055);
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--returns-canvas);
+  color: var(--returns-ink);
+}
+
+.returns-repair-shell .sidebar { background: linear-gradient(180deg, #101044 0%, #15134f 100%); border-right: 1px solid rgba(221, 226, 255, .1); box-shadow: 5px 0 24px rgba(10, 16, 54, .12); }
+.returns-repair-shell .nav-label { color: #aaa8ca; }
+.returns-repair-shell .nav-item { color: #e4e2f2; transition: background-color 150ms ease, color 150ms ease; }
+.returns-repair-shell .nav-item:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.returns-repair-shell .nav-item.active { background: #6428f5; color: #fff; box-shadow: 0 6px 16px rgba(87, 52, 199, .28); }
+.returns-repair-shell .topbar { background: rgba(255, 255, 255, .97); border-bottom: 1px solid var(--returns-border); box-shadow: 0 2px 12px rgba(23, 16, 92, .035); }
+.returns-repair-shell .main-content { min-width: 0; background: var(--returns-canvas); }
+
+.returns-repair-shell .page-intro { align-items: center; margin-bottom: 22px; }
+.returns-repair-shell .page-intro h1 { color: var(--returns-ink); font-size: clamp(26px, 2.2vw, 32px); font-weight: 700; letter-spacing: -.7px; }
+.returns-repair-shell .page-intro p { max-width: 650px; margin-top: 6px; color: var(--returns-muted); font-size: 13px; line-height: 1.55; }
+.returns-repair-shell .page-intro .btn.primary { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border: 1px solid #6428f5; border-radius: 9px; background: #6428f5; color: #fff; font-size: 12px; font-weight: 600; box-shadow: 0 5px 13px rgba(100, 40, 245, .16); transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease; }
+.returns-repair-shell .page-intro .btn.primary:hover { transform: translateY(-1px); background: #5420d8; box-shadow: 0 7px 16px rgba(100, 40, 245, .22); }
+
+.returns-repair-shell .returns-workspace-panel { min-width: 0; overflow: hidden; margin-bottom: 20px; padding: 0; border: 1px solid var(--returns-border); border-radius: 15px; background: #fff; box-shadow: var(--returns-shadow); }
+.returns-repair-shell .returns-workspace-panel .table-toolbar { align-items: center; gap: 14px; margin: 0; padding: 16px 19px; border-bottom: 1px solid #efedf6; background: #fff; }
+.returns-repair-shell .returns-workspace-panel .table-search { flex: 1 1 300px; min-width: 190px; max-width: 520px; min-height: 42px; gap: 9px; padding: 0 12px; border: 1px solid #dcd7ed; border-radius: 9px; background: #fff; color: #69627f; box-shadow: inset 0 1px 2px rgba(23, 16, 92, .025); transition: border-color 140ms ease, box-shadow 140ms ease; }
+.returns-repair-shell .returns-workspace-panel .table-search > svg { flex: 0 0 auto; color: #716a87; stroke-width: 1.9; }
+.returns-repair-shell .returns-workspace-panel .table-search input { min-width: 0; color: var(--returns-ink); font-size: 13px; }
+.returns-repair-shell .returns-workspace-panel .table-search input::placeholder { color: var(--returns-muted); opacity: 1; }
+.returns-repair-shell .returns-workspace-panel .table-search:focus-within { border-color: #8051eb; box-shadow: 0 0 0 3px rgba(100, 40, 245, .11); }
+.returns-repair-shell .returns-workspace-panel .toolbar-right { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
+.returns-repair-shell .returns-workspace-panel .filter-select { min-height: 39px; gap: 8px; padding: 0 10px; border: 1px solid #e0dced; border-radius: 9px; background: #fff; color: #645d7d; }
+.returns-repair-shell .returns-workspace-panel .filter-select > svg { flex: 0 0 auto; color: #6a6282; }
+.returns-repair-shell .returns-workspace-panel .filter-select select { min-width: 115px; color: #343650; font-size: 12px; }
+.returns-repair-shell .returns-workspace-panel .toolbar-right > .btn { display: inline-flex; min-height: 39px; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border: 1px solid #d9cff2; border-radius: 9px; background: #fff; color: #512bb5; font-size: 11px; font-weight: 600; white-space: nowrap; transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease; }
+.returns-repair-shell .returns-workspace-panel .toolbar-right > .btn:hover { transform: translateY(-1px); border-color: #bda9e8; background: #f7f4ff; }
+.returns-repair-shell .returns-workspace-panel > .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-color: #c6b8e8 #f7f5fb; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.returns-repair-shell .returns-workspace-panel table { width: 100%; min-width: 980px; border-collapse: separate; border-spacing: 0; background: #fff; }
+.returns-repair-shell .returns-workspace-panel th { padding: 14px 16px; border-bottom: 1px solid #e2def0; background: #f3f0fc; color: #4b4566; font-size: 11px; font-weight: 650; line-height: 1.4; text-align: left; white-space: nowrap; }
+.returns-repair-shell .returns-workspace-panel td { padding: 15px 16px; border-bottom: 1px solid #efedf5; color: #44465e; font-size: 12px; line-height: 1.45; vertical-align: middle; }
+.returns-repair-shell .returns-workspace-panel tbody tr { transition: background-color 140ms ease; }
+.returns-repair-shell .returns-workspace-panel tbody tr:hover { background: #faf8ff; }
+.returns-repair-shell .returns-workspace-panel tbody tr:last-child td { border-bottom: 0; }
+.returns-repair-shell .returns-workspace-panel th:first-child { min-width: 190px; }
+.returns-repair-shell .returns-workspace-panel th:nth-child(2) { min-width: 205px; }
+.returns-repair-shell .returns-workspace-panel th:nth-child(3) { min-width: 190px; }
+.returns-repair-shell .returns-workspace-panel th:nth-child(4) { min-width: 135px; }
+.returns-repair-shell .returns-workspace-panel th:nth-child(5) { min-width: 165px; }
+.returns-repair-shell .returns-workspace-panel th:last-child { min-width: 155px; }
+.returns-repair-shell .returns-asset { display: grid; gap: 4px; min-width: 0; }
+.returns-repair-shell .returns-code { color: #4e2db7; font-size: 12px; font-weight: 700; letter-spacing: .1px; white-space: nowrap; }
+.returns-repair-shell .returns-asset-meta { display: block; max-width: 250px; overflow: hidden; color: #666981; font-size: 11px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.returns-repair-shell .returns-route { display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); align-items: center; gap: 7px; min-width: 180px; }
+.returns-repair-shell .returns-route-source { display: inline-flex; min-width: 0; align-items: center; gap: 5px; overflow: hidden; color: #686b85; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.returns-repair-shell .returns-route-source svg { flex: 0 0 auto; color: #77718e; }
+.returns-repair-shell .returns-route-arrow { color: #8051eb; }
+.returns-repair-shell .returns-route-destination { overflow: hidden; color: #373953; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.returns-repair-shell .returns-reason { display: block; max-width: 280px; color: #42445e; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.returns-repair-shell .returns-condition { display: inline-flex; min-height: 25px; align-items: center; padding: 5px 9px; border: 1px solid transparent; border-radius: 999px; font-size: 10px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.returns-repair-shell .returns-condition.condition-good,
+.returns-repair-shell .returns-condition.condition-functional { border-color: #d5eadf; background: #edf8f1; color: #176e4d; }
+.returns-repair-shell .returns-condition.condition-damaged,
+.returns-repair-shell .returns-condition.condition-under_inspection { border-color: #f0dfb8; background: #fff7e5; color: #8a5d12; }
+.returns-repair-shell .returns-condition.condition-defective,
+.returns-repair-shell .returns-condition.condition-faulty { border-color: #f0d7dc; background: #fff0f2; color: #a33348; }
+.returns-repair-shell .returns-condition.condition-unknown { border-color: #e5e1ef; background: #f7f6fa; color: #5f6077; }
+.returns-repair-shell .returns-status-badge { display: inline-flex; min-height: 25px; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid transparent; border-radius: 999px; font-size: 10px; font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.returns-repair-shell .returns-status-badge > i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.returns-repair-shell .returns-status-badge.purple { border-color: #e3dafa; background: #f4f0ff; color: #5c36ac; }
+.returns-repair-shell .returns-status-badge.amber { border-color: #f0dfb8; background: #fff7e5; color: #8a5d12; }
+.returns-repair-shell .returns-status-badge.blue { border-color: #d5e5fa; background: #eff6ff; color: #285b9a; }
+.returns-repair-shell .returns-status-badge.green { border-color: #d5eadf; background: #edf8f1; color: #176e4d; }
+.returns-repair-shell .returns-status-badge.red { border-color: #f0d7dc; background: #fff0f2; color: #a33348; }
+.returns-repair-shell .returns-workspace-panel td:last-child .btn { display: inline-flex; min-height: 35px; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border: 1px solid #d9cff2; border-radius: 9px; background: #fff; color: #512bb5; font-size: 11px; font-weight: 600; white-space: nowrap; transition: transform 130ms ease, border-color 130ms ease, background-color 130ms ease; }
+.returns-repair-shell .returns-workspace-panel td:last-child .btn:hover { transform: translateY(-1px); border-color: #bda9e8; background: #f7f4ff; }
+.returns-repair-shell .returns-workspace-panel .empty { padding: 42px 18px; }
+.returns-repair-shell .returns-workspace-panel .empty h3 { color: #42445e; }
+.returns-repair-shell .returns-workspace-panel .empty p { color: var(--returns-muted); }
+
+/* Return, receive and disposition dialogs are only styled while this route is active. */
+.returns-repair-shell .modal-overlay { backdrop-filter: blur(3px); }
+.returns-repair-shell .modal { border: 1px solid var(--returns-border); border-radius: 15px; box-shadow: 0 24px 70px rgba(18, 15, 54, .2); }
+.returns-repair-shell .modal-header { border-bottom: 1px solid #efedf6; }
+.returns-repair-shell .modal-header h2 { color: var(--returns-ink); }
+.returns-repair-shell .modal-body { color: #42445e; }
+.returns-repair-shell .modal-body .form-grid { gap: 17px; }
+.returns-repair-shell .modal-body .field > span { color: #41435b; font-size: 12px; font-weight: 600; }
+.returns-repair-shell .modal-body .field input,
+.returns-repair-shell .modal-body .field select,
+.returns-repair-shell .modal-body .field textarea { min-height: 41px; border: 1px solid #ded9ec; border-radius: 8px; background: #fff; color: #292b45; font-size: 13px; }
+.returns-repair-shell .modal-body .field textarea { min-height: 88px; padding: 11px 12px; line-height: 1.5; }
+.returns-repair-shell .modal-body .field input::placeholder,
+.returns-repair-shell .modal-body .field textarea::placeholder { color: #73758b; opacity: 1; }
+.returns-repair-shell .modal-body .field input:focus,
+.returns-repair-shell .modal-body .field select:focus,
+.returns-repair-shell .modal-body .field textarea:focus { border-color: #8051eb; box-shadow: 0 0 0 3px rgba(100, 40, 245, .1); outline: 0; }
+.returns-repair-shell .modal-footer { gap: 9px; border-top: 1px solid #efedf6; }
+.returns-repair-shell .modal-footer .btn { min-height: 38px; border-radius: 8px; }
+.returns-repair-shell .modal-summary { border-color: var(--returns-border); background: #f8f6ff; }
+.returns-repair-shell .modal-summary b { color: #343650; }
+.returns-repair-shell .modal-summary span:not(.badge) { color: #666981; }
+.returns-repair-shell .required-indicator { color: #d32f45; }
+.returns-repair-shell .page-footer { gap: 16px 24px; color: var(--returns-muted); font-size: 12px; }
+.returns-repair-shell .main-content button:focus-visible,
+.returns-repair-shell .main-content a:focus-visible,
+.returns-repair-shell .sidebar button:focus-visible,
+.returns-repair-shell .topbar button:focus-visible,
+.returns-repair-shell input:focus-visible,
+.returns-repair-shell select:focus-visible,
+.returns-repair-shell textarea:focus-visible { outline: 3px solid #b99aff; outline-offset: 2px; }
+
+@media (max-width: 1000px) {
+  .returns-repair-shell .page-intro { align-items: flex-start; }
+  .returns-repair-shell .returns-workspace-panel .table-toolbar { align-items: stretch; flex-wrap: wrap; }
+  .returns-repair-shell .returns-workspace-panel .table-search { flex-basis: 100%; max-width: none; }
+  .returns-repair-shell .returns-workspace-panel .toolbar-right { width: 100%; justify-content: flex-start; }
+}
+
+@media (max-width: 760px) {
+  .returns-repair-shell .returns-workspace-panel .table-toolbar { padding: 14px; }
+  .returns-repair-shell .returns-workspace-panel table { min-width: 940px; }
+  .returns-repair-shell .returns-workspace-panel td { padding: 13px; }
+  .returns-repair-shell .page-footer { flex-wrap: wrap; }
+}
+
+@media (max-width: 520px) {
+  .returns-repair-shell .page-intro { flex-wrap: wrap; }
+  .returns-repair-shell .page-intro .intro-actions { width: 100%; }
+  .returns-repair-shell .returns-workspace-panel .toolbar-right { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .returns-repair-shell .returns-workspace-panel .filter-select { grid-column: 1 / -1; }
+  .returns-repair-shell .returns-workspace-panel .filter-select select { flex: 1; }
+  .returns-repair-shell .returns-workspace-panel .toolbar-right > .btn { justify-self: start; }
+  .returns-repair-shell .returns-workspace-panel table { min-width: 900px; }
+  .returns-repair-shell .modal-overlay { padding: 12px; }
+  .returns-repair-shell .modal { max-height: calc(100dvh - 24px); }
+  .returns-repair-shell .modal-body .form-grid { grid-template-columns: 1fr; }
+  .returns-repair-shell .modal-body .form-grid > .wide { grid-column: auto; }
+  .returns-repair-shell .page-footer > span { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .returns-repair-shell *,
+  .returns-repair-shell *::before,
+  .returns-repair-shell *::after { transition-duration: .01ms !important; }
+}

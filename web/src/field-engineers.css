@@ -1,0 +1,385 @@
+/* Field Engineers page only. Preserve the shared navigation and map behavior. */
+.field-engineers-shell {
+  --field-ink: #171936;
+  --field-secondary: #686b85;
+  --field-muted: #7e8095;
+  --field-border: #e7e3f5;
+  --field-surface: #fff;
+  --field-canvas: #f8f8ff;
+  --field-navy: #090d3b;
+  --field-indigo: #17105c;
+  --field-purple: #5825e8;
+  --field-lavender: #f1edff;
+  --field-shadow: 0 8px 24px rgba(23, 16, 92, .055);
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--field-canvas);
+  color: var(--field-ink);
+}
+
+.field-engineers-shell .sidebar {
+  background: linear-gradient(180deg, var(--field-navy) 0%, #121148 100%);
+  border-right: 1px solid rgba(221, 226, 255, .1);
+  box-shadow: 5px 0 24px rgba(10, 16, 54, .12);
+}
+
+.field-engineers-shell .nav-label { color: #aaa8ca; }
+
+.field-engineers-shell .nav-item {
+  color: #e4e2f2;
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.field-engineers-shell .nav-item:hover {
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+}
+
+.field-engineers-shell .nav-item.active {
+  background: linear-gradient(105deg, #6737e6, #7851ed);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(87, 52, 199, .28);
+}
+
+.field-engineers-shell .topbar {
+  background: rgba(255, 255, 255, .96);
+  border-bottom: 1px solid var(--field-border);
+  box-shadow: 0 2px 12px rgba(23, 16, 92, .035);
+}
+
+.field-engineers-shell .main-content {
+  min-width: 0;
+  background: var(--field-canvas);
+}
+
+.field-engineers-shell .page-intro {
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.field-engineers-shell .page-intro h1 {
+  color: var(--field-ink);
+  font-size: clamp(26px, 2.2vw, 32px);
+  font-weight: 700;
+  letter-spacing: -.7px;
+}
+
+.field-engineers-shell .page-intro p { color: var(--field-secondary); }
+
+.field-engineers-shell .engineer-map-panel {
+  margin-bottom: 24px;
+  overflow: hidden;
+  border: 1px solid var(--field-border);
+  border-radius: 16px;
+  background: var(--field-surface);
+  box-shadow: var(--field-shadow);
+}
+
+.field-engineers-shell .engineer-map-panel .section-head {
+  align-items: center;
+  padding: 22px 24px 17px;
+  margin-bottom: 0;
+}
+
+.field-engineers-shell .engineer-map-panel .section-head h2 {
+  color: var(--field-ink);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.2px;
+}
+
+.field-engineers-shell .engineer-map-panel .section-head p {
+  margin-top: 5px;
+  color: var(--field-secondary);
+  font-size: 13px;
+}
+
+.field-engineers-shell .engineer-map {
+  height: clamp(300px, 38vw, 440px);
+  border-top: 1px solid var(--field-border);
+  background: #eeedf7;
+}
+
+.field-engineers-shell .engineer-map-summary {
+  padding: 12px 24px;
+  border-top: 1px solid #e7e3f5;
+  background: #f5f2ff;
+  color: #48435e;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.field-engineers-shell .engineer-map-summary strong { color: var(--field-indigo); }
+.field-engineers-shell .engineer-map-summary small { color: var(--field-secondary); }
+
+.field-engineers-shell .engineer-map-panel .info-banner {
+  margin: 12px 20px;
+  border-color: #dcd3f8;
+  border-radius: 10px;
+  color: #514477;
+}
+
+.field-engineers-shell .engineer-map-pin {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+}
+
+.field-engineers-shell .engineer-map-pin span {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--field-purple);
+  box-shadow: 0 0 0 5px rgba(88, 37, 232, .2), 0 3px 9px rgba(23, 16, 92, .34);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.field-engineers-shell .engineer-map-pin:hover span {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 7px rgba(88, 37, 232, .19), 0 3px 9px rgba(23, 16, 92, .34);
+}
+
+.field-engineers-shell .leaflet-control-zoom {
+  overflow: hidden;
+  border: 1px solid #ded9ee !important;
+  border-radius: 9px !important;
+  box-shadow: 0 3px 12px rgba(23, 16, 92, .12) !important;
+}
+
+.field-engineers-shell .leaflet-control-zoom a {
+  color: #3b2b78 !important;
+  border-color: #ece8f5 !important;
+}
+
+.field-engineers-shell .leaflet-control-attribution {
+  color: #4f5062;
+  font-size: 10px;
+}
+
+.field-engineers-shell .engineer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: stretch;
+  gap: 18px;
+}
+
+.field-engineers-shell .engineer-card {
+  display: flex;
+  min-width: 0;
+  min-height: 100%;
+  flex-direction: column;
+  padding: 22px;
+  border: 1px solid var(--field-border);
+  border-radius: 15px;
+  background: var(--field-surface);
+  box-shadow: 0 3px 12px rgba(23, 16, 92, .035);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field-engineers-shell .engineer-card:hover {
+  transform: translateY(-2px);
+  border-color: #d8cdf5;
+  box-shadow: 0 10px 24px rgba(23, 16, 92, .085);
+}
+
+.field-engineers-shell .engineer-top {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #efedf6;
+}
+
+.field-engineers-shell .engineer-card .avatar.large {
+  border: 2px solid #e6dcff;
+  background: linear-gradient(140deg, #eee8ff, #f8f5ff);
+  color: #5429c6;
+  font-weight: 700;
+}
+
+.field-engineers-shell .engineer-top .badge {
+  min-height: 25px;
+  padding: 5px 10px;
+  border: 1px solid #d2ebdd;
+  border-radius: 999px;
+  background: #eef8f2;
+  color: #216b48;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.field-engineers-shell .engineer-card h2 {
+  min-width: 0;
+  margin: 16px 0 4px;
+  color: var(--field-ink);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.field-engineers-shell .engineer-name-button {
+  max-width: 100%;
+  color: inherit;
+  line-height: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.field-engineers-shell .engineer-name-button:focus-visible {
+  border-radius: 3px;
+  outline: 3px solid #b99aff;
+  outline-offset: 3px;
+}
+
+.field-engineers-shell .engineer-card > p {
+  min-height: 20px;
+  margin: 0 0 14px;
+  color: var(--field-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.field-engineers-shell .engineer-region {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid #efedf6;
+  border-radius: 9px;
+  background: #fbfaff;
+  color: #555873;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.field-engineers-shell .engineer-region svg { flex: 0 0 auto; color: var(--field-purple); }
+
+.field-engineers-shell .skill-chips {
+  display: flex;
+  min-height: 64px;
+  align-content: flex-start;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 15px 0;
+  border-bottom: 1px solid #efedf6;
+}
+
+.field-engineers-shell .skill-chips > span {
+  max-width: 100%;
+  padding: 5px 9px;
+  border: 1px solid #e5ddf8;
+  border-radius: 999px;
+  background: var(--field-lavender);
+  color: #51359d;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.field-engineers-shell .engineer-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: auto;
+  padding: 16px 0;
+  border-bottom: 1px solid #efedf6;
+}
+
+.field-engineers-shell .engineer-metrics > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 12px;
+}
+
+.field-engineers-shell .engineer-metrics > div:first-child { padding-left: 0; }
+.field-engineers-shell .engineer-metrics > div + div { border-left: 1px solid #e9e5f2; }
+
+.field-engineers-shell .engineer-metrics b {
+  color: var(--field-indigo);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.field-engineers-shell .engineer-metrics small {
+  color: var(--field-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.field-engineers-shell .engineer-card > .btn {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 15px;
+  border: 1px solid #dcd2f5;
+  border-radius: 9px;
+  background: #fff;
+  color: #512bb5;
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.field-engineers-shell .engineer-card > .btn:hover {
+  transform: translateY(-1px);
+  border-color: #bba7ea;
+  background: #f7f4ff;
+  color: #3f1b9c;
+}
+
+.field-engineers-shell .page-footer {
+  gap: 16px 24px;
+  color: var(--field-secondary);
+  font-size: 12px;
+}
+
+.field-engineers-shell .footer-secure { color: #555873; }
+.field-engineers-shell .footer-secure svg { color: #477b63; }
+
+.field-engineers-shell .main-content button:focus-visible,
+.field-engineers-shell .main-content a:focus-visible,
+.field-engineers-shell .sidebar button:focus-visible,
+.field-engineers-shell .topbar button:focus-visible {
+  outline: 3px solid #b99aff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .field-engineers-shell .page-intro { align-items: flex-start; }
+  .field-engineers-shell .engineer-map-panel .section-head { padding: 19px 18px 15px; }
+  .field-engineers-shell .engineer-map { height: clamp(280px, 65vw, 370px); }
+  .field-engineers-shell .engineer-map-summary { padding: 11px 17px; }
+  .field-engineers-shell .engineer-grid { gap: 14px; }
+  .field-engineers-shell .engineer-card { padding: 18px; }
+  .field-engineers-shell .page-footer { align-items: flex-start; flex-wrap: wrap; }
+}
+
+@media (max-width: 600px) {
+  .field-engineers-shell .engineer-grid { grid-template-columns: minmax(0, 1fr); }
+  .field-engineers-shell .engineer-map-panel .section-head { gap: 12px; flex-wrap: wrap; }
+  .field-engineers-shell .engineer-map-panel .section-head > button { min-height: 36px; }
+  .field-engineers-shell .engineer-map { height: 300px; }
+  .field-engineers-shell .engineer-card { padding: 18px; }
+  .field-engineers-shell .page-footer { justify-content: flex-start; }
+  .field-engineers-shell .page-footer > span { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-engineers-shell *,
+  .field-engineers-shell *::before,
+  .field-engineers-shell *::after { transition-duration: .01ms !important; }
+}

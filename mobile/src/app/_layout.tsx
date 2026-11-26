@@ -1,3 +1,4 @@
+import {IS_WMS} from '../lib/application';
 import React from "react";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { Stack } from "expo-router";
@@ -24,12 +25,19 @@ function Routes() {
               animation: "slide_from_right",
             }}
           >
-            <Stack.Screen name="(tabs)" />
             <Stack.Screen name="login" />
+            <Stack.Protected guard={IS_WMS}>
+              <Stack.Screen name="warehouse-home" />
+              <Stack.Screen name="warehouse-putaway" />
+              <Stack.Screen name="warehouse-inventory" />
+            </Stack.Protected>
+            <Stack.Protected guard={!IS_WMS}>
+            <Stack.Screen name="(tabs)" />
             <Stack.Screen name="work-order/[id]" />
             <Stack.Screen name="attendance" />
             <Stack.Screen name="receive-stock" />
             <Stack.Screen name="return-stock" />
+            </Stack.Protected>
             <Stack.Screen name="sync" />
           </Stack>
         ) : (

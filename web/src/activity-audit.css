@@ -1,0 +1,170 @@
+/* Activity & Audit only. The shared activity renderer also appears on Dashboard. */
+.app-shell.admin-audit .main-content { min-width: 0; }
+.app-shell.admin-audit .page-intro { align-items: center; gap: 24px; margin-bottom: 22px; }
+.app-shell.admin-audit .page-intro > div:first-child { min-width: 0; }
+.app-shell.admin-audit .page-intro .intro-actions { flex: 0 0 auto; }
+.app-shell.admin-audit .page-intro .btn { min-height: 42px; }
+
+.app-shell.admin-audit .main-content > .panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--s360-border);
+  border-radius: var(--s360-radius);
+  background: var(--s360-card);
+  box-shadow: var(--s360-shadow);
+}
+.app-shell.admin-audit .main-content > .panel > .table-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--s360-border);
+  background: #fff;
+}
+.app-shell.admin-audit .table-search {
+  display: flex;
+  width: 100%;
+  max-width: 520px;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid #dcd7ed;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--s360-secondary);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.app-shell.admin-audit .table-search > svg { flex: 0 0 auto; color: #77738f; stroke-width: 1.9; }
+.app-shell.admin-audit .table-search:focus-within { border-color: #8051eb; box-shadow: 0 0 0 3px rgba(116,59,255,.12); }
+.app-shell.admin-audit .table-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--s360-text);
+  font-size: 13px;
+  box-shadow: none;
+}
+.app-shell.admin-audit .table-search input:focus { border: 0; outline: 0; box-shadow: none; }
+.app-shell.admin-audit .table-search input::placeholder { color: #77758f; opacity: 1; }
+.app-shell.admin-audit .toolbar-right { min-width: 0; gap: 9px; }
+.app-shell.admin-audit .filter-select {
+  min-height: 42px;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid #dcd7ed;
+  border-radius: 9px;
+  background: #fff;
+  color: #77738f;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.app-shell.admin-audit .filter-select:focus-within { border-color: #8051eb; box-shadow: 0 0 0 3px rgba(116,59,255,.1); }
+.app-shell.admin-audit .filter-select select {
+  min-width: 145px;
+  min-height: 40px;
+  padding: 8px 22px 8px 2px;
+  border: 0;
+  outline: 0;
+  background-color: transparent;
+  color: var(--s360-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+.app-shell.admin-audit .toolbar-right > .btn { min-height: 40px; white-space: nowrap; }
+
+.app-shell.admin-audit .activity-list.full {
+  padding: 2px 22px 10px;
+  background: #fff;
+}
+.app-shell.admin-audit .activity-list.full .activity-item {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 14px 8px;
+  border-bottom: 1px solid #efedf7;
+  border-radius: 8px;
+  transition: background-color .16s ease;
+}
+.app-shell.admin-audit .activity-list.full .activity-item:last-child { border-bottom: 0; }
+.app-shell.admin-audit .activity-list.full .activity-item:hover { background: #faf9ff; }
+.app-shell.admin-audit .activity-list.full .activity-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #e6def9;
+  border-radius: 11px;
+  background: #f3edff;
+  color: #5d39bc;
+}
+.app-shell.admin-audit .activity-list.full .activity-icon.green { border-color: #d8eee3; background: #edf8f2; color: #25815c; }
+.app-shell.admin-audit .activity-list.full .activity-icon.blue { border-color: #dce8f8; background: #eff5ff; color: #3769a8; }
+.app-shell.admin-audit .activity-list.full .activity-icon svg { width: 17px; height: 17px; stroke-width: 2; }
+.app-shell.admin-audit .activity-list.full .activity-item > div { min-width: 0; }
+.app-shell.admin-audit .activity-list.full .activity-item p {
+  margin: 0 0 5px;
+  color: var(--s360-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.app-shell.admin-audit .activity-list.full .activity-item small {
+  display: block;
+  color: var(--s360-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.app-shell.admin-audit .activity-list.full .activity-item small span { color: #77758f; }
+.app-shell.admin-audit .activity-list.full .activity-item time {
+  align-self: center;
+  padding: 0 0 0 10px;
+  color: #686b85;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: right;
+  white-space: nowrap;
+}
+.app-shell.admin-audit .activity-list.full .empty { padding: 42px 24px; }
+.app-shell.admin-audit .activity-list.full .empty > svg { color: #8b72ce; }
+.app-shell.admin-audit .activity-list.full .empty h3 { color: var(--s360-text); }
+.app-shell.admin-audit .activity-list.full .empty p { color: var(--s360-secondary); }
+.app-shell.admin-audit .error-banner { border-color: #f0dadd; color: #a93047; }
+.app-shell.admin-audit .error-banner button { color: #8f263a; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .app-shell.admin-audit .main-content > .panel > .table-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .app-shell.admin-audit .table-search { max-width: none; }
+  .app-shell.admin-audit .toolbar-right { justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .app-shell.admin-audit .page-intro { align-items: flex-start; }
+  .app-shell.admin-audit .main-content > .panel > .table-toolbar { padding: 14px; }
+  .app-shell.admin-audit .toolbar-right { width: 100%; flex-wrap: wrap; }
+  .app-shell.admin-audit .filter-select { flex: 1 1 190px; min-width: 0; }
+  .app-shell.admin-audit .filter-select select { width: 100%; min-width: 0; }
+  .app-shell.admin-audit .toolbar-right > .btn { flex: 0 0 auto; }
+  .app-shell.admin-audit .activity-list.full { padding: 0 13px 8px; }
+  .app-shell.admin-audit .activity-list.full .activity-item { grid-template-columns: 36px minmax(0, 1fr); gap: 10px 12px; min-height: 0; padding: 14px 5px; }
+  .app-shell.admin-audit .activity-list.full .activity-icon { width: 34px; height: 34px; grid-row: 1 / span 2; align-self: start; }
+  .app-shell.admin-audit .activity-list.full .activity-item p { font-size: 13px; }
+  .app-shell.admin-audit .activity-list.full .activity-item time { grid-column: 2; justify-self: start; padding: 0; font-size: 11px; text-align: left; }
+}
+@media (max-width: 430px) {
+  .app-shell.admin-audit .page-intro { flex-wrap: wrap; }
+  .app-shell.admin-audit .page-intro .intro-actions { width: 100%; justify-content: flex-start; }
+  .app-shell.admin-audit .toolbar-right > .btn { min-height: 38px; padding: 8px 10px; }
+  .app-shell.admin-audit .filter-select { flex-basis: 100%; }
+  .app-shell.admin-audit .activity-list.full { padding-right: 10px; padding-left: 10px; }
+}

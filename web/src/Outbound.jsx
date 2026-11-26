@@ -1,12 +1,14 @@
 import React,{useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
-import {Search} from 'lucide-react';
+import {Search,ClipboardList,Truck,Plus,MapPin,ArrowRight,Send,CheckCircle2,Boxes} from 'lucide-react';
 import './outbound.css';
 
 const types={INTERNAL:'Internal WH transfer',EXTERNAL:'External WH transfer',ENGINEER:'Field engineer dispatch'};
 const today=()=>new Date().toLocaleDateString('en-CA');
 const blankLine=()=>({product_id:'',qty:'',description:''});
 const stateLabel=status=>({DRAFT:'Awaiting pick list',RESERVED:'Awaiting picking',PICKED:'Ready for ship-out',IN_TRANSIT:'Shipped',RECEIVED:'Received',CANCELLED:'Cancelled'}[status]||status);
+const statusTone=status=>({DRAFT:'purple',RESERVED:'amber',PICKED:'blue',IN_TRANSIT:'blue',RECEIVED:'green',CANCELLED:'red'}[status]||'purple');
+const gateStatusTone=status=>({DRAFT:'purple',RESERVED:'amber',PICKED:'amber',IN_TRANSIT:'blue',RECEIVED:'green',CANCELLED:'red'}[status]||'purple');
 const canWrite=data=>data.user?.permissions?.some(p=>p==='*'||p==='warehouse.write');
 const Field=({label,children})=><label className="field"><span>{label}</span>{children}</label>;
 const SearchField=({label,placeholder,value,onChange})=><Field label={label}><div className="table-search outbound-search"><Search size={17} aria-hidden="true"/><input aria-label={label} placeholder={placeholder} value={value} onChange={onChange}/></div></Field>;
@@ -107,19 +109,19 @@ export function Transfers({data,call,refresh,open,setModal}){
  const [search,setSearch]=useState('');
  const rows=data.transfers.filter(row=>[row.code,row.source_name,row.destination_name,row.outbound?.order_no].some(value=>String(value||'').toLowerCase().includes(search.toLowerCase())));
  return <>
-  <Intro title="Transfers & dispatch"><Button onClick={()=>open('pick-lists')}>Pick lists</Button><Button onClick={()=>open('gate-ship-out')}>Gate ship-out</Button>{canWrite(data)&&<button className="btn primary" onClick={()=>setCreating(true)}>Create transfer</button>}</Intro>
+  <div className="page-intro transfer-page-intro"><div><div className="eyebrow">WAREHOUSE MANAGEMENT</div><h1>Transfers &amp; dispatch</h1><p>Move stock between warehouses, field teams and customer destinations.</p></div><div className="inline-actions"><Button onClick={()=>open('pick-lists')}><ClipboardList size={15}/>Pick lists</Button><Button onClick={()=>open('gate-ship-out')}><Truck size={15}/>Gate ship-out</Button>{canWrite(data)&&<button className="btn primary" onClick={()=>setCreating(true)}><Plus size={15}/>Create transfer</button>}</div></div>
   {creating&&<TransferForm data={data} call={call} onCancel={()=>setCreating(false)} onSave={async result=>{await refresh();open('pick-lists',result.id)}}/>}
-  <section className="panel outbound-form">
+  <section className="panel outbound-form transfers-table-panel">
    <SearchField label="Search transfers" placeholder="Search by STN number or location" value={search} onChange={e=>setSearch(e.target.value)}/>
    <Table headers={['STN no.','Transfer type','Source','Destination','Quantity','Status','Actions']}>
     {rows.map(row=><tr key={row.id}>
-     <td><b>{row.code}</b><small className="cell-sub">{row.outbound?.order_no||'—'}</small></td><td>{types[row.outbound?.type]||'Stock transfer'}</td>
-     <td>{row.outbound?.warehouse.name||row.source_name}</td><td>{row.destination_name}</td><td>{row.qty} PCS</td><td>{stateLabel(row.status)}</td>
+     <td><b className="transfer-code">{row.code}</b><small className="cell-sub">{row.outbound?.order_no||'—'}</small></td><td>{types[row.outbound?.type]||'Stock transfer'}</td>
+     <td><span className="transfer-location"><MapPin size={14}/>{row.outbound?.warehouse.name||row.source_name}</span></td><td><span className="transfer-location transfer-destination"><ArrowRight size={14}/>{row.destination_name}</span></td><td><span className="transfer-quantity">{row.qty}</span><small className="transfer-unit">PCS</small></td><td><span className={'badge '+statusTone(row.status)}>{stateLabel(row.status)}</span></td>
      <td><div className="inline-actions">
-      {row.outbound&&<Button onClick={()=>open('pick-lists',row.id)}>Pick list</Button>}
-      {row.outbound&&['PICKED','IN_TRANSIT','RECEIVED'].includes(row.status)&&<Button onClick={()=>open('gate-ship-out',row.id)}>Ship-out</Button>}
-      {!row.outbound&&row.status==='RESERVED'&&canWrite(data)&&<Button onClick={()=>setModal({kind:'transfer-dispatch',record:row})}>Dispatch</Button>}
-      {row.status==='IN_TRANSIT'&&canWrite(data)&&<Button onClick={()=>setModal({kind:'transfer-receive',record:row})}>Confirm receipt</Button>}
+      {row.outbound&&<Button onClick={()=>open('pick-lists',row.id)}><ClipboardList size={14}/>Pick list</Button>}
+      {row.outbound&&['PICKED','IN_TRANSIT','RECEIVED'].includes(row.status)&&<Button onClick={()=>open('gate-ship-out',row.id)}><Truck size={14}/>Ship-out</Button>}
+      {!row.outbound&&row.status==='RESERVED'&&canWrite(data)&&<Button onClick={()=>setModal({kind:'transfer-dispatch',record:row})}><Send size={14}/>Dispatch</Button>}
+      {row.status==='IN_TRANSIT'&&canWrite(data)&&<Button onClick={()=>setModal({kind:'transfer-receive',record:row})}><CheckCircle2 size={14}/>Confirm receipt</Button>}
      </div></td>
     </tr>)}
     {!rows.length&&<tr><td colSpan={7} className="inbound-empty">No matching transfers.</td></tr>}
@@ -178,9 +180,9 @@ export function OutboundWork({data,call,refresh,open,id,shipOut}){
   try{setSelected(await call(`/outbound/${id}/${action}`,body));await refresh()}catch(err){setError(err.message)}finally{setBusy(false)}
  }
  return <>
-  <Intro title={shipOut?'Gate ship-out':'FIFO pick lists'}><Button onClick={()=>open('transfers')}>Transfers</Button><Button onClick={()=>open(shipOut?'pick-lists':'gate-ship-out')}>{shipOut?'Pick lists':'Gate ship-out'}</Button></Intro>
+  {shipOut?<div className="page-intro gate-shipout-intro"><div><div className="eyebrow">WAREHOUSE MANAGEMENT</div><h1>Gate Ship-out</h1><p>Manage warehouse gate dispatch operations and track outgoing stock transfers.</p></div><div className="inline-actions"><Button onClick={()=>open('transfers')}><Boxes size={15}/>Transfers</Button><Button onClick={()=>open('pick-lists')}><ClipboardList size={15}/>Pick lists</Button></div></div>:<div className="page-intro fifo-picklists-intro"><div><div className="eyebrow">WAREHOUSE MANAGEMENT</div><h1>FIFO Pick Lists</h1><p>Manage FIFO-based stock picking operations and view transfer pick lists.</p></div><div className="inline-actions"><Button onClick={()=>open('transfers')}><Boxes size={15}/>Transfers</Button><Button onClick={()=>open('gate-ship-out')}><Truck size={15}/>Gate Ship-out</Button></div></div>}
   {error&&<p className="form-error" role="alert">{error}</p>}
-  {selected&&<section className="panel outbound-form">
+  {selected&&<section className={`panel outbound-form ${shipOut?'gate-selected-transfer':'fifo-selected-transfer'}`}>
    <h2>{selected.code} · {stateLabel(selected.status)}</h2>
    <p>{selected.outbound.warehouse.name} → {selected.destination_name}</p>
    {write&&selected.status==='DRAFT'&&!shipOut&&<Button disabled={busy} onClick={()=>change('pick-list')}>Generate FIFO pick list</Button>}
@@ -202,13 +204,13 @@ export function OutboundWork({data,call,refresh,open,id,shipOut}){
    {!shipOut&&write&&['DRAFT','RESERVED','PICKED'].includes(selected.status)&&<div className="outbound-step"><Button disabled={busy} onClick={()=>{if(window.confirm('Cancel this transfer and release its reserved stock?'))change('cancel')}}>Cancel transfer</Button></div>}
    <PickDocument transfer={selected} shipOut={shipOut} products={data.products}/>
   </section>}
-  <section className="panel outbound-form">
+  <section className={`panel outbound-form ${shipOut?'gate-shipout-table':'fifo-pick-list-table'}`}>
    <SearchField label={shipOut?'Search gate ship-outs':'Search FIFO pick lists'} placeholder="Search by STN number or destination" value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}}/>
    <Table headers={['STN no.','Transfer type','Destination','Date','Status','Actions']}>
-    {filtered.slice((current-1)*10,current*10).map(row=><tr key={row.id}><td><b>{row.code}</b></td><td>{types[row.outbound.type]}</td><td>{row.destination_name}</td><td>{row.outbound.gate?.date||row.outbound.order_date}</td><td>{stateLabel(row.status)}</td><td><Button disabled={busy} onClick={()=>open(shipOut?'gate-ship-out':'pick-lists',row.id)}>{shipOut?'View ship-out':'View pick list'}</Button></td></tr>)}
+    {filtered.slice((current-1)*10,current*10).map(row=><tr key={row.id}><td><b className={shipOut?'gate-stn':'fifo-stn'}>{row.code}</b></td><td>{types[row.outbound.type]}</td><td><span className={shipOut?'gate-destination':'fifo-destination'}>{row.destination_name}</span></td><td>{row.outbound.gate?.date||row.outbound.order_date}</td><td>{shipOut?<span className={'gate-status-badge '+gateStatusTone(row.status)}>{stateLabel(row.status)}</span>:<span className={'fifo-status-badge '+statusTone(row.status)}>{stateLabel(row.status)}</span>}</td><td><Button disabled={busy} onClick={()=>open(shipOut?'gate-ship-out':'pick-lists',row.id)}>{shipOut?<><Truck size={14}/>View ship-out</>:<><ClipboardList size={14}/>View pick list</>}</Button></td></tr>)}
     {!filtered.length&&<tr><td colSpan={6} className="inbound-empty">No matching orders.</td></tr>}
    </Table>
-   <nav className="inline-actions" aria-label="Outbound history pagination"><Button disabled={current===1} onClick={()=>setPage(current-1)}>Previous</Button><span>Page {current} of {pages}</span><Button disabled={current===pages} onClick={()=>setPage(current+1)}>Next</Button></nav>
+   <nav className={`inline-actions ${shipOut?'gate-pagination':'fifo-pagination'}`} aria-label="Outbound history pagination"><Button disabled={current===1} onClick={()=>setPage(current-1)}>Previous</Button><span>Page {current} of {pages}</span><Button disabled={current===pages} onClick={()=>setPage(current+1)}>Next</Button></nav>
   </section>
   {print&&selected&&createPortal(<div className="modal-overlay outbound-print"><section className="inbound-dialog" role="dialog" aria-label="Print preview"><div className="modal-header"><h2>Print preview</h2><div className="inline-actions"><Button onClick={()=>window.print()}>Print</Button><Button onClick={()=>setPrint(false)}>Close</Button></div></div><div className="inbound-dialog-body"><PickDocument transfer={selected} shipOut={shipOut} products={data.products}/></div></section></div>,document.body)}
  </>;

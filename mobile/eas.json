@@ -1,0 +1,22 @@
+{
+  "build": {
+    "service360": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": {
+        "EXPO_PUBLIC_APP_ID": "service360",
+        "EXPO_PUBLIC_API_URL": "https://srv2091881.hstgr.cloud/service360/api",
+        "EXPO_PUBLIC_DEMO_MODE": "false"
+      }
+    },
+    "wms": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": {
+        "EXPO_PUBLIC_APP_ID": "wms",
+        "EXPO_PUBLIC_API_URL": "https://srv2091881.hstgr.cloud/service360/api",
+        "EXPO_PUBLIC_DEMO_MODE": "false"
+      }
+    }
+  }
+}

@@ -6,11 +6,13 @@ New-Item -ItemType Directory -Force -Path $runtimeDir | Out-Null
 $nodeExecutable = (Get-Command node.exe -ErrorAction Stop).Source
 $services = @(
     @{ Name = 'api'; Directory = 'server'; Entry = 'src/index.js'; Arguments = @(); Port = 4000; Url = 'http://127.0.0.1:4000/api/health' },
-    @{ Name = 'web'; Directory = 'web'; Entry = 'node_modules/vite/bin/vite.js'; Arguments = @('--host', '127.0.0.1', '--port', '5174', '--strictPort'); Port = 5174; Url = 'http://127.0.0.1:5174' }
+    @{ Name = 'web'; Directory = 'web'; Entry = 'node_modules/vite/bin/vite.js'; Arguments = @('--host', '127.0.0.1', '--port', '5174', '--strictPort'); Port = 5174; Url = 'http://127.0.0.1:5174' },
+    @{ Name = 'web-wms'; Directory = 'web'; Entry = 'node_modules/vite/bin/vite.js'; Arguments = @('--host', '127.0.0.1', '--port', '5176', '--strictPort', '--mode', 'wms'); Port = 5176; Url = 'http://127.0.0.1:5176' }
 )
 if (-not $SkipMobile) {
     $expoHost = if ($Lan) { 'lan' } else { 'localhost' }
-    $services += @{ Name = 'mobile'; Directory = 'mobile'; Entry = 'node_modules/expo/bin/cli'; Arguments = @('start', '--web', '--host', $expoHost, '--port', '8081'); Port = 8081; Url = 'http://127.0.0.1:8081' }
+    $services += @{ Name = 'mobile'; Directory = 'mobile'; Entry = 'node_modules/expo/bin/cli'; Arguments = @('start', '--web', '--host', $expoHost, '--port', '8081'); Port = 8081; Url = 'http://127.0.0.1:8081'; AppId = 'service360' }
+    $services += @{ Name = 'mobile-wms'; Directory = 'mobile'; Entry = 'node_modules/expo/bin/cli'; Arguments = @('start', '--web', '--host', $expoHost, '--port', '8082'); Port = 8082; Url = 'http://127.0.0.1:8082'; AppId = 'wms' }
 }
 $lanAddress = $null
 if ($Lan) {
@@ -20,11 +22,13 @@ if ($Lan) {
 $savedHost = $env:HOST
 $savedApiUrl = $env:EXPO_PUBLIC_API_URL
 $savedCI = $env:CI
+$savedAppId = $env:EXPO_PUBLIC_APP_ID
 try {
     $env:HOST = if ($Lan) { '0.0.0.0' } else { '127.0.0.1' }
     $env:EXPO_PUBLIC_API_URL = if ($Lan) { "http://${lanAddress}:4000/api" } else { 'http://127.0.0.1:4000/api' }
     $env:CI = '1'
     foreach ($service in $services) {
+        $env:EXPO_PUBLIC_APP_ID = if ($service.AppId) { $service.AppId } else { 'service360' }
         $workingDirectory = Join-Path $projectRoot $service.Directory
         $entryPath = Join-Path $workingDirectory $service.Entry
         if (-not (Test-Path -LiteralPath $entryPath)) { throw "Missing $entryPath. Run Setup-Service360.ps1 first." }
@@ -52,7 +56,7 @@ try {
         }
         if (-not $ready) { throw "$($service.Name) has not become ready. Inspect .runtime logs." }
     }
-    Write-Host "`nAdmin / customer portals: http://localhost:5174" -ForegroundColor Green
+    Write-Host "`nService360: http://localhost:5174`nWMS: http://localhost:5176" -ForegroundColor Green
     if (-not $SkipMobile) { Write-Host 'Field engineer app:       http://localhost:8081' -ForegroundColor Green }
     Write-Host 'API health:               http://localhost:4000/api/health'
     if ($Lan) { Write-Host "Phone API:                http://${lanAddress}:4000/api"; Write-Host "Expo Go:                  exp://${lanAddress}:8081" }
@@ -61,4 +65,5 @@ try {
     $env:HOST = $savedHost
     $env:EXPO_PUBLIC_API_URL = $savedApiUrl
     $env:CI = $savedCI
+    $env:EXPO_PUBLIC_APP_ID = $savedAppId
 }

@@ -4,10 +4,10 @@ const columns=['master_carton_barcode','product_barcode','condition','putaway_lo
 const conditions=[['GOOD','Good'],['BAD','Bad'],['DAMAGE','Damaged']];
 const entryPath=id=>`/inbound/asns/${id}/entry`;
 
-function CartonJourney({rows}){
+function CartonJourney({rows,mapping}){
  const [page,setPage]=useState(1);
  const pages=Math.max(1,Math.ceil(rows.length/10)),current=Math.min(page,pages);
- return <section className="panel" style={{marginTop:20}}><div className="section-head"><h2>Carton warehouse journey</h2></div>
+ return <section className={mapping?'panel':'panel carton-journey-card'} style={{marginTop:20}}><div className="section-head"><h2>Carton warehouse journey</h2></div>
   <div className="table-scroll"><table><thead><tr>{['Master carton','Transfer','Receiving ASN','From warehouse','To warehouse','Shipped','Put away','Condition','Bin'].map(c=><th key={c}>{c}</th>)}</tr></thead>
   <tbody>{rows.slice((current-1)*10,current*10).map(r=><tr key={r.asn_code+r.barcode}>{[r.barcode,r.transfer_code,r.asn_code,r.source_warehouse,r.destination_warehouse,r.dispatched_at,r.processed_at,r.outcome,r.putaway_location].map((value,i)=><td key={i}>{value||'—'}</td>)}</tr>)}</tbody></table></div>
   <div className="table-toolbar"><span>{rows.length} carton movements</span><button className="btn secondary" disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button><span>Page {current} of {pages}</span><button className="btn secondary" disabled={current===pages} onClick={()=>setPage(current+1)}>Next</button></div>
@@ -22,9 +22,9 @@ function ManifestHistory({rows,onOpen,busy,mapping}){
  const pages=Math.max(1,Math.ceil(saved.length/pageSize));
  const current=Math.min(page,pages);
  const start=(current-1)*pageSize;
- return <section className="panel" style={{marginTop:20}}>
+ return <section className={mapping?'panel':'panel manifest-history-card'} style={{marginTop:20}}>
   <div className="section-head"><div><h2>{mapping?'Putaway carton mapping history':'Inbound manifest history'}</h2><p>{mapping?'Processed carton mappings by ASN and warehouse.':'Saved manifests by ASN and warehouse.'}</p></div></div>
-  <div className="table-scroll"><table>
+  <div className="table-scroll"><table className={mapping?'':'manifest-history-table'}>
    <thead><tr>{['ASN','Warehouse','Entry created','Good boxes','Bad boxes','Damaged boxes',...(mapping?['Mapped boxes','Remaining boxes']:[]),'Action'].map(label=><th key={label}>{label}</th>)}</tr></thead>
    <tbody>{saved.slice(start,start+pageSize).map(row=>{
     const counts=typeof row.manifest_counts==='string'?JSON.parse(row.manifest_counts):row.manifest_counts;
@@ -36,7 +36,7 @@ function ManifestHistory({rows,onOpen,busy,mapping}){
    })}
    {!saved.length&&<tr><td colSpan={mapping?9:7} className="inbound-empty">{mapping?'No carton mappings processed yet.':'No saved manifests yet.'}</td></tr>}</tbody>
   </table></div>
-  <div className="table-toolbar">
+  <div className={mapping?'table-toolbar':'table-toolbar manifest-pagination'}>
    <label className="field"><span>Rows per page</span><select value={pageSize} onChange={e=>{setPageSize(Number(e.target.value));setPage(1)}}>{[5,10,25,50].map(size=><option key={size}>{size}</option>)}</select></label>
    <span aria-live="polite">{saved.length?start+1:0}–{Math.min(start+pageSize,saved.length)} of {saved.length} {mapping?'mappings':'manifests'}</span>
    <nav className="inline-actions" aria-label={mapping?'Mapping history pagination':'Manifest history pagination'}>
@@ -116,8 +116,8 @@ export default function InboundEntry({data,call,refresh,navigate,mapping=false})
     <p>{mapping?'Map product barcodes directly to master cartons for a saved manifest.':'Record good, bad, and damaged master box counts for each ASN product.'}</p></div>
    <button className="btn secondary" onClick={()=>navigate(mapping?'putaway':'putaway-mapping')}>{mapping?'Open putaway tasks':'Open putaway mapping'}</button>
   </div>
-  <section className="panel">
-   <div className="table-toolbar"><label className="field"><span>ASN</span>
+  <section className={mapping?'panel':'panel inbound-entry-card'}>
+   <div className={mapping?'table-toolbar':'table-toolbar inbound-selector-toolbar'}><label className="field"><span>ASN</span>
     <select id="manifest-asn" disabled={busy} value={asn?.id||''} onChange={event=>select(event.target.value)}>
      <option value="">Select an ASN</option>{rows.map(a=><option key={a.id} value={a.id}>{a.code} · {a.warehouse}</option>)}
     </select></label></div>
@@ -125,7 +125,7 @@ export default function InboundEntry({data,call,refresh,navigate,mapping=false})
    {notice&&<div className="info-banner" role="status">{notice}</div>}
    {asn?.transfer&&<div className="info-banner">Warehouse transfer: {asn.transfer.source_warehouse} → {asn.transfer.destination_warehouse}. Keep the existing master carton and product_barcode values. Enter the destination bin in putaway_location. Use one row per product.</div>}
    {asn&&<form className="grn-inspection" onSubmit={submit}>
-    <div className="table-scroll"><table><thead><tr>{['Product','Expected PCS','Expected boxes',...conditions.map(([,label])=>label+' boxes'),'Balance'].map(label=><th key={label}>{label}</th>)}</tr></thead>
+    <div className="table-scroll"><table className={mapping?'':'manifest-entry-table'}><thead><tr>{['Product','Expected PCS','Expected boxes',...conditions.map(([,label])=>label+' boxes'),'Balance'].map(label=><th key={label}>{label}{conditions.some(([,conditionLabel])=>label===conditionLabel+' boxes')&&canWrite&&!mapping&&!locked&&<em className="required-indicator" aria-label="required">*</em>}</th>)}</tr></thead>
      <tbody>{asn.lines.map(line=>{
       const counts=mapping?detail.manifest?.[line.id]:draft[line.id];
       const total=conditions.reduce((sum,[key])=>sum+(counts?.[key]||0),0);
@@ -142,7 +142,7 @@ export default function InboundEntry({data,call,refresh,navigate,mapping=false})
     {canWrite&&(mapping||!locked)&&<div className="table-toolbar"><button className="btn primary" disabled={busy||(mapping&&!file)}>{mapping?'Upload and process cartons':'Save box counts'}</button></div>}
    </form>}
   </section>
-  {!!detail?.journey?.length&&<CartonJourney key={asn.id} rows={detail.journey}/>}
+  {!!detail?.journey?.length&&<CartonJourney key={asn.id} rows={detail.journey} mapping={mapping}/>}
   <ManifestHistory rows={rows} mapping={mapping} busy={busy} onOpen={id=>{
    select(id);
    document.getElementById('manifest-asn')?.focus();

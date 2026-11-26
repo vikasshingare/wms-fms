@@ -6,7 +6,7 @@ import { C, Icon } from "../../components/ui";
 export default function TabLayout() {
   const { token, user } = useStore();
   if (!token) return <Redirect href="/login" />;
-  if (canPutAway(user)) return <Redirect href="/warehouse-putaway" />;
+  if (canPutAway(user)) return <Redirect href="/warehouse-home" />;
   return (
     <Tabs
       screenOptions={{

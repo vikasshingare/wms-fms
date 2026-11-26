@@ -1,0 +1,255 @@
+/* Warehouse Masters only. The shared MasterUpload component is styled here only in warehouseMode. */
+.warehouse-masters-shell {
+  --wm-ink: #171735;
+  --wm-muted: #686b85;
+  --wm-border: #e7e3f5;
+  --wm-canvas: #f7f6ff;
+  --wm-purple: #6428f5;
+  --wm-shadow: 0 8px 24px rgba(23, 16, 92, .055);
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--wm-canvas);
+  color: var(--wm-ink);
+}
+
+.warehouse-masters-shell .sidebar { background: linear-gradient(180deg, #101044 0%, #15134f 100%); border-right: 1px solid rgba(221, 226, 255, .1); box-shadow: 5px 0 24px rgba(10, 16, 54, .12); }
+.warehouse-masters-shell .nav-label { color: #aaa8ca; }
+.warehouse-masters-shell .nav-item { color: #e4e2f2; transition: background-color 150ms ease, color 150ms ease; }
+.warehouse-masters-shell .nav-item:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.warehouse-masters-shell .nav-item.active { background: #6428f5; color: #fff; box-shadow: 0 6px 16px rgba(87, 52, 199, .28); }
+.warehouse-masters-shell .topbar { background: rgba(255, 255, 255, .97); border-bottom: 1px solid var(--wm-border); box-shadow: 0 2px 12px rgba(23, 16, 92, .035); }
+.warehouse-masters-shell .main-content { min-width: 0; background: var(--wm-canvas); }
+.warehouse-masters-shell .warehouse-masters-page-intro { align-items: center; margin-bottom: 22px; }
+.warehouse-masters-shell .warehouse-masters-page-intro h1 { color: var(--wm-ink); font-size: clamp(26px, 2.2vw, 32px); font-weight: 700; letter-spacing: -.7px; }
+.warehouse-masters-shell .warehouse-masters-page-intro p { max-width: 720px; margin-top: 6px; color: var(--wm-muted); font-size: 13px; line-height: 1.55; }
+.warehouse-masters-shell .warehouse-page-title { display: flex; align-items: center; gap: 10px; }
+.warehouse-masters-shell .warehouse-page-title > span { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border: 1px solid #e4dcf8; border-radius: 10px; background: #f2edff; color: #5e36c1; }
+
+.warehouse-masters-shell .warehouse-masters { min-width: 0; overflow: hidden; padding: 0; border: 1px solid var(--wm-border); border-radius: 15px; background: #fff; box-shadow: var(--wm-shadow); }
+.warehouse-masters-shell .inbound-master-tabs { display: flex; min-width: 0; flex-wrap: nowrap; align-items: stretch; gap: 5px; margin: 0; padding: 0 17px; overflow-x: auto; overscroll-behavior-inline: contain; border-bottom: 1px solid #e9e4f3; background: #fff; scrollbar-color: #c8b9e8 #f7f5fb; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.warehouse-masters-shell .inbound-master-tabs button { position: relative; flex: 0 0 auto; min-height: 54px; padding: 15px 12px 13px; border: 0; border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0; background: transparent; color: #62647d; font-size: 11px; font-weight: 550; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease; }
+.warehouse-masters-shell .inbound-master-tabs button:hover { background: #faf8ff; color: #3b2c74; }
+.warehouse-masters-shell .inbound-master-tabs button.active { border-bottom-color: #6428f5; background: #f6f2ff; color: #5926d8; font-weight: 650; }
+.warehouse-masters-shell .inbound-master-tabs button:focus-visible { z-index: 1; outline: 3px solid #b99aff; outline-offset: -3px; }
+.warehouse-masters-shell .warehouse-master-content { min-width: 0; padding: 16px 18px 19px; }
+.warehouse-masters-shell .warehouse-master-error,
+.warehouse-masters-shell .warehouse-master-notice { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; border-radius: 9px; }
+.warehouse-masters-shell .warehouse-master-error { border-color: #f0d3d8; background: #fff4f5; color: #9a3344; }
+.warehouse-masters-shell .warehouse-master-notice { border-color: #d2e8d9; background: #f0f9f3; color: #27684b; }
+
+.warehouse-masters-shell .inbound-master-layout { grid-template-columns: minmax(330px, .9fr) minmax(0, 1.1fr); align-items: stretch; gap: 17px; min-width: 0; }
+.warehouse-masters-shell .inbound-master-layout.read-only { grid-template-columns: minmax(0, 1fr); }
+.warehouse-masters-shell .inbound-master-form,
+.warehouse-masters-shell .warehouse-master-records,
+.warehouse-masters-shell .warehouse-product-records { min-width: 0; overflow: hidden; border: 1px solid var(--wm-border); border-radius: 13px; background: #fff; box-shadow: 0 4px 16px rgba(23, 16, 92, .035); }
+.warehouse-masters-shell .inbound-master-form { padding: 20px; border-right: 1px solid var(--wm-border); background: #fff; }
+.warehouse-masters-shell .warehouse-form-heading,
+.warehouse-masters-shell .warehouse-records-heading { display: flex; min-width: 0; align-items: center; gap: 11px; padding: 17px 19px; border-bottom: 1px solid #efedf6; background: #fff; }
+.warehouse-masters-shell .warehouse-form-heading { margin: -20px -20px 18px; }
+.warehouse-masters-shell .warehouse-form-heading > span,
+.warehouse-masters-shell .warehouse-records-icon { display: grid; width: 35px; height: 35px; flex: 0 0 auto; place-items: center; border: 1px solid #e5dcfb; border-radius: 9px; background: #f4f0ff; color: #5e35c0; }
+.warehouse-masters-shell .warehouse-form-heading > div,
+.warehouse-masters-shell .warehouse-records-heading > div { flex: 1; min-width: 0; }
+.warehouse-masters-shell .warehouse-form-heading h2,
+.warehouse-masters-shell .warehouse-records-heading h2 { margin: 0; color: var(--wm-ink); font-size: 15px; font-weight: 650; line-height: 1.4; }
+.warehouse-masters-shell .warehouse-form-heading p,
+.warehouse-masters-shell .warehouse-records-heading p { margin: 4px 0 0; color: var(--wm-muted); font-size: 11px; line-height: 1.5; }
+.warehouse-masters-shell .warehouse-form-heading { padding: 0 0 15px; border-bottom: 1px solid #efedf6; }
+.warehouse-masters-shell .inbound-master-form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 15px 13px; }
+.warehouse-masters-shell .inbound-master-form .field { min-width: 0; gap: 7px; }
+.warehouse-masters-shell .inbound-master-form .field > span { color: #36394f; font-size: 12px; font-weight: 600; line-height: 1.4; }
+.warehouse-masters-shell .inbound-master-form input,
+.warehouse-masters-shell .inbound-master-form select { width: 100%; min-width: 0; min-height: 41px; padding: 9px 11px; border: 1px solid #d9d3ed; border-radius: 8px; background: #fff; color: #292b45; font-size: 12px; line-height: 1.45; box-shadow: 0 1px 2px rgba(23, 16, 92, .025); transition: border-color 140ms ease, box-shadow 140ms ease; }
+.warehouse-masters-shell .inbound-master-form input::placeholder { color: #70728a; opacity: 1; }
+.warehouse-masters-shell .inbound-master-form input:hover,
+.warehouse-masters-shell .inbound-master-form select:hover { border-color: #c8c0dd; }
+.warehouse-masters-shell .inbound-master-form input:focus,
+.warehouse-masters-shell .inbound-master-form select:focus { border-color: #8051eb; box-shadow: 0 0 0 3px rgba(100, 40, 245, .1); outline: 0; }
+.warehouse-masters-shell .inbound-master-form .wide { grid-column: 1 / -1; }
+.warehouse-masters-shell .inbound-master-form .info-banner { margin: 0; padding: 12px 14px; border-color: #e3daf8; border-radius: 9px; background: #f5f1ff; color: #565a76; font-size: 11px; line-height: 1.55; }
+.warehouse-masters-shell .inbound-master-form .btn.primary { display: inline-flex; width: 100%; min-height: 41px; align-items: center; justify-content: center; gap: 7px; margin-top: 16px; padding: 9px 13px; border: 1px solid #6428f5; border-radius: 9px; background: #6428f5; color: #fff; font-size: 12px; font-weight: 650; box-shadow: 0 4px 12px rgba(100, 40, 245, .15); transition: transform 140ms ease, box-shadow 140ms ease; }
+.warehouse-masters-shell .inbound-master-form .btn.primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 15px rgba(100, 40, 245, .2); }
+.warehouse-masters-shell .inbound-master-form .btn.primary:disabled { cursor: not-allowed; opacity: .58; }
+.warehouse-masters-shell .combo-item { gap: 8px; margin: 10px 0; }
+.warehouse-masters-shell .combo-item select,
+.warehouse-masters-shell .combo-item input { min-height: 39px; border: 1px solid #d9d3ed; border-radius: 8px; }
+.warehouse-masters-shell .combo-item > button { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 1px solid #eadce3; border-radius: 8px; background: #fff; color: #a33348; }
+.warehouse-masters-shell .combo-item > button:hover:not(:disabled) { background: #fff4f5; }
+.warehouse-masters-shell .combo-item > button:disabled { cursor: not-allowed; opacity: .45; }
+.warehouse-masters-shell .inbound-master-form h4 { margin: 0 0 9px; color: #343650; font-size: 12px; }
+.warehouse-masters-shell .inbound-master-form .wide > .btn.secondary { min-height: 34px; padding: 7px 10px; border: 1px solid #d9cff2; border-radius: 8px; background: #fff; color: #512bb5; font-size: 11px; font-weight: 600; }
+
+.warehouse-masters-shell .warehouse-records-heading { padding: 16px 17px; }
+.warehouse-masters-shell .warehouse-record-count { flex: 0 0 auto; padding: 5px 8px; border: 1px solid #e5dcfb; border-radius: 999px; background: #f4f0ff; color: #5c36ac; font-size: 10px; font-weight: 650; white-space: nowrap; }
+.warehouse-masters-shell .warehouse-master-records > .table-scroll,
+.warehouse-masters-shell .warehouse-master-content > .table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-color: #c6b8e8 #f7f5fb; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.warehouse-masters-shell .warehouse-master-records table,
+.warehouse-masters-shell .warehouse-master-content > .table-scroll table { width: 100%; min-width: 540px; border-collapse: separate; border-spacing: 0; background: #fff; }
+.warehouse-masters-shell .warehouse-master-records th,
+.warehouse-masters-shell .warehouse-master-content > .table-scroll th { position: sticky; top: 0; z-index: 1; padding: 13px 15px; border-bottom: 1px solid #e2def0; background: #f3f0fc; color: #4b4566; font-size: 11px; font-weight: 650; line-height: 1.4; text-align: left; white-space: nowrap; }
+.warehouse-masters-shell .warehouse-master-records td,
+.warehouse-masters-shell .warehouse-master-content > .table-scroll td { padding: 14px 15px; border-bottom: 1px solid #efedf5; color: #42445e; font-size: 12px; line-height: 1.5; vertical-align: middle; overflow-wrap: anywhere; }
+.warehouse-masters-shell .warehouse-master-records td:first-child,
+.warehouse-masters-shell .warehouse-master-content > .table-scroll td:first-child { color: #31285d; font-weight: 650; }
+.warehouse-masters-shell .warehouse-master-records tbody tr,
+.warehouse-masters-shell .warehouse-master-content > .table-scroll tbody tr { transition: background-color 140ms ease; }
+.warehouse-masters-shell .warehouse-master-records tbody tr:hover,
+.warehouse-masters-shell .warehouse-master-content > .table-scroll tbody tr:hover { background: #faf8ff; }
+.warehouse-masters-shell .warehouse-master-records tbody tr:last-child td,
+.warehouse-masters-shell .warehouse-master-content > .table-scroll tbody tr:last-child td { border-bottom: 0; }
+.warehouse-masters-shell .warehouse-master-records .inbound-empty,
+.warehouse-masters-shell .warehouse-master-content > .table-scroll .inbound-empty { padding: 30px 18px; color: var(--wm-muted); font-size: 12px; text-align: center; }
+.warehouse-masters-shell .warehouse-product-records > .warehouse-records-heading { border: 1px solid var(--wm-border); border-bottom: 0; border-radius: 13px 13px 0 0; box-shadow: 0 4px 16px rgba(23, 16, 92, .035); }
+.warehouse-masters-shell .warehouse-product-records > .table-scroll { border: 1px solid var(--wm-border); border-radius: 0 0 13px 13px; box-shadow: 0 4px 16px rgba(23, 16, 92, .035); }
+.warehouse-masters-shell .warehouse-record-skeleton { display: grid; gap: 0; padding: 9px 16px 17px; }
+.warehouse-masters-shell .warehouse-record-skeleton > i { height: 46px; border-bottom: 1px solid #efedf5; background: linear-gradient(90deg, #f7f5fb 25%, #eeebf5 40%, #f7f5fb 60%); background-size: 300% 100%; animation: warehouse-row-shimmer 1.4s ease infinite; }
+@keyframes warehouse-row-shimmer { to { background-position: -150% 0; } }
+.warehouse-masters-shell .warehouse-record-error { display: grid; justify-items: start; gap: 8px; padding: 24px 18px; }
+.warehouse-masters-shell .warehouse-record-error p { margin: 0; color: #9a3344; font-size: 13px; font-weight: 600; }
+.warehouse-masters-shell .warehouse-record-error small { max-width: 100%; overflow-wrap: anywhere; color: var(--wm-muted); font-size: 11px; }
+.warehouse-masters-shell .warehouse-record-error .btn { display: inline-flex; min-height: 34px; align-items: center; gap: 6px; padding: 7px 11px; border: 1px solid #d9cff2; border-radius: 8px; background: #fff; color: #512bb5; font-size: 11px; font-weight: 600; }
+
+.warehouse-masters-shell .warehouse-master-content > .warehouse-records-heading { padding: 16px 17px; border: 1px solid var(--wm-border); border-bottom: 0; border-radius: 13px 13px 0 0; background: #fff; box-shadow: 0 4px 16px rgba(23, 16, 92, .035); }
+.warehouse-masters-shell .warehouse-master-content > .warehouse-records-heading + .table-scroll { border: 1px solid var(--wm-border); border-radius: 0 0 13px 13px; box-shadow: 0 4px 16px rgba(23, 16, 92, .035); }
+
+/* Bulk import template, file selection, safeguards and preview. */
+.warehouse-masters-shell .master-upload.warehouse-master-upload { display: grid; gap: 16px; margin: 0 0 17px; padding: 19px; border: 1px solid var(--wm-border); border-radius: 13px; background: #fff; box-shadow: 0 4px 16px rgba(23, 16, 92, .035); }
+.warehouse-masters-shell .warehouse-upload-heading { display: flex; align-items: center; gap: 11px; }
+.warehouse-masters-shell .warehouse-upload-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border: 1px solid #e5dcfb; border-radius: 10px; background: #f4f0ff; color: #5e35c0; }
+.warehouse-masters-shell .warehouse-upload-heading h2 { margin: 0 0 4px; color: var(--wm-ink); font-size: 16px; font-weight: 650; }
+.warehouse-masters-shell .warehouse-upload-heading p { margin: 0; color: var(--wm-muted); font-size: 12px; line-height: 1.5; }
+.warehouse-masters-shell .warehouse-template-actions,
+.warehouse-masters-shell .warehouse-bulk-workflow,
+.warehouse-masters-shell .warehouse-import-actions,
+.warehouse-masters-shell .master-source { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.warehouse-masters-shell .warehouse-template-actions .btn,
+.warehouse-masters-shell .master-source .btn,
+.warehouse-masters-shell .warehouse-import-actions .btn { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border: 1px solid #d9cff2; border-radius: 9px; background: #fff; color: #512bb5; font-size: 11px; font-weight: 600; white-space: nowrap; transition: transform 130ms ease, border-color 130ms ease, background-color 130ms ease; }
+.warehouse-masters-shell .warehouse-template-actions .btn:hover:not(:disabled),
+.warehouse-masters-shell .master-source .btn:hover:not(:disabled),
+.warehouse-masters-shell .warehouse-import-actions .btn.secondary:hover:not(:disabled) { transform: translateY(-1px); border-color: #bda9e8; background: #f7f4ff; }
+.warehouse-masters-shell .warehouse-template-actions .btn:disabled,
+.warehouse-masters-shell .warehouse-import-actions .btn:disabled,
+.warehouse-masters-shell .master-source .btn:disabled { cursor: not-allowed; opacity: .55; }
+.warehouse-masters-shell .warehouse-bulk-workflow { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(250px, .75fr); align-items: stretch; gap: 13px; }
+.warehouse-masters-shell .warehouse-upload-dropzone { position: relative; display: flex; min-width: 0; min-height: 112px; flex-wrap: wrap; align-content: center; align-items: center; gap: 12px; padding: 17px; border: 1px dashed #bdb2dd; border-radius: 11px; background: #fbfaff; transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease; }
+.warehouse-masters-shell .warehouse-upload-dropzone.dragging { border-color: #6428f5; background: #f5f1ff; box-shadow: inset 0 0 0 1px rgba(100, 40, 245, .12); }
+.warehouse-masters-shell .warehouse-upload-dropzone.has-file { border-style: solid; border-color: #c9b9ed; background: #faf8ff; }
+.warehouse-masters-shell .warehouse-file-input { display: none; }
+.warehouse-masters-shell .warehouse-drop-icon { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border: 1px solid #e3dcf4; border-radius: 10px; background: #f2edff; color: #5c36b4; }
+.warehouse-masters-shell .warehouse-drop-copy { display: grid; min-width: 140px; flex: 1 1 180px; gap: 4px; }
+.warehouse-masters-shell .warehouse-drop-copy b { color: #373953; font-size: 12px; font-weight: 600; line-height: 1.45; }
+.warehouse-masters-shell .warehouse-drop-copy small { color: var(--wm-muted); font-size: 10px; line-height: 1.4; }
+.warehouse-masters-shell .warehouse-browse-button { min-height: 34px !important; padding: 7px 11px !important; }
+.warehouse-masters-shell .warehouse-selected-file { display: flex; width: 100%; min-width: 0; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 10px; border: 1px solid #e5def3; border-radius: 8px; background: #fff; }
+.warehouse-masters-shell .warehouse-selected-file > span { display: flex; min-width: 0; align-items: center; gap: 8px; color: #574591; }
+.warehouse-masters-shell .warehouse-selected-file b { overflow: hidden; color: #373953; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.warehouse-masters-shell .warehouse-selected-file small { flex: 0 0 auto; color: var(--wm-muted); font-size: 10px; }
+.warehouse-masters-shell .warehouse-selected-file > button { display: grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #74758a; }
+.warehouse-masters-shell .warehouse-selected-file > button:hover:not(:disabled) { background: #fff0f2; color: #a33348; }
+.warehouse-masters-shell .warehouse-import-rules { padding: 14px 15px; border: 1px solid #e5def3; border-radius: 10px; background: #f8f6ff; }
+.warehouse-masters-shell .warehouse-rules-title { display: flex; align-items: center; gap: 7px; color: #453875; font-size: 11px; }
+.warehouse-masters-shell .warehouse-import-rules ul { display: grid; gap: 6px; margin: 10px 0 0; padding-left: 17px; color: #595c75; font-size: 10px; line-height: 1.45; }
+.warehouse-masters-shell .warehouse-state-note { grid-column: 1 / -1; margin: 0; color: var(--wm-muted); font-size: 11px; }
+.warehouse-masters-shell .warehouse-import-actions { grid-column: 1 / -1; justify-content: flex-end; padding-top: 2px; }
+.warehouse-masters-shell .warehouse-import-actions .btn.primary { border-color: #6428f5; background: #6428f5; color: #fff; box-shadow: 0 4px 12px rgba(100, 40, 245, .15); }
+.warehouse-masters-shell .warehouse-import-actions .btn.primary:hover:not(:disabled) { transform: translateY(-1px); background: #5420d8; }
+.warehouse-masters-shell .warehouse-upload-status,
+.warehouse-masters-shell .warehouse-upload-error { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 11px 13px; border: 1px solid transparent; border-radius: 9px; font-size: 11px; line-height: 1.55; }
+.warehouse-masters-shell .warehouse-upload-status.success { border-color: #d2e8d9; background: #f0f9f3; color: #27684b; }
+.warehouse-masters-shell .warehouse-upload-status.info { border-color: #d9d2ef; background: #f7f4ff; color: #51427f; }
+.warehouse-masters-shell .warehouse-upload-status.warning { border-color: #f0dfb8; background: #fff8e8; color: #805916; }
+.warehouse-masters-shell .warehouse-upload-error { border-color: #f0d3d8; background: #fff4f5; color: #9a3344; }
+.warehouse-masters-shell .warehouse-upload-status svg,
+.warehouse-masters-shell .warehouse-upload-error svg { flex: 0 0 auto; margin-top: 1px; }
+.warehouse-masters-shell .warehouse-import-preview { min-width: 0; }
+.warehouse-masters-shell .warehouse-import-preview h3 { margin: 0 0 9px; color: #373953; font-size: 12px; font-weight: 650; }
+.warehouse-masters-shell .warehouse-import-preview .master-preview { max-height: 280px; overflow: auto; border: 1px solid var(--wm-border); border-radius: 9px; }
+.warehouse-masters-shell .warehouse-import-preview .master-preview table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.warehouse-masters-shell .warehouse-import-preview .master-preview th { position: sticky; top: 0; z-index: 1; padding: 10px 12px; background: #f3f0fc; color: #4b4566; font-size: 10px; text-align: left; }
+.warehouse-masters-shell .warehouse-import-preview .master-preview td { padding: 10px 12px; border-bottom: 1px solid #efedf5; color: #44465e; font-size: 10px; line-height: 1.45; }
+.warehouse-masters-shell .warehouse-import-result { display: inline-flex; padding: 4px 7px; border-radius: 999px; background: #f2eff8; color: #56556e; font-size: 9px; font-weight: 650; white-space: nowrap; }
+.warehouse-masters-shell .warehouse-import-result.new,
+.warehouse-masters-shell .warehouse-import-result.updated { background: #edf8f1; color: #176e4d; }
+.warehouse-masters-shell .warehouse-import-result.existing { background: #eff6ff; color: #285b9a; }
+.warehouse-masters-shell .warehouse-import-result.error { background: #fff0f2; color: #a33348; }
+
+.warehouse-masters-shell .info-banner[role="status"] { margin: 0 0 14px; border-color: #d2e8d9; background: #f0f9f3; color: #27684b; }
+.warehouse-masters-shell .form-error[role="alert"] { margin: 0 0 14px; border-color: #f0d3d8; background: #fff4f5; color: #9a3344; }
+.warehouse-masters-shell button:focus-visible,
+.warehouse-masters-shell a:focus-visible,
+.warehouse-masters-shell .main-content button:focus-visible,
+.warehouse-masters-shell .main-content a:focus-visible,
+.warehouse-masters-shell .sidebar button:focus-visible,
+.warehouse-masters-shell .topbar button:focus-visible,
+.warehouse-masters-shell input:focus-visible,
+.warehouse-masters-shell select:focus-visible { outline: 3px solid #b99aff; outline-offset: 2px; }
+.warehouse-masters-shell .page-footer { gap: 16px 24px; color: var(--wm-muted); font-size: 12px; }
+
+/* Master creation dialogs opened from this page share the same visual language. */
+.warehouse-masters-shell .modal-overlay { backdrop-filter: blur(3px); }
+.warehouse-masters-shell .modal { border: 1px solid var(--wm-border); border-radius: 15px; box-shadow: 0 24px 70px rgba(18, 15, 54, .2); }
+.warehouse-masters-shell .modal-header { border-bottom: 1px solid #efedf6; }
+.warehouse-masters-shell .modal-header h2 { color: var(--wm-ink); }
+.warehouse-masters-shell .modal-body .field > span { color: #41435b; font-size: 12px; font-weight: 600; }
+.warehouse-masters-shell .modal-body .field input,
+.warehouse-masters-shell .modal-body .field select,
+.warehouse-masters-shell .modal-body .field textarea { min-height: 41px; border: 1px solid #ded9ec; border-radius: 8px; color: #292b45; font-size: 13px; }
+.warehouse-masters-shell .modal-body .field input:focus,
+.warehouse-masters-shell .modal-body .field select:focus,
+.warehouse-masters-shell .modal-body .field textarea:focus { border-color: #8051eb; box-shadow: 0 0 0 3px rgba(100, 40, 245, .1); outline: 0; }
+.warehouse-masters-shell .modal-footer { gap: 9px; border-top: 1px solid #efedf6; }
+
+@media (max-width: 1100px) {
+  .warehouse-masters-shell .inbound-master-layout { grid-template-columns: minmax(0, 1fr); }
+  .warehouse-masters-shell .inbound-master-form { border-right: 1px solid var(--wm-border); }
+  .warehouse-masters-shell .warehouse-bulk-workflow { grid-template-columns: minmax(0, 1fr); }
+  .warehouse-masters-shell .warehouse-import-rules { grid-row: auto; }
+}
+
+@media (max-width: 760px) {
+  .warehouse-masters-shell .page-intro { align-items: flex-start; }
+  .warehouse-masters-shell .warehouse-master-content { padding: 13px; }
+  .warehouse-masters-shell .inbound-master-tabs { gap: 3px; padding: 0 10px; }
+  .warehouse-masters-shell .inbound-master-tabs button { min-height: 49px; padding: 13px 10px 11px; font-size: 11px; }
+  .warehouse-masters-shell .warehouse-records-heading { flex-wrap: wrap; padding: 14px; }
+  .warehouse-masters-shell .warehouse-record-count { margin-left: 46px; }
+  .warehouse-masters-shell .inbound-master-form { padding: 16px; }
+  .warehouse-masters-shell .warehouse-form-heading { margin: -16px -16px 15px; }
+  .warehouse-masters-shell .warehouse-master-records table,
+  .warehouse-masters-shell .warehouse-master-content > .table-scroll table { min-width: 530px; }
+  .warehouse-masters-shell .warehouse-template-actions .btn { flex: 1 1 210px; }
+}
+
+@media (max-width: 520px) {
+  .warehouse-masters-shell .warehouse-masters-page-intro { flex-wrap: wrap; }
+  .warehouse-masters-shell .warehouse-master-content { padding: 10px; }
+  .warehouse-masters-shell .inbound-master-form { padding: 14px; }
+  .warehouse-masters-shell .warehouse-form-heading { margin: -14px -14px 14px; }
+  .warehouse-masters-shell .inbound-master-form .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .warehouse-masters-shell .inbound-master-form .wide { grid-column: auto; }
+  .warehouse-masters-shell .warehouse-records-heading { align-items: flex-start; padding: 12px; }
+  .warehouse-masters-shell .warehouse-record-count { margin-left: 46px; }
+  .warehouse-masters-shell .warehouse-records-heading > .btn { flex: 1 1 100%; justify-content: center; }
+  .warehouse-masters-shell .warehouse-upload-heading { align-items: flex-start; }
+  .warehouse-masters-shell .warehouse-upload-heading h2 { font-size: 15px; }
+  .warehouse-masters-shell .warehouse-template-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .warehouse-masters-shell .warehouse-template-actions .btn,
+  .warehouse-masters-shell .warehouse-import-actions .btn { width: 100%; }
+  .warehouse-masters-shell .warehouse-bulk-workflow { gap: 10px; }
+  .warehouse-masters-shell .warehouse-upload-dropzone { justify-content: flex-start; padding: 14px; }
+  .warehouse-masters-shell .warehouse-browse-button { flex: 1 1 100%; }
+  .warehouse-masters-shell .warehouse-import-actions { display: grid; grid-template-columns: 1fr; }
+  .warehouse-masters-shell .master-source { align-items: stretch; }
+  .warehouse-masters-shell .master-source > .btn { flex: 1 1 100%; }
+  .warehouse-masters-shell .warehouse-master-records table,
+  .warehouse-masters-shell .warehouse-master-content > .table-scroll table { min-width: 500px; }
+  .warehouse-masters-shell .page-footer { align-items: flex-start; flex-wrap: wrap; }
+  .warehouse-masters-shell .page-footer > span { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .warehouse-masters-shell *,
+  .warehouse-masters-shell *::before,
+  .warehouse-masters-shell *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

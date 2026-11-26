@@ -1,3 +1,4 @@
+import {applicationRoutes,applicationData} from './applications.js';
 import {inboundRouter} from './inbound.js';
 import {fsmRouter} from './fsm.js';
 import {outboundRouter} from './outbound.js';
@@ -14,19 +15,20 @@ import {pool,query,transaction,decode,fail,required,int} from './db.js';
 import {publicUser,bootstrap,getWorks,getWork,getAssets,getAssetBySerial,getCartons,getPutaway,getTransfers,getReturns,audit,assetSelect} from './data.js';
 import {createWork,assignWork,workAction} from './work-orders.js';
 import {createAsn,receiveAsn,qcCarton,confirmPutaway,breakCarton,createTransfer,transferAction,createReturn,receiveReturn,dispositionReturn} from './wms.js';
-import {normalizeOptionalPhone} from './validation.js';
+import {normalizeOptionalPhone,validateIndianMobile} from './validation.js';
 
 if(!process.env.JWT_SECRET || process.env.JWT_SECRET.length<32)throw new Error('Set JWT_SECRET to at least 32 random characters; run npm run db:init first.');
 const app=express();app.disable('x-powered-by');
 if(process.env.TRUST_PROXY==='loopback')app.set('trust proxy','loopback');
 app.use((req,res,next)=>{req.correlationId=randomUUID();res.set('X-Correlation-ID',req.correlationId);res.set('X-Content-Type-Options','nosniff');res.set('Cache-Control','no-store');next();});
 const origins=(process.env.CORS_ORIGINS||'http://localhost:5174,http://localhost:8081,http://localhost:8082').split(',');
-app.use(cors({origin(origin,cb){if(!origin||origins.includes(origin))return cb(null,true);try{const url=new URL(origin);if(['localhost','127.0.0.1'].includes(url.hostname))return cb(null,true);if(process.env.HOST==='0.0.0.0'&&/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(url.hostname))return cb(null,true);}catch{}cb(new Error('Origin is not allowed'));},methods:['GET','POST','OPTIONS'],allowedHeaders:['Content-Type','Authorization','Idempotency-Key']}));
+app.use(cors({origin(origin,cb){if(!origin||origins.includes(origin))return cb(null,true);try{const url=new URL(origin);if(['localhost','127.0.0.1'].includes(url.hostname))return cb(null,true);if(process.env.HOST==='0.0.0.0'&&/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(url.hostname))return cb(null,true);}catch{}cb(new Error('Origin is not allowed'));},methods:['GET','POST','OPTIONS'],allowedHeaders:['Content-Type','Authorization','Idempotency-Key','X-Service360-App']}));
 app.use(express.json({limit:'10mb'}));
 const api=express.Router();
 api.get('/health',async(req,res)=>{try{await query('SELECT 1');res.json({status:'ok',service:'service360-api',database:'connected'});}catch{res.status(503).json({status:'error',service:'service360-api',database:'disconnected'});}});
 api.use('/auth',auth);
 api.use(authenticate);
+api.use(applicationRoutes);
 const admin=req=>{if(req.user.role!=='admin')fail('Operations permission required',403,'FORBIDDEN');};
 const superAdmin=req=>{if(!hasPermission(req.user,'users.write'))fail('Super Admin permission required',403,'FORBIDDEN');};
 api.get('/users',async(req,res)=>{superAdmin(req);res.json(await query('SELECT id,name,email,role,customer_id,location_id,region,skills FROM users ORDER BY name'));});
@@ -77,7 +79,7 @@ api.use(async(req,res,next)=>{
 });
 const mut = fn=>async(req,res)=>{res.json(await mutation(req,c=>fn(c,req)));};
 api.get('/auth/me',(req,res)=>res.json({...publicUser(req.user),role:req.user.authorization_role,permissions:policiesFor(req.user)}));
-api.get(['/bootstrap','/mobile/bootstrap'],async(req,res)=>res.json(await bootstrap(req.user)));
+api.get(['/bootstrap','/mobile/bootstrap'],async(req,res)=>res.json(applicationData(await bootstrap(req.user),req.application)));
 api.get(['/work-orders','/mobile/tasks'],async(req,res)=>res.json(await getWorks(req.user)));
 api.get('/work-orders/:id',async(req,res)=>{const w=await getWork(int(req.params.id,'Work order'),req.user);w.activities=await query("SELECT a.*,u.name actor_name FROM activities a JOIN users u ON u.id=a.actor_id WHERE a.entity_type='work_order' AND a.entity_id=? ORDER BY a.id",[w.id]);res.json(w);});
 api.post('/work-orders',mut((c,req)=>createWork(c,req.user,req.body)));
@@ -108,7 +110,7 @@ api.get('/engineers',async(req,res)=>{admin(req);res.json((await bootstrap(req.u
 api.get('/products',async(req,res)=>res.json(await query('SELECT * FROM products ORDER BY id')));
 api.get('/locations',async(req,res)=>res.json((await bootstrap(req.user)).locations));
 api.post('/customers',mut(async(c,req)=>{admin(req);const b=req.body,phone=normalizeOptionalPhone(b.phone),name=required(b.name,'Customer name'),industry=required(b.industry,'Industry'),contactName=required(b.contact_name,'Contact name');const r=await query('INSERT INTO customers(code,name,industry,contact_name,email,phone,sla_hours) VALUES (?,?,?,?,?,?,?)',[`CUS-${Date.now()}`,name,industry,contactName,b.email||'',phone,int(b.sla_hours||48,'SLA hours')],c);await audit(c,req.user,'customer',r.insertId,'CREATED',`Customer ${name} created`);return (await query('SELECT * FROM customers WHERE id=?',[r.insertId],c))[0];}));
-api.post('/sites',mut(async(c,req)=>{admin(req);const b=req.body;const customer=int(b.customer_id,'Customer');if(!(await query('SELECT id FROM customers WHERE id=?',[customer],c)).length)fail('Customer not found');const name=required(b.name,'Site name');const code=`SIT-${Date.now()}`;const l=await query("INSERT INTO locations(code,name,type,region) VALUES (?,?,'SITE',?)",[code,name,b.region||''],c);const r=await query('INSERT INTO sites(code,name,customer_id,address,city,region,contact_name,contact_phone,latitude,longitude,location_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)',[code,name,customer,required(b.address,'Address'),b.city||'',b.region||'',b.contact_name||'',b.contact_phone||'',b.latitude??null,b.longitude??null,l.insertId],c);await audit(c,req.user,'site',r.insertId,'CREATED',`Site ${name} created`);return (await query('SELECT * FROM sites WHERE id=?',[r.insertId],c))[0];}));
+api.post('/sites',mut(async(c,req)=>{admin(req);const b=req.body;const customer=int(b.customer_id,'Customer');if(!(await query('SELECT id FROM customers WHERE id=?',[customer],c)).length)fail('Customer not found');const name=required(b.name,'Site name'),address=required(b.address,'Address'),contactPhone=validateIndianMobile(b.contact_phone);const code=`SIT-${Date.now()}`;const l=await query("INSERT INTO locations(code,name,type,region) VALUES (?,?,'SITE',?)",[code,name,b.region||''],c);const r=await query('INSERT INTO sites(code,name,customer_id,address,city,region,contact_name,contact_phone,latitude,longitude,location_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)',[code,name,customer,address,b.city||'',b.region||'',b.contact_name||'',contactPhone,b.latitude??null,b.longitude??null,l.insertId],c);await audit(c,req.user,'site',r.insertId,'CREATED',`Site ${name} created`);return (await query('SELECT * FROM sites WHERE id=?',[r.insertId],c))[0];}));
 api.post('/products',mut(async(c,req)=>{admin(req);const b={...req.body};if(Object.hasOwn(b,'units_per_master')){b.units_per_inner_carton=int(b.units_per_master,'Pieces per master carton');b.inner_cartons_per_master=1;}const r=await query('INSERT INTO products(sku,name,model,category,units_per_inner_carton,inner_cartons_per_master) VALUES (?,?,?,?,?,?)',[required(b.sku,'SKU'),required(b.name,'Product name'),b.model||'',b.category||'',int(b.units_per_inner_carton||2,'Units per inner carton'),int(b.inner_cartons_per_master||2,'Inner cartons per master')],c);await audit(c,req.user,'product',r.insertId,'CREATED',`Product ${b.sku} created`);return (await query('SELECT * FROM products WHERE id=?',[r.insertId],c))[0];}));
 api.post('/locations',mut(async(c,req)=>{admin(req);const b=req.body;if(!['BIN','HUB','STAGING','QUARANTINE','REPAIR'].includes(b.type))fail('Select a supported warehouse location type');const r=await query('INSERT INTO locations(code,name,type,region,capacity,product_id) VALUES (?,?,?,?,?,?)',[required(b.code,'Location code'),required(b.name,'Location name'),b.type,b.region||'',int(b.capacity||1000,'Capacity'),b.product_id||null],c);await audit(c,req.user,'location',r.insertId,'CREATED',`Location ${b.code} created`);return (await query('SELECT * FROM locations WHERE id=?',[r.insertId],c))[0];}));
 api.get('/asns',async(req,res)=>{admin(req);res.json((await bootstrap(req.user)).asns);});
@@ -127,7 +129,7 @@ api.get('/returns',async(req,res)=>{if(req.user.role==='customer')fail('Stock pe
 api.post('/returns',mut((c,req)=>createReturn(c,req.user,req.body)));
 api.post('/returns/:id/receive',mut((c,req)=>receiveReturn(c,req.user,int(req.params.id,'Return'))));
 api.post('/returns/:id/disposition',mut((c,req)=>dispositionReturn(c,req.user,int(req.params.id,'Return'),req.body)));
-api.get('/reports',async(req,res)=>{const data=await bootstrap(req.user);const countBy=(rows,key)=>Object.entries(rows.reduce((all,row)=>(all[row[key]||'Unassigned']=(all[row[key]||'Unassigned']||0)+1,all),{})).map(([name,count])=>({name,count}));res.json({stats:data.stats,by_type:countBy(data.work_orders,'type'),by_status:countBy(data.work_orders,'status'),inventory_by_location:countBy(data.assets,'location_name'),engineer_performance:data.engineers.map(e=>({...e,completed:data.work_orders.filter(w=>w.engineer_id===e.id&&['COMPLETED','CLOSED'].includes(w.status)).length}))});});
+api.get('/reports',async(req,res)=>{const data=applicationData(await bootstrap(req.user),req.application);const countBy=(rows,key)=>Object.entries(rows.reduce((all,row)=>(all[row[key]||'Unassigned']=(all[row[key]||'Unassigned']||0)+1,all),{})).map(([name,count])=>({name,count}));res.json({stats:data.stats,by_type:countBy(data.work_orders,'type'),by_status:countBy(data.work_orders,'status'),inventory_by_location:countBy(data.assets,'location_name'),engineer_performance:data.engineers.map(e=>({...e,completed:data.work_orders.filter(w=>w.engineer_id===e.id&&['COMPLETED','CLOSED'].includes(w.status)).length}))});});
 api.use('/inbound/asns/:id/entry',inboundEntryRouter);
 api.use('/inbound',inboundRouter);
 api.use('/fsm',fsmRouter);

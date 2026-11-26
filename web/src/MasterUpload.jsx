@@ -1,4 +1,5 @@
-import React,{useState} from 'react';
+import React,{useRef,useState} from 'react';
+import {AlertCircle,CheckCircle2,Download,FileSpreadsheet,FileText,LoaderCircle,ShieldCheck,UploadCloud,X} from 'lucide-react';
 import gstStates from './data/gst-states.json';
 import './master-upload.css';
 
@@ -27,11 +28,12 @@ export async function downloadMasterFile(kind,type,records=[]){
   await writeExcelFile(data,{columns:headers.map(h=>({width:Math.max(h.length+3,h.includes('name')?38:22)})),stickyRowsCount:1}).toFile(name+'.xlsx');
  }
 }
-export default function MasterUpload({kind,call,onSaved,canWrite=true}){
- const [file,setFile]=useState(null),[payload,setPayload]=useState(null),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+export default function MasterUpload({kind,call,onSaved,canWrite=true,warehouseMode=false}){
+ const [file,setFile]=useState(null),[payload,setPayload]=useState(null),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[busyAction,setBusyAction]=useState(''),[dragging,setDragging]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const fileInput=useRef(null);
  const config=formats[kind];if(!config)return null;
  const endpoint=kind==='STATE'?'/fsm/states':'/inbound/masters';
- const run=async fn=>{setBusy(true);setError('');try{await fn();}catch(e){setError(e.message);}finally{setBusy(false);}};
+ const run=async(fn,action='')=>{setBusy(true);setBusyAction(action);setError('');try{await fn();}catch(e){setError(e.message);}finally{setBusy(false);setBusyAction('');}};
  const choose=async next=>{
   setFile(next);setPayload(null);setResult(null);setNotice('');if(!next)return;
   await run(async()=>{
@@ -46,16 +48,39 @@ export default function MasterUpload({kind,call,onSaved,canWrite=true}){
     const rows=matrix.filter(r=>r.some(v=>v!==null&&v!==undefined&&String(v).trim())).map(r=>Object.fromEntries(cleaned.map((h,i)=>[h,String(r[i]??'')]).filter(([h])=>h)));
     setPayload({rows});
    }else throw Error('Choose .csv or .xlsx.');
-  });
+  },'reading');
  };
- const validate=()=>run(async()=>{setNotice('');setResult(await call(endpoint+'/preview',{...payload,kind}));});
- const save=()=>run(async()=>{const saved=await call(endpoint+'/import',{...payload,kind});setResult({...saved,preview:false});setNotice(`${saved.created_count} created, ${kind==="STATE"?`${saved.updated_count||0} GST codes added, `:""}${saved.existing_count} already present.`);await onSaved();});
- return <section className="master-upload panel" aria-label="Bulk master upload">
-  <div className="section-head"><div><h2>Excel / CSV bulk upload</h2><p>{config.help}</p></div></div>
-  <div className="inline-actions"><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'xlsx'))}>Download Excel template</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'csv'))}>Download CSV template</button></div>
-  {kind==='STATE'&&<div className="master-source"><span>GST list from your supplied file (37 rows, including legacy entries):</span><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'xlsx',gstStates))}>Download GST states Excel</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'csv',gstStates))}>Download GST states CSV</button></div>}
-  {canWrite&&<><label className="field"><span>Upload {kind==='STATE'?'state':kind.toLowerCase()} master file</span><input type="file" accept=".csv,.xlsx" disabled={busy} onChange={e=>void choose(e.target.files?.[0]||null)}/></label><p className="muted">Upload up to 1,000 rows / 5 MB. Validate first. Identical records are skipped; conflicting details are rejected. No rows are saved if any row fails. {kind==="STATE"&&"State imports may fill a missing GST code without replacing the state."}</p><div className="inline-actions"><button type="button" className="btn secondary" disabled={busy||!payload} onClick={validate}>Validate master file</button><button type="button" className="btn primary" disabled={busy||!result?.valid||!result.preview} onClick={save}>Import validated records</button>{file&&<span>{file.name}</span>}</div></>}
-  {error&&<div className="form-error" role="alert">{error}</div>}{notice&&<div className="info-banner" role="status">{notice}</div>}
-  {result&&<><p role="status">{result.preview?'Preview - no records saved.':'Import complete.'} {result.created_count} new, {kind==="STATE"&&`${result.updated_count||0} GST updates, `} {result.existing_count} existing, {result.error_count} errors.</p><div className="master-preview table-scroll"><table><thead><tr><th>File row</th><th>Code</th><th>Result</th><th>Details</th></tr></thead><tbody>{result.rows.map(r=><tr key={r.row}><td>{r.row}</td><td>{r.code}</td><td>{r.status}</td><td>{r.message||'Validated'}</td></tr>)}</tbody></table></div></>}
+ const validate=()=>run(async()=>{setNotice('');setResult(await call(endpoint+'/preview',{...payload,kind}));},'validating');
+ const save=()=>run(async()=>{const saved=await call(endpoint+'/import',{...payload,kind});setResult({...saved,preview:false});setNotice(`${saved.created_count} created, ${kind==="STATE"?`${saved.updated_count||0} GST codes added, `:""}${saved.existing_count} already present.`);await onSaved();},'importing');
+ const fileSize=bytes=>bytes<1024?`${bytes} B`:bytes<1024*1024?`${(bytes/1024).toFixed(1)} KB`:`${(bytes/(1024*1024)).toFixed(2)} MB`;
+ const resetFile=()=>{if(fileInput.current)fileInput.current.value='';void choose(null);};
+ return <section className={`master-upload panel ${warehouseMode?'warehouse-master-upload':''}`} aria-label="Bulk master upload">
+  {warehouseMode?<>
+   <div className="warehouse-upload-heading"><span className="warehouse-upload-icon"><UploadCloud size={20}/></span><div><h2>Bulk Import</h2><p>Import warehouse master records using Excel or CSV templates.</p></div></div>
+   <div className="warehouse-template-actions"><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'xlsx'),'downloading')}><FileSpreadsheet size={15}/>Download Excel Template</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'csv'),'downloading')}><FileText size={15}/>Download CSV Template</button></div>
+   {kind==='STATE'&&<div className="master-source"><span>GST list from your supplied file (37 rows, including legacy entries):</span><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'xlsx',gstStates),'downloading')}><FileSpreadsheet size={15}/>Download GST states Excel</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'csv',gstStates),'downloading')}><FileText size={15}/>Download GST states CSV</button></div>}
+   {canWrite&&<div className="warehouse-bulk-workflow">
+    <div className={`warehouse-upload-dropzone ${dragging?'dragging':''} ${file?'has-file':''}`} onDragEnter={e=>{e.preventDefault();setDragging(true)}} onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={e=>{e.preventDefault();if(!e.currentTarget.contains(e.relatedTarget))setDragging(false)}} onDrop={e=>{e.preventDefault();setDragging(false);if(!busy&&e.dataTransfer.files?.[0])void choose(e.dataTransfer.files[0])}}>
+     <input ref={fileInput} className="warehouse-file-input" type="file" accept=".csv,.xlsx" aria-label="Choose Excel or CSV master file" disabled={busy} onChange={e=>{const next=e.target.files?.[0];e.currentTarget.value='';if(next)void choose(next)}}/>
+     <span className="warehouse-drop-icon"><UploadCloud size={22}/></span><div className="warehouse-drop-copy"><b>{file?'File selected':'Drag and drop your file here or browse files.'}</b><small>Excel (.xlsx) or CSV (.csv) · Maximum 5 MB</small></div>
+     <button type="button" className="btn secondary warehouse-browse-button" disabled={busy} onClick={()=>fileInput.current?.click()}>Browse files</button>
+     {file&&<div className="warehouse-selected-file"><span><FileText size={15}/><b>{file.name}</b><small>{fileSize(file.size)}</small></span><button type="button" aria-label="Remove selected file" title="Remove selected file" disabled={busy} onClick={resetFile}><X size={16}/></button></div>}
+    </div>
+    <div className="warehouse-import-rules"><div className="warehouse-rules-title"><ShieldCheck size={16}/><b>Import safeguards</b></div><ul><li>Up to 1,000 data rows and 5 MB per file.</li><li>Validate the file before importing; preview saves no records.</li><li>Identical records are skipped; conflicting details are rejected.</li><li>If any row fails, the import saves no records.</li></ul></div>
+    {kind==='STATE'&&<p className="warehouse-state-note">State imports may fill a missing GST code without replacing the state.</p>}
+    <div className="warehouse-import-actions"><button type="button" className="btn secondary" disabled={busy||!payload} onClick={validate}>{busyAction==='validating'?<LoaderCircle className="spin" size={15}/>:<CheckCircle2 size={15}/>} {busyAction==='validating'?'Validating…':'Validate Master File'}</button><button type="button" className="btn primary" disabled={busy||!result?.valid||!result.preview} onClick={save}>{busyAction==='importing'?<LoaderCircle className="spin" size={15}/>:<UploadCloud size={15}/>} {busyAction==='importing'?'Importing…':'Import Validated Records'}</button></div>
+   </div>}
+   {busyAction==='reading'&&<div className="warehouse-upload-status info" role="status"><LoaderCircle className="spin" size={16}/>Reading and checking the selected file…</div>}
+   {error&&<div className="form-error warehouse-upload-error" role="alert"><AlertCircle size={16}/><span>{error}</span></div>}
+   {notice&&<div className="warehouse-upload-status success" role="status"><CheckCircle2 size={16}/><span>{notice}</span></div>}
+   {result&&<><div className={`warehouse-upload-status ${result.preview?(result.valid?'success':'warning'):'success'}`} role="status">{result.preview?(result.valid?<CheckCircle2 size={16}/>:<AlertCircle size={16}/>):<CheckCircle2 size={16}/>}<span>{result.preview?(result.valid?'Validation passed. No records were saved.':'Validation completed with row errors.'):'Import complete.'} {result.created_count} new, {kind==='STATE'&&`${result.updated_count||0} GST updates, `}{result.existing_count} identical, {result.error_count} errors.</span></div>{result.rows?.length>0&&<div className="warehouse-import-preview"><h3>Validation details</h3><div className="master-preview table-scroll"><table><thead><tr><th>File row</th><th>Code</th><th>Result</th><th>Details</th></tr></thead><tbody>{result.rows.map(r=><tr key={r.row}><td>{r.row}</td><td>{r.code||'—'}</td><td><span className={'warehouse-import-result '+String(r.status||'').toLowerCase()}>{r.status}</span></td><td>{r.message||'Validated'}</td></tr>)}</tbody></table></div></div>}</>}
+  </>:<>
+   <div className="section-head"><div><h2>Excel / CSV bulk upload</h2><p>{config.help}</p></div></div>
+   <div className="inline-actions"><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'xlsx'))}>Download Excel template</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'csv'))}>Download CSV template</button></div>
+   {kind==='STATE'&&<div className="master-source"><span>GST list from your supplied file (37 rows, including legacy entries):</span><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'xlsx',gstStates))}>Download GST states Excel</button><button type="button" className="btn secondary" disabled={busy} onClick={()=>run(()=>downloadMasterFile(kind,'csv',gstStates))}>Download GST states CSV</button></div>}
+   {canWrite&&<><label className="field"><span>Upload {kind==='STATE'?'state':kind.toLowerCase()} master file</span><input type="file" accept=".csv,.xlsx" disabled={busy} onChange={e=>void choose(e.target.files?.[0]||null)}/></label><p className="muted">Upload up to 1,000 rows / 5 MB. Validate first. Identical records are skipped; conflicting details are rejected. No rows are saved if any row fails. {kind==="STATE"&&"State imports may fill a missing GST code without replacing the state."}</p><div className="inline-actions"><button type="button" className="btn secondary" disabled={busy||!payload} onClick={validate}>Validate master file</button><button type="button" className="btn primary" disabled={busy||!result?.valid||!result.preview} onClick={save}>Import validated records</button>{file&&<span>{file.name}</span>}</div></>}
+   {error&&<div className="form-error" role="alert">{error}</div>}{notice&&<div className="info-banner" role="status">{notice}</div>}
+   {result&&<><p role="status">{result.preview?'Preview - no records saved.':'Import complete.'} {result.created_count} new, {kind==="STATE"&&`${result.updated_count||0} GST updates, `} {result.existing_count} existing, {result.error_count} errors.</p><div className="master-preview table-scroll"><table><thead><tr><th>File row</th><th>Code</th><th>Result</th><th>Details</th></tr></thead><tbody>{result.rows.map(r=><tr key={r.row}><td>{r.row}</td><td>{r.code}</td><td>{r.status}</td><td>{r.message||'Validated'}</td></tr>)}</tbody></table></div></>}
+  </>}
  </section>;
 }

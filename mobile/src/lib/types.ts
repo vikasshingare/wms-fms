@@ -1,3 +1,4 @@
+import {IS_WMS} from './application';
 export type Row = Record<string, any>;
 export type User = {
   id: number;
@@ -8,7 +9,7 @@ export type User = {
   permissions?: string[];
 };
 export const canPutAway = (user?: User | null) =>
-  Boolean(user?.permissions?.some(permission => permission === "*" || permission === "warehouse.write"));
+  IS_WMS && Boolean(user?.permissions?.some(permission => permission === "*" || permission === "warehouse.write"));
 export type Bootstrap = {
   user: User;
   stats: Row;

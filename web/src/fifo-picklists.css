@@ -1,0 +1,124 @@
+/* FIFO Pick Lists route only; the shared Gate Ship-out view remains unchanged. */
+.fifo-picklists-shell {
+  --fifo-ink: #171735;
+  --fifo-secondary: #686b85;
+  --fifo-border: #e7e3f5;
+  --fifo-canvas: #f7f6ff;
+  --fifo-purple: #6428f5;
+  --fifo-navy: #101044;
+  --fifo-shadow: 0 8px 24px rgba(23, 16, 92, .055);
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--fifo-canvas);
+  color: var(--fifo-ink);
+}
+
+.fifo-picklists-shell .sidebar { background: linear-gradient(180deg, #101044 0%, #15134f 100%); border-right: 1px solid rgba(221, 226, 255, .1); box-shadow: 5px 0 24px rgba(10, 16, 54, .12); }
+.fifo-picklists-shell .nav-label { color: #aaa8ca; }
+.fifo-picklists-shell .nav-item { color: #e4e2f2; transition: background-color 150ms ease, color 150ms ease; }
+.fifo-picklists-shell .nav-item:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.fifo-picklists-shell .nav-item.active { background: #6428f5; color: #fff; box-shadow: 0 6px 16px rgba(87, 52, 199, .28); }
+.fifo-picklists-shell .topbar { background: rgba(255, 255, 255, .97); border-bottom: 1px solid var(--fifo-border); box-shadow: 0 2px 12px rgba(23, 16, 92, .035); }
+.fifo-picklists-shell .main-content { min-width: 0; background: var(--fifo-canvas); }
+
+.fifo-picklists-shell .fifo-picklists-intro { align-items: center; margin-bottom: 22px; }
+.fifo-picklists-shell .fifo-picklists-intro h1 { color: var(--fifo-ink); font-size: clamp(26px, 2.2vw, 32px); font-weight: 700; letter-spacing: -.7px; }
+.fifo-picklists-shell .fifo-picklists-intro p { max-width: 620px; margin-top: 6px; color: var(--fifo-secondary); font-size: 13px; line-height: 1.55; }
+.fifo-picklists-shell .fifo-picklists-intro > .inline-actions { flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
+.fifo-picklists-shell .fifo-picklists-intro .btn { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 7px; padding: 9px 13px; border: 1px solid #dcd5ef; border-radius: 9px; background: #fff; color: #5238aa; font-size: 12px; font-weight: 600; white-space: nowrap; transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease; }
+.fifo-picklists-shell .fifo-picklists-intro .btn:hover { transform: translateY(-1px); border-color: #c7b7eb; background: #f8f5ff; box-shadow: 0 4px 11px rgba(23, 16, 92, .07); }
+
+.fifo-picklists-shell .fifo-pick-list-table,
+.fifo-picklists-shell .fifo-selected-transfer { min-width: 0; overflow: hidden; margin-bottom: 20px; border: 1px solid var(--fifo-border); border-radius: 15px; background: #fff; box-shadow: var(--fifo-shadow); }
+.fifo-picklists-shell .fifo-pick-list-table { padding: 0; }
+.fifo-picklists-shell .fifo-pick-list-table > .field { display: block; width: 100%; margin: 0; padding: 17px 19px; border-bottom: 1px solid #efedf6; background: #fff; }
+.fifo-picklists-shell .fifo-pick-list-table > .field > span { display: block; margin-bottom: 7px; color: #42445e; font-size: 12px; font-weight: 600; }
+.fifo-picklists-shell .fifo-pick-list-table .outbound-search { max-width: none; min-height: 43px; border: 1px solid #dcd7ed; border-radius: 9px; background: #fff; color: #686181; box-shadow: inset 0 1px 2px rgba(23, 16, 92, .025); transition: border-color 140ms ease, box-shadow 140ms ease; }
+.fifo-picklists-shell .fifo-pick-list-table .outbound-search > svg { color: #69627f; stroke-width: 1.9; }
+.fifo-picklists-shell .fifo-pick-list-table .outbound-search input { min-width: 0; color: var(--fifo-ink); font-size: 13px; }
+.fifo-picklists-shell .fifo-pick-list-table .outbound-search input::placeholder { color: var(--fifo-secondary); opacity: 1; }
+.fifo-picklists-shell .fifo-pick-list-table .outbound-search:focus-within { border-color: #8051eb; box-shadow: 0 0 0 3px rgba(100, 40, 245, .11); }
+.fifo-picklists-shell .fifo-pick-list-table > .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-color: #c6b8e8 #f7f5fb; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.fifo-picklists-shell .fifo-pick-list-table table { width: 100%; min-width: 930px; border-collapse: separate; border-spacing: 0; background: #fff; }
+.fifo-picklists-shell .fifo-pick-list-table th { padding: 14px 16px; border-bottom: 1px solid #e2def0; background: #f3f0fc; color: #4b4566; font-size: 11px; font-weight: 650; line-height: 1.4; text-align: left; white-space: nowrap; }
+.fifo-picklists-shell .fifo-pick-list-table td { padding: 15px 16px; border-bottom: 1px solid #efedf5; color: #44465e; font-size: 12px; line-height: 1.45; vertical-align: middle; }
+.fifo-picklists-shell .fifo-pick-list-table tbody tr { transition: background-color 140ms ease; }
+.fifo-picklists-shell .fifo-pick-list-table tbody tr:hover { background: #faf8ff; }
+.fifo-picklists-shell .fifo-pick-list-table tbody tr:last-child td { border-bottom: 0; }
+.fifo-picklists-shell .fifo-pick-list-table th:first-child { min-width: 150px; }
+.fifo-picklists-shell .fifo-pick-list-table th:nth-child(2) { min-width: 175px; }
+.fifo-picklists-shell .fifo-pick-list-table th:nth-child(3) { min-width: 205px; }
+.fifo-picklists-shell .fifo-pick-list-table th:nth-child(4) { min-width: 135px; }
+.fifo-picklists-shell .fifo-pick-list-table th:nth-child(5) { min-width: 165px; }
+.fifo-picklists-shell .fifo-pick-list-table th:last-child { min-width: 160px; }
+.fifo-picklists-shell .fifo-stn { color: #4e2db7; font-size: 12px; font-weight: 700; letter-spacing: .1px; white-space: nowrap; }
+.fifo-picklists-shell .fifo-destination { color: #3e4059; font-weight: 550; }
+.fifo-picklists-shell .fifo-status-badge { display: inline-flex; min-height: 25px; align-items: center; padding: 5px 10px; border: 1px solid transparent; border-radius: 999px; font-size: 10px; font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.fifo-picklists-shell .fifo-status-badge.purple { border-color: #e3dafa; background: #f4f0ff; color: #5c36ac; }
+.fifo-picklists-shell .fifo-status-badge.amber { border-color: #f0dfb8; background: #fff7e5; color: #8a5d12; }
+.fifo-picklists-shell .fifo-status-badge.blue { border-color: #d5e5fa; background: #eff6ff; color: #285b9a; }
+.fifo-picklists-shell .fifo-status-badge.green { border-color: #d5eadf; background: #edf8f1; color: #176e4d; }
+.fifo-picklists-shell .fifo-status-badge.red { border-color: #f0d7dc; background: #fff0f2; color: #a33348; }
+.fifo-picklists-shell .fifo-pick-list-table td:last-child .btn { display: inline-flex; min-height: 35px; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border: 1px solid #d9cff2; border-radius: 9px; background: #fff; color: #512bb5; font-size: 11px; font-weight: 600; white-space: nowrap; transition: transform 130ms ease, border-color 130ms ease, background-color 130ms ease; }
+.fifo-picklists-shell .fifo-pick-list-table td:last-child .btn:hover { transform: translateY(-1px); border-color: #bda9e8; background: #f7f4ff; }
+.fifo-picklists-shell .fifo-pick-list-table td:last-child .btn:disabled { cursor: not-allowed; opacity: .55; }
+.fifo-picklists-shell .fifo-pick-list-table .inbound-empty { padding: 38px 18px !important; color: var(--fifo-secondary) !important; font-size: 12px !important; text-align: center; }
+.fifo-picklists-shell .fifo-pagination { align-items: center; justify-content: flex-end; gap: 10px; padding: 13px 18px; border-top: 1px solid #efedf6; background: #fff; color: #555873; font-size: 12px; }
+.fifo-picklists-shell .fifo-pagination .btn { min-height: 34px; padding: 7px 12px; border: 1px solid #dcd7ed; border-radius: 8px; background: #fff; color: #5238aa; font-size: 11px; font-weight: 600; transition: border-color 130ms ease, background-color 130ms ease; }
+.fifo-picklists-shell .fifo-pagination .btn:hover:not(:disabled) { border-color: #c9b9ed; background: #f7f4ff; }
+.fifo-picklists-shell .fifo-pagination .btn:disabled { cursor: not-allowed; border-color: #ebe8f1; background: #f6f5f9; color: #9697a7; }
+.fifo-picklists-shell .fifo-pagination > span { min-width: 78px; color: #4e5069; font-size: 11px; text-align: center; white-space: nowrap; }
+
+.fifo-picklists-shell .fifo-selected-transfer { padding: 21px; }
+.fifo-picklists-shell .fifo-selected-transfer > h2 { color: var(--fifo-ink); font-size: 18px; font-weight: 650; }
+.fifo-picklists-shell .fifo-selected-transfer > p { color: var(--fifo-secondary); font-size: 12px; }
+.fifo-picklists-shell .fifo-selected-transfer > .btn { min-height: 36px; margin: 6px 8px 6px 0; padding: 8px 12px; border: 1px solid #d9cff2; border-radius: 9px; background: #fff; color: #512bb5; font-size: 11px; font-weight: 600; }
+.fifo-picklists-shell .fifo-selected-transfer > .btn:hover { background: #f7f4ff; }
+.fifo-picklists-shell .fifo-selected-transfer .outbound-document { margin: 17px 0; padding: 18px; border: 1px solid var(--fifo-border); border-radius: 10px; background: #fff; color: #343650; }
+.fifo-picklists-shell .fifo-selected-transfer .outbound-document h2,
+.fifo-picklists-shell .fifo-selected-transfer .outbound-document h3 { color: #403077; }
+.fifo-picklists-shell .fifo-selected-transfer .outbound-document-meta { border-color: #e7e3f5; background: #e7e3f5; }
+.fifo-picklists-shell .fifo-selected-transfer .outbound-document-meta > div { color: #44465e; }
+.fifo-picklists-shell .fifo-selected-transfer .outbound-document .table-scroll { max-width: 100%; overflow-x: auto; }
+.fifo-picklists-shell .fifo-selected-transfer .outbound-document table { min-width: 760px; border-collapse: collapse; }
+.fifo-picklists-shell .fifo-selected-transfer .outbound-document th { background: #f3f0fc; color: #4b4566; font-size: 10px; }
+.fifo-picklists-shell .fifo-selected-transfer .outbound-document td { color: #44465e; font-size: 11px; }
+.fifo-picklists-shell .form-error[role="alert"] { border-radius: 9px; }
+.fifo-picklists-shell .main-content button:focus-visible,
+.fifo-picklists-shell .main-content a:focus-visible,
+.fifo-picklists-shell .sidebar button:focus-visible,
+.fifo-picklists-shell .topbar button:focus-visible,
+.fifo-picklists-shell input:focus-visible { outline: 3px solid #b99aff; outline-offset: 2px; }
+.fifo-picklists-shell .page-footer { gap: 16px 24px; color: var(--fifo-secondary); font-size: 12px; }
+
+@media (max-width: 1000px) {
+  .fifo-picklists-shell .fifo-picklists-intro { align-items: flex-start; }
+  .fifo-picklists-shell .fifo-picklists-intro > .inline-actions { justify-content: flex-start; }
+}
+
+@media (max-width: 760px) {
+  .fifo-picklists-shell .fifo-pick-list-table > .field { padding: 14px; }
+  .fifo-picklists-shell .fifo-pick-list-table table { min-width: 900px; }
+  .fifo-picklists-shell .fifo-pick-list-table td { padding: 13px; }
+  .fifo-picklists-shell .fifo-pagination { flex-wrap: wrap; padding: 12px; }
+  .fifo-picklists-shell .fifo-selected-transfer { padding: 17px; }
+}
+
+@media (max-width: 520px) {
+  .fifo-picklists-shell .fifo-picklists-intro { flex-wrap: wrap; }
+  .fifo-picklists-shell .fifo-picklists-intro > .inline-actions { width: 100%; }
+  .fifo-picklists-shell .fifo-picklists-intro > .inline-actions .btn { flex: 1 1 100%; justify-content: center; }
+  .fifo-picklists-shell .fifo-pick-list-table table { min-width: 860px; }
+  .fifo-picklists-shell .fifo-pagination { justify-content: space-between; gap: 7px; }
+  .fifo-picklists-shell .fifo-pagination > span { order: -1; flex: 1 1 100%; }
+  .fifo-picklists-shell .fifo-selected-transfer .outbound-document { padding: 11px; }
+  .fifo-picklists-shell .fifo-selected-transfer .outbound-document-meta { grid-template-columns: 1fr; }
+  .fifo-picklists-shell .page-footer { align-items: flex-start; flex-wrap: wrap; }
+  .fifo-picklists-shell .page-footer > span { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fifo-picklists-shell *,
+  .fifo-picklists-shell *::before,
+  .fifo-picklists-shell *::after { transition-duration: .01ms !important; }
+}

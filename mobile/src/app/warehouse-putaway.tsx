@@ -124,7 +124,7 @@ export default function WarehousePutaway() {
     }
   }
 
-  return <Screen header={<Header title="Warehouse putaway" subtitle="Master carton → product barcodes → bin" />}>
+  return <Screen header={<Header back title="Warehouse putaway" subtitle="Master carton → product barcodes → bin" />}>
     <Card>
       <Text style={s.sectionTitle}>Scan a master carton</Text>
       <Text style={s.body}>{pending.length} inbound manifests ready for mapping</Text>

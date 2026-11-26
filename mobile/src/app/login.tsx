@@ -1,3 +1,4 @@
+import {IS_WMS,APP_NAME,APP_DESCRIPTION} from '../lib/application';
 import React, { useState } from "react";
 import {
   KeyboardAvoidingView,
@@ -26,7 +27,7 @@ export default function Login() {
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [error, setError] = useState("");
-  if (token) return <Redirect href={canPutAway(user) ? "/warehouse-putaway" : "/(tabs)"} />;
+  if (token) return <Redirect href={canPutAway(user) ? "/warehouse-home" : "/(tabs)"} />;
   const signIn = async () => {
     setError("");
     try {
@@ -47,12 +48,12 @@ export default function Login() {
           <Logo />
           <View style={styles.role}>
             <View style={styles.dot} />
-            <Text style={styles.roleText}>FIELD & WAREHOUSE WORKSPACE</Text>
+            <Text style={styles.roleText}>{APP_DESCRIPTION}</Text>
           </View>
         </View>
         <View style={styles.form}>
-          <Text style={styles.title}>Ready for the field.</Text>
-          <Text style={s.body}>Your tasks, your inventory, one workspace.</Text>
+          <Text style={styles.title}>{IS_WMS?'Ready for the warehouse.':'Ready for the field.'}</Text>
+          <Text style={s.body}>{IS_WMS?'Receiving, carton mapping and warehouse stock.':'Assigned tasks, field stock and proof of service.'}</Text>
           <View style={{ height: 13 }} />
           <Field
             label="Email address"
@@ -91,7 +92,7 @@ export default function Login() {
           </View>
           <Text style={s.small}>Sign in with an account configured in this workspace.</Text>
         </LinearGradient>}
-      <Text style={styles.footer}>SERVICE360 / FIELD OPERATIONS / V1.0</Text>
+      <Text style={styles.footer}>{APP_NAME} / {APP_DESCRIPTION} / V1.1</Text>
       </KeyboardAvoidingView>
     </Screen>
   );

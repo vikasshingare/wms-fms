@@ -1,3 +1,4 @@
+import {APP_NAME,APP_DESCRIPTION} from '../lib/application';
 import React from "react";
 import {
   ActivityIndicator,
@@ -79,10 +80,10 @@ export function Logo({
             small && { fontSize: 19 },
           ]}
         >
-          Service360
+          {APP_NAME}
         </Text>
         <Text style={[s.logoSub, light && { color: "#DDD4FC" }]}>
-          FIELD SERVICE + WMS
+          {APP_DESCRIPTION}
         </Text>
       </View>
     </View>

@@ -10,3 +10,14 @@ export function normalizeOptionalPhone(value){
  }
  return phone;
 }
+
+export function validateIndianMobile(value){
+ const phone=String(value??'');
+ if(!/^(?:\+91)?[6-9][0-9]{9}$/.test(phone)){
+  const error=new Error('Enter a valid 10-digit Indian mobile number, optionally prefixed with +91.');
+  error.status=400;
+  error.code='VALIDATION_ERROR';
+  throw error;
+ }
+ return phone;
+}

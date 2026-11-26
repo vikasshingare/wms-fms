@@ -1,0 +1,181 @@
+/* Admin Inventory route only; the Customer "My assets" page is not affected. */
+.app-shell.admin-inventory {
+  --inventory-ink: #171936;
+  --inventory-secondary: #686b85;
+  --inventory-border: #e7e3f5;
+  --inventory-canvas: #f8f8ff;
+  --inventory-purple: #5825e8;
+  --inventory-indigo: #17105c;
+  --inventory-shadow: 0 8px 24px rgba(23, 16, 92, .055);
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--inventory-canvas);
+  color: var(--inventory-ink);
+}
+
+.app-shell.admin-inventory .sidebar {
+  background: linear-gradient(180deg, #090d3b 0%, #121148 100%);
+  border-right: 1px solid rgba(221, 226, 255, .1);
+  box-shadow: 5px 0 24px rgba(10, 16, 54, .12);
+}
+.app-shell.admin-inventory .nav-label { color: #aaa8ca; }
+.app-shell.admin-inventory .nav-item { color: #e4e2f2; transition: background-color 150ms ease, color 150ms ease; }
+.app-shell.admin-inventory .nav-item:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.app-shell.admin-inventory .nav-item.active { background: linear-gradient(105deg, #6737e6, #7851ed); color: #fff; box-shadow: 0 6px 16px rgba(87, 52, 199, .28); }
+.app-shell.admin-inventory .topbar { background: rgba(255, 255, 255, .96); border-bottom: 1px solid var(--inventory-border); box-shadow: 0 2px 12px rgba(23, 16, 92, .035); }
+.app-shell.admin-inventory .main-content { min-width: 0; background: var(--inventory-canvas); }
+.app-shell.admin-inventory .page-intro { align-items: center; margin-bottom: 22px; }
+.app-shell.admin-inventory .page-intro h1 { color: var(--inventory-ink); font-size: clamp(26px, 2.2vw, 32px); font-weight: 700; letter-spacing: -.7px; }
+.app-shell.admin-inventory .page-intro p { color: var(--inventory-secondary); }
+.app-shell.admin-inventory .page-intro .btn { min-height: 41px; padding: 9px 14px; border: 1px solid #dcd5ef; border-radius: 9px; background: #fff; color: #5238aa; font-size: 12px; font-weight: 600; transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease; }
+.app-shell.admin-inventory .page-intro .btn:hover { transform: translateY(-1px); border-color: #c8b9ea; background: #f8f5ff; }
+
+.app-shell.admin-inventory .stats-grid.mini { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 20px; }
+.app-shell.admin-inventory .stats-grid.mini .stat-card {
+  display: flex;
+  min-width: 0;
+  min-height: 132px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px 19px 16px;
+  border: 1px solid var(--inventory-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(23, 16, 92, .035);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.app-shell.admin-inventory .stats-grid.mini .stat-card:hover { transform: translateY(-2px); border-color: #d7cbf2; box-shadow: 0 10px 22px rgba(23, 16, 92, .075); }
+.app-shell.admin-inventory .stats-grid.mini .stat-top { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 9px; }
+.app-shell.admin-inventory .stats-grid.mini .stat-top > span:first-child { color: #646780; font-size: 12px; font-weight: 550; line-height: 1.35; }
+.app-shell.admin-inventory .stats-grid.mini .icon-box { width: 37px; height: 37px; flex: 0 0 auto; border: 1px solid transparent; border-radius: 11px; }
+.app-shell.admin-inventory .stats-grid.mini .icon-box.purple { border-color: #e5dcf9; background: #f2edff; color: #6336d4; }
+.app-shell.admin-inventory .stats-grid.mini .icon-box.green { border-color: #d5eadf; background: #edf8f1; color: #267751; }
+.app-shell.admin-inventory .stats-grid.mini .icon-box.amber { border-color: #f2e3c4; background: #fff7e7; color: #a66b15; }
+.app-shell.admin-inventory .stats-grid.mini .icon-box.blue { border-color: #d9e6f8; background: #eef5ff; color: #3b69a8; }
+.app-shell.admin-inventory .stats-grid.mini .stat-card > strong { color: var(--inventory-indigo); font-size: 29px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.app-shell.admin-inventory .stats-grid.mini .stat-detail { display: flex; align-items: center; gap: 7px; color: var(--inventory-secondary); font-size: 11px; }
+
+.app-shell.admin-inventory .inventory-table-panel { min-width: 0; overflow: hidden; border: 1px solid var(--inventory-border); border-radius: 15px; background: #fff; box-shadow: var(--inventory-shadow); }
+.app-shell.admin-inventory .inventory-table-panel .table-toolbar { align-items: center; gap: 12px; padding: 15px 17px; border-bottom: 1px solid #efedf6; background: #fff; }
+.app-shell.admin-inventory .inventory-table-panel .table-search { flex: 1 1 300px; max-width: 430px; min-height: 41px; border: 1px solid #dcd7ed; border-radius: 9px; background: #fff; color: #686181; }
+.app-shell.admin-inventory .inventory-table-panel .table-search > svg { color: #686181; stroke-width: 1.9; }
+.app-shell.admin-inventory .inventory-table-panel .table-search input { min-width: 0; color: var(--inventory-ink); font-size: 13px; }
+.app-shell.admin-inventory .inventory-table-panel .table-search input::placeholder { color: var(--inventory-secondary); opacity: 1; }
+.app-shell.admin-inventory .inventory-table-panel .table-search:focus-within { border-color: #8051eb; box-shadow: 0 0 0 3px rgba(116, 59, 255, .1); }
+.app-shell.admin-inventory .inventory-table-panel .toolbar-right { gap: 8px; }
+.app-shell.admin-inventory .inventory-table-panel .filter-select { min-height: 40px; border: 1px solid #dcd7ed; border-radius: 9px; background: #fff; color: #686181; }
+.app-shell.admin-inventory .inventory-table-panel .filter-select select { min-height: 38px; color: #444660; font-size: 12px; }
+.app-shell.admin-inventory .inventory-table-panel .toolbar-right > .btn { min-height: 39px; border: 1px solid #dcd7ed; border-radius: 9px; background: #fff; color: #5238aa; font-size: 12px; font-weight: 600; }
+.app-shell.admin-inventory .inventory-table-panel .toolbar-right > .btn:hover { border-color: #c9b9ed; background: #f7f4ff; }
+.app-shell.admin-inventory .inventory-table-panel .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-color: #c6b8e8 #f7f5fb; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.app-shell.admin-inventory .inventory-table-panel .table-scroll table { width: 100%; min-width: 1030px; border-collapse: separate; border-spacing: 0; background: #fff; }
+.app-shell.admin-inventory .inventory-table-panel th { padding: 14px 15px; border-bottom: 1px solid #e3def0; background: #f1edff; color: #4c4568; font-size: 11px; font-weight: 650; line-height: 1.4; text-align: left; white-space: nowrap; }
+.app-shell.admin-inventory .inventory-table-panel td { padding: 14px 15px; border-bottom: 1px solid #efedf5; color: #424660; font-size: 12px; line-height: 1.45; vertical-align: middle; }
+.app-shell.admin-inventory .inventory-table-panel tbody tr { transition: background-color 140ms ease; }
+.app-shell.admin-inventory .inventory-table-panel tbody tr.clickable { cursor: pointer; }
+.app-shell.admin-inventory .inventory-table-panel tbody tr:hover { background: #faf8ff; }
+.app-shell.admin-inventory .inventory-table-panel tbody tr:last-child td { border-bottom: 0; }
+.app-shell.admin-inventory .inventory-table-panel th:nth-child(1) { min-width: 185px; }
+.app-shell.admin-inventory .inventory-table-panel th:nth-child(2) { min-width: 160px; }
+.app-shell.admin-inventory .inventory-table-panel th:nth-child(3) { min-width: 180px; }
+.app-shell.admin-inventory .inventory-table-panel th:nth-child(4),
+.app-shell.admin-inventory .inventory-table-panel th:nth-child(5) { min-width: 120px; }
+.app-shell.admin-inventory .inventory-table-panel th:nth-child(6) { min-width: 155px; }
+.app-shell.admin-inventory .record-code { color: #4f32ae; font-size: 12px; font-weight: 700; letter-spacing: .1px; }
+.app-shell.admin-inventory .inventory-table-panel .cell-sub { display: block; max-width: 220px; margin-top: 4px; color: var(--inventory-secondary); font-size: 11px; line-height: 1.4; }
+.app-shell.admin-inventory .inventory-table-panel .cell-stack b { color: #292c49; font-size: 12px; font-weight: 650; }
+.app-shell.admin-inventory .inventory-table-panel .cell-stack small { display: block; margin-top: 4px; color: var(--inventory-secondary); font-size: 11px; }
+.app-shell.admin-inventory .inventory-table-panel .location-cell { display: inline-flex; max-width: 220px; align-items: center; gap: 7px; color: #454862; font-size: 12px; overflow-wrap: anywhere; }
+.app-shell.admin-inventory .inventory-table-panel .location-cell svg { flex: 0 0 auto; color: #6845c0; }
+.app-shell.admin-inventory .inventory-table-panel .badge { display: inline-flex; min-height: 25px; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid transparent; border-radius: 999px; font-size: 10px; font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.app-shell.admin-inventory .inventory-table-panel .badge.green { border-color: #d5eadf; background: #edf8f1; color: #176e4d; }
+.app-shell.admin-inventory .inventory-table-panel .badge.purple { border-color: #e4dcf8; background: #f3efff; color: #5e3ab4; }
+.app-shell.admin-inventory .inventory-table-panel .badge.amber { border-color: #f0dfb8; background: #fff7e5; color: #8a5d12; }
+.app-shell.admin-inventory .inventory-table-panel .badge.red { border-color: #f0d7dc; background: #fff0f2; color: #a33348; }
+.app-shell.admin-inventory .inventory-table-panel .badge.blue,
+.app-shell.admin-inventory .inventory-table-panel .inventory-status-installed,
+.app-shell.admin-inventory .inventory-table-panel .inventory-status-in-transit,
+.app-shell.admin-inventory .inventory-table-panel .inventory-status-received,
+.app-shell.admin-inventory .inventory-table-panel .inventory-status-returned-warehouse { border-color: #d5e5fa; background: #eff6ff; color: #285b9a; }
+.app-shell.admin-inventory .inventory-table-panel .inventory-status-issued-to-engineer,
+.app-shell.admin-inventory .inventory-table-panel .inventory-status-returned-to-engineer { border-color: #f0dfb8; background: #fff7e5; color: #8a5d12; }
+.app-shell.admin-inventory .inventory-table-panel .inventory-status-quarantine,
+.app-shell.admin-inventory .inventory-table-panel .inventory-status-scrap { border-color: #f0d7dc; background: #fff0f2; color: #a33348; }
+.app-shell.admin-inventory .inventory-table-panel .muted { color: #686b85; font-size: 12px; font-weight: 500; }
+.app-shell.admin-inventory .inventory-table-panel .trace-label { display: inline-flex; align-items: center; gap: 6px; color: #5435af; font-size: 11px; font-weight: 600; transition: color 130ms ease; }
+.app-shell.admin-inventory .inventory-table-panel tbody tr:hover .trace-label { color: #35158d; }
+.app-shell.admin-inventory .inventory-table-panel .trace-label svg { flex: 0 0 auto; transition: transform 130ms ease; }
+.app-shell.admin-inventory .inventory-table-panel tbody tr:hover .trace-label svg { transform: translateX(2px); }
+.app-shell.admin-inventory .inventory-table-panel .empty { border-top: 1px solid #efedf5; color: var(--inventory-secondary); }
+
+/* Keep the existing row-click traceability dialog intact, while giving its
+   labels and custody history the same visual treatment as this page. */
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] { border: 1px solid #ddd6f1; border-radius: 16px; box-shadow: 0 24px 72px rgba(8, 9, 47, .24); }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .modal-header { border-bottom: 1px solid var(--inventory-border); background: linear-gradient(110deg, #fff, #faf8ff); }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .modal-header h2 { color: var(--inventory-ink); font-size: 20px; font-weight: 650; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .modal-summary { padding: 16px; border: 1px solid #e6e0f3; border-radius: 11px; background: #faf9ff; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .modal-summary > svg { color: #5f37bd; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .modal-summary b { color: #292c49; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .modal-summary span:not(.badge) { color: var(--inventory-secondary); font-size: 12px; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .detail-grid { gap: 11px 14px; margin: 17px 0; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .detail-grid > div { min-width: 0; padding: 12px; border: 1px solid #ece8f5; border-radius: 9px; background: #fff; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .detail-grid span { color: #686b85; font-size: 11px; font-weight: 550; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .detail-grid b { color: #292c49; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .history-heading { margin: 18px 0 8px; color: var(--inventory-indigo); font-size: 14px; font-weight: 650; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .history-line { padding: 13px 0; border-top: 1px solid #efedf5; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .history-line b { color: #343652; font-size: 12px; font-weight: 600; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .history-line p { margin: 4px 0; color: #53566f; font-size: 12px; }
+.app-shell.admin-inventory .modal[aria-label="Asset traceability"] .history-line small { color: #686b85; font-size: 11px; line-height: 1.5; }
+
+.app-shell.admin-inventory .main-content button:focus-visible,
+.app-shell.admin-inventory .main-content a:focus-visible,
+.app-shell.admin-inventory .sidebar button:focus-visible,
+.app-shell.admin-inventory .topbar button:focus-visible,
+.app-shell.admin-inventory input:focus-visible,
+.app-shell.admin-inventory select:focus-visible { outline: 3px solid #b99aff; outline-offset: 2px; }
+.app-shell.admin-inventory .page-footer { gap: 16px 24px; color: var(--inventory-secondary); font-size: 12px; }
+.app-shell.admin-inventory .footer-secure { color: #555873; }
+
+@media (max-width: 1100px) {
+  .app-shell.admin-inventory .stats-grid.mini { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell.admin-inventory .inventory-table-panel .table-toolbar { align-items: stretch; flex-wrap: wrap; }
+  .app-shell.admin-inventory .inventory-table-panel .table-search { flex-basis: 100%; max-width: none; }
+  .app-shell.admin-inventory .inventory-table-panel .toolbar-right { width: 100%; justify-content: flex-end; }
+}
+
+@media (max-width: 760px) {
+  .app-shell.admin-inventory .page-intro { align-items: flex-start; }
+  .app-shell.admin-inventory .page-intro .btn { align-self: flex-start; }
+  .app-shell.admin-inventory .stats-grid.mini { gap: 11px; }
+  .app-shell.admin-inventory .stats-grid.mini .stat-card { min-height: 120px; padding: 15px; }
+  .app-shell.admin-inventory .inventory-table-panel .table-toolbar { padding: 13px; }
+  .app-shell.admin-inventory .inventory-table-panel .toolbar-right { flex-wrap: wrap; }
+  .app-shell.admin-inventory .inventory-table-panel .table-scroll table { min-width: 990px; }
+  .app-shell.admin-inventory .modal[aria-label="Asset traceability"] { max-height: calc(100dvh - 24px); border-radius: 14px; }
+}
+
+@media (max-width: 430px) {
+  .app-shell.admin-inventory .page-intro { flex-wrap: wrap; }
+  .app-shell.admin-inventory .page-intro .btn { width: 100%; justify-content: center; }
+  .app-shell.admin-inventory .stats-grid.mini { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .app-shell.admin-inventory .stats-grid.mini .stat-card { min-height: 116px; padding: 12px; }
+  .app-shell.admin-inventory .stats-grid.mini .stat-top { align-items: flex-start; }
+  .app-shell.admin-inventory .stats-grid.mini .stat-top > span:first-child { font-size: 11px; }
+  .app-shell.admin-inventory .stats-grid.mini .icon-box { width: 32px; height: 32px; }
+  .app-shell.admin-inventory .stats-grid.mini .stat-card > strong { font-size: 25px; }
+  .app-shell.admin-inventory .stats-grid.mini .stat-detail { align-items: flex-start; font-size: 10px; }
+  .app-shell.admin-inventory .inventory-table-panel .toolbar-right { justify-content: space-between; }
+  .app-shell.admin-inventory .inventory-table-panel .filter-select { flex: 1 1 130px; min-width: 0; }
+  .app-shell.admin-inventory .inventory-table-panel .filter-select select { width: 100%; min-width: 0; }
+  .app-shell.admin-inventory .inventory-table-panel .toolbar-right > .btn { flex: 0 0 auto; }
+  .app-shell.admin-inventory .inventory-table-panel .table-scroll table { min-width: 950px; }
+  .app-shell.admin-inventory .modal[aria-label="Asset traceability"] .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell.admin-inventory .page-footer { align-items: flex-start; flex-wrap: wrap; }
+  .app-shell.admin-inventory .page-footer > span { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell.admin-inventory *,
+  .app-shell.admin-inventory *::before,
+  .app-shell.admin-inventory *::after { transition-duration: .01ms !important; }
+}

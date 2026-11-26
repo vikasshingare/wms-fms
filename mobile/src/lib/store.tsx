@@ -9,6 +9,7 @@ import React, {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiError, key, newId, request, tokenStore } from "./api";
 import { Bootstrap, QueueItem, Row, User, canPutAway } from "./types";
+import {IS_WMS,APP_NAME} from './application';
 
 type Store = {
   token: string | null;
@@ -172,10 +173,10 @@ export function Provider({ children }: { children: React.ReactNode }) {
     setBusy(true);
     try {
       const auth = await request("/auth/login", null, { email, password });
-      if (!["engineer","FIELD_ENGINEER"].includes(auth.user.role) && !canPutAway(auth.user))
-        throw new Error(
-          "Use a field engineer or warehouse account in the mobile app.",
-        );
+      if (IS_WMS ? !canPutAway(auth.user) : !["engineer","FIELD_ENGINEER"].includes(auth.user.role)) {
+        await request('/auth/logout',auth.token,{});
+        throw new Error(`Use ${IS_WMS?'a warehouse operator':'a field engineer'} account in the ${APP_NAME} Android app. Administrative accounts use the web app.`);
+      }
       tokenRef.current = auth.token;
       userRef.current = auth.user;
       setToken(auth.token);

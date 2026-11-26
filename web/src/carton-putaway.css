@@ -1,0 +1,226 @@
+/* Carton Putaway page and its two operation dialogs only. */
+.carton-putaway-shell {
+  --putaway-ink: #171936;
+  --putaway-secondary: #686b85;
+  --putaway-border: #e7e3f5;
+  --putaway-canvas: #f8f8ff;
+  --putaway-purple: #5825e8;
+  --putaway-indigo: #17105c;
+  --putaway-shadow: 0 8px 24px rgba(23, 16, 92, .055);
+  min-width: 0;
+  overflow-x: clip;
+  background: var(--putaway-canvas);
+  color: var(--putaway-ink);
+}
+
+.carton-putaway-shell .sidebar {
+  background: linear-gradient(180deg, #090d3b 0%, #121148 100%);
+  border-right: 1px solid rgba(221, 226, 255, .1);
+  box-shadow: 5px 0 24px rgba(10, 16, 54, .12);
+}
+.carton-putaway-shell .nav-label { color: #aaa8ca; }
+.carton-putaway-shell .nav-item { color: #e4e2f2; transition: background-color 150ms ease, color 150ms ease; }
+.carton-putaway-shell .nav-item:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.carton-putaway-shell .nav-item.active { background: linear-gradient(105deg, #6737e6, #7851ed); color: #fff; box-shadow: 0 6px 16px rgba(87, 52, 199, .28); }
+.carton-putaway-shell .topbar { background: rgba(255, 255, 255, .96); border-bottom: 1px solid var(--putaway-border); box-shadow: 0 2px 12px rgba(23, 16, 92, .035); }
+.carton-putaway-shell .main-content { min-width: 0; background: var(--putaway-canvas); }
+.carton-putaway-shell .page-intro { align-items: center; margin-bottom: 22px; }
+.carton-putaway-shell .page-intro h1 { color: var(--putaway-ink); font-size: clamp(26px, 2.2vw, 32px); font-weight: 700; letter-spacing: -.7px; }
+.carton-putaway-shell .page-intro p { color: var(--putaway-secondary); }
+.carton-putaway-shell .page-intro .inline-actions { flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
+.carton-putaway-shell .page-intro .btn { min-height: 41px; padding: 9px 13px; border-radius: 9px; font-size: 12px; font-weight: 600; transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease; }
+.carton-putaway-shell .page-intro .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 13px rgba(23, 16, 92, .13); }
+
+.carton-putaway-shell .putaway-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 13px;
+  margin-bottom: 20px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  white-space: normal;
+}
+.carton-putaway-shell .putaway-summary > span {
+  display: grid;
+  min-width: 0;
+  min-height: 78px;
+  grid-template-columns: 9px 1fr;
+  grid-template-rows: 1fr 1fr;
+  align-content: center;
+  align-items: center;
+  column-gap: 11px;
+  padding: 14px 17px;
+  border: 1px solid var(--putaway-border);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(23, 16, 92, .035);
+  color: var(--putaway-secondary);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.carton-putaway-shell .putaway-summary .tiny-dot { grid-column: 1; grid-row: 1 / span 2; width: 8px; height: 8px; }
+.carton-putaway-shell .putaway-summary b { grid-column: 2; grid-row: 1; color: var(--putaway-indigo); font-size: 23px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.carton-putaway-shell .putaway-summary > span:nth-child(2) b { color: #21704d; }
+.carton-putaway-shell .putaway-summary > span:nth-child(3) b { color: #8a6119; }
+
+.carton-putaway-shell .putaway-work-panel { min-width: 0; overflow: hidden; border: 1px solid var(--putaway-border); border-radius: 15px; background: #fff; box-shadow: var(--putaway-shadow); }
+.carton-putaway-shell .putaway-work-panel .table-toolbar { align-items: center; gap: 12px; padding: 15px 17px; border-bottom: 1px solid #efedf6; background: #fff; }
+.carton-putaway-shell .putaway-work-panel .table-search { flex: 1 1 300px; max-width: 430px; min-height: 41px; border: 1px solid #dcd7ed; border-radius: 9px; background: #fff; color: #686b85; }
+.carton-putaway-shell .putaway-work-panel .table-search > svg { color: #686181; stroke-width: 1.9; }
+.carton-putaway-shell .putaway-work-panel .table-search input { min-width: 0; color: var(--putaway-ink); font-size: 13px; }
+.carton-putaway-shell .putaway-work-panel .table-search input::placeholder { color: var(--putaway-secondary); opacity: 1; }
+.carton-putaway-shell .putaway-work-panel .table-search:focus-within { border-color: #8051eb; box-shadow: 0 0 0 3px rgba(116, 59, 255, .1); }
+.carton-putaway-shell .putaway-work-panel .toolbar-right { gap: 8px; }
+.carton-putaway-shell .putaway-work-panel .filter-select { min-height: 40px; border: 1px solid #dcd7ed; border-radius: 9px; background: #fff; color: #686181; }
+.carton-putaway-shell .putaway-work-panel .filter-select select { min-height: 38px; color: #444660; font-size: 12px; }
+.carton-putaway-shell .putaway-work-panel .toolbar-right > .btn { min-height: 39px; border: 1px solid #dcd7ed; border-radius: 9px; background: #fff; color: #5238aa; font-size: 12px; font-weight: 600; }
+.carton-putaway-shell .putaway-work-panel .toolbar-right > .btn:hover { border-color: #c9b9ed; background: #f7f4ff; }
+.carton-putaway-shell .putaway-work-panel .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-color: #c6b8e8 #f7f5fb; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.carton-putaway-shell .putaway-work-panel .table-scroll table { width: 100%; min-width: 970px; border-collapse: separate; border-spacing: 0; background: #fff; }
+.carton-putaway-shell .putaway-work-panel th { padding: 14px 15px; border-bottom: 1px solid #e3def0; background: #f1edff; color: #4c4568; font-size: 11px; font-weight: 650; line-height: 1.4; text-align: left; white-space: nowrap; }
+.carton-putaway-shell .putaway-work-panel td { padding: 15px; border-bottom: 1px solid #efedf5; color: #434660; font-size: 12px; line-height: 1.45; vertical-align: middle; }
+.carton-putaway-shell .putaway-work-panel tbody tr { transition: background-color 140ms ease; }
+.carton-putaway-shell .putaway-work-panel tbody tr:hover { background: #faf8ff; }
+.carton-putaway-shell .putaway-work-panel tbody tr:last-child td { border-bottom: 0; }
+.carton-putaway-shell .putaway-task-cell { display: flex; min-width: 110px; flex-direction: column; gap: 4px; }
+.carton-putaway-shell .putaway-task-cell .record-code { color: #4f32ae; font-size: 12px; font-weight: 700; letter-spacing: .1px; white-space: nowrap; }
+.carton-putaway-shell .putaway-task-cell .cell-sub { display: block; max-width: 180px; margin: 0; color: var(--putaway-secondary); font-size: 10px; line-height: 1.4; }
+.carton-putaway-shell .putaway-handling-unit { min-width: 0; }
+.carton-putaway-shell .putaway-handling-unit b { display: block; max-width: 230px; color: #292c49; font-size: 12px; font-weight: 650; overflow-wrap: anywhere; }
+.carton-putaway-shell .putaway-handling-unit small { margin-top: 4px; color: var(--putaway-secondary); font-size: 11px; }
+.carton-putaway-shell .putaway-route-cell { display: grid; min-width: 170px; gap: 5px; }
+.carton-putaway-shell .putaway-route-cell > span { display: flex; min-width: 0; align-items: center; gap: 7px; }
+.carton-putaway-shell .putaway-route-cell svg { flex: 0 0 auto; color: #7a7295; }
+.carton-putaway-shell .putaway-route-cell small { min-width: 0; color: #65677f; font-size: 11px; overflow-wrap: anywhere; }
+.carton-putaway-shell .putaway-route-cell > span:last-child svg { color: var(--putaway-purple); }
+.carton-putaway-shell .putaway-route-cell b { min-width: 0; color: #4d2eaa; font-size: 12px; font-weight: 650; overflow-wrap: anywhere; }
+.carton-putaway-shell .putaway-work-panel .badge { display: inline-flex; min-height: 25px; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid transparent; border-radius: 999px; font-size: 10px; font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.carton-putaway-shell .putaway-work-panel .badge.purple { border-color: #e4dcf8; background: #f3efff; color: #5e3ab4; }
+.carton-putaway-shell .putaway-work-panel .badge.amber { border-color: #f0dfb8; background: #fff7e5; color: #8a5d12; }
+.carton-putaway-shell .putaway-work-panel .badge.green { border-color: #d5eadf; background: #edf8f1; color: #176e4d; }
+.carton-putaway-shell .putaway-work-panel .badge.red { border-color: #f0d7dc; background: #fff0f2; color: #a33348; }
+.carton-putaway-shell .putaway-work-panel .putaway-confirm { min-height: 36px; padding: 8px 11px; border-radius: 9px; font-size: 11px; font-weight: 600; white-space: nowrap; transition: transform 140ms ease, box-shadow 140ms ease; }
+.carton-putaway-shell .putaway-work-panel .putaway-confirm:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(78, 43, 174, .2); }
+.carton-putaway-shell .putaway-work-panel .empty { border-top: 1px solid #efedf5; color: var(--putaway-secondary); }
+.carton-putaway-shell .rule-cards { gap: 14px; margin-top: 19px; }
+.carton-putaway-shell .rule-cards > div { padding: 19px; border: 1px solid var(--putaway-border); border-radius: 13px; background: #fff; box-shadow: 0 4px 14px rgba(23, 16, 92, .035); }
+.carton-putaway-shell .rule-cards > div > svg { color: var(--putaway-purple); }
+.carton-putaway-shell .rule-cards h3 { color: var(--putaway-ink); font-size: 14px; font-weight: 650; }
+.carton-putaway-shell .rule-cards p { color: var(--putaway-secondary); font-size: 12px; line-height: 1.6; }
+
+/* The Putaway confirmation and Break Carton dialogs are rendered by the shared
+   operation modal, so scope their visual treatment to this active route. */
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"],
+.carton-putaway-shell .modal.break-carton-modal { border: 1px solid #ddd6f1; border-radius: 16px; box-shadow: 0 24px 72px rgba(8, 9, 47, .24); }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-header,
+.carton-putaway-shell .modal.break-carton-modal .modal-header { padding: 22px 25px 18px; border-bottom: 1px solid var(--putaway-border); background: linear-gradient(110deg, #fff, #faf8ff); }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-header h2,
+.carton-putaway-shell .modal.break-carton-modal .modal-header h2 { color: var(--putaway-ink); font-size: 21px; font-weight: 650; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-header p,
+.carton-putaway-shell .modal.break-carton-modal .modal-header p { margin-top: 5px; color: var(--putaway-secondary); font-size: 12px; line-height: 1.5; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-body,
+.carton-putaway-shell .modal.break-carton-modal .modal-body { display: grid; gap: 18px 20px; padding: 23px 25px; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .field,
+.carton-putaway-shell .modal.break-carton-modal .field { min-width: 0; gap: 7px; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .field > span,
+.carton-putaway-shell .modal.break-carton-modal .field > span { color: #363653; font-size: 13px; font-weight: 600; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .required-indicator { margin-left: 3px; color: #c63d50; font-size: 15px; font-weight: 700; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .field input,
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .field select,
+.carton-putaway-shell .modal.break-carton-modal .field input,
+.carton-putaway-shell .modal.break-carton-modal .field select,
+.carton-putaway-shell .modal.break-carton-modal .field textarea { width: 100%; min-width: 0; min-height: 43px; padding: 10px 12px; border: 1px solid #d9d3ed; border-radius: 9px; background: #fff; color: var(--putaway-ink); font-size: 13px; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .field input:focus,
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .field select:focus,
+.carton-putaway-shell .modal.break-carton-modal .field input:focus,
+.carton-putaway-shell .modal.break-carton-modal .field select:focus,
+.carton-putaway-shell .modal.break-carton-modal .field textarea:focus { border-color: #8051eb; outline: 0; box-shadow: 0 0 0 3px rgba(116, 59, 255, .11); }
+.carton-putaway-shell .modal.break-carton-modal .field textarea { min-height: 88px; resize: vertical; }
+.carton-putaway-shell .modal.break-carton-modal .selection-list { display: grid; max-height: 260px; gap: 8px; overflow: auto; padding: 2px; }
+.carton-putaway-shell .modal.break-carton-modal .selection-list > label { display: flex; min-width: 0; align-items: center; gap: 11px; padding: 11px 12px; border: 1px solid #e6e1ef; border-radius: 9px; background: #fff; cursor: pointer; transition: border-color 130ms ease, background-color 130ms ease; }
+.carton-putaway-shell .modal.break-carton-modal .selection-list > label:hover,
+.carton-putaway-shell .modal.break-carton-modal .selection-list > label.checked { border-color: #cdbcf3; background: #f7f4ff; }
+.carton-putaway-shell .modal.break-carton-modal .selection-list > label > span { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.carton-putaway-shell .modal.break-carton-modal .selection-list b { color: #292c49; font-size: 12px; overflow-wrap: anywhere; }
+.carton-putaway-shell .modal.break-carton-modal .selection-list small { color: var(--putaway-secondary); font-size: 11px; }
+.carton-putaway-shell .modal.break-carton-modal .selection-list > label > svg { color: var(--putaway-purple); opacity: 0; }
+.carton-putaway-shell .modal.break-carton-modal .selection-list > label.checked > svg { opacity: 1; }
+.carton-putaway-shell .modal.break-carton-modal .selection-empty { padding: 14px; border: 1px dashed #dcd6eb; border-radius: 9px; color: var(--putaway-secondary); font-size: 12px; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-summary,
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .inline-note,
+.carton-putaway-shell .modal.break-carton-modal .inline-note { border: 1px solid #e5ddf8; border-radius: 10px; background: #f7f4ff; color: #55487a; line-height: 1.55; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-summary b { color: var(--putaway-indigo); }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-summary span:not(.badge) { color: var(--putaway-secondary); }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .inline-note > svg,
+.carton-putaway-shell .modal.break-carton-modal .inline-note > svg { flex: 0 0 auto; color: var(--putaway-purple); }
+.carton-putaway-shell .modal.break-carton-modal h4 { margin: 0 0 9px; color: var(--putaway-ink); font-size: 13px; font-weight: 650; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-error,
+.carton-putaway-shell .modal.break-carton-modal .modal-error { margin: 14px 25px 0; border: 1px solid #f0d3d8; border-radius: 9px; background: #fff4f5; color: #9a3344; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-footer,
+.carton-putaway-shell .modal.break-carton-modal .modal-footer { gap: 10px; padding: 15px 25px; border-top: 1px solid var(--putaway-border); background: #faf9ff; }
+.carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-footer .btn,
+.carton-putaway-shell .modal.break-carton-modal .modal-footer .btn { min-height: 40px; border-radius: 9px; font-size: 12px; font-weight: 600; }
+
+.carton-putaway-shell .main-content button:focus-visible,
+.carton-putaway-shell .main-content a:focus-visible,
+.carton-putaway-shell .sidebar button:focus-visible,
+.carton-putaway-shell .topbar button:focus-visible,
+.carton-putaway-shell select:focus-visible,
+.carton-putaway-shell input:focus-visible,
+.carton-putaway-shell textarea:focus-visible { outline: 3px solid #b99aff; outline-offset: 2px; }
+.carton-putaway-shell .page-footer { gap: 16px 24px; color: var(--putaway-secondary); font-size: 12px; }
+
+@media (max-width: 1000px) {
+  .carton-putaway-shell .putaway-summary { gap: 10px; }
+  .carton-putaway-shell .putaway-summary > span { padding: 12px; }
+  .carton-putaway-shell .putaway-work-panel .table-toolbar { align-items: stretch; flex-wrap: wrap; }
+  .carton-putaway-shell .putaway-work-panel .table-search { flex-basis: 100%; max-width: none; }
+  .carton-putaway-shell .putaway-work-panel .toolbar-right { width: 100%; justify-content: flex-end; }
+}
+
+@media (max-width: 760px) {
+  .carton-putaway-shell .page-intro { align-items: flex-start; }
+  .carton-putaway-shell .page-intro .inline-actions { justify-content: flex-start; }
+  .carton-putaway-shell .putaway-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .carton-putaway-shell .putaway-summary > span:last-child { grid-column: 1 / -1; }
+  .carton-putaway-shell .putaway-work-panel .table-toolbar { padding: 13px; }
+  .carton-putaway-shell .putaway-work-panel .toolbar-right { flex-wrap: wrap; }
+  .carton-putaway-shell .rule-cards { grid-template-columns: 1fr; }
+  .carton-putaway-shell .modal-overlay { padding: 12px; }
+  .carton-putaway-shell .modal[aria-label="Confirm carton putaway"],
+  .carton-putaway-shell .modal.break-carton-modal { width: 100%; max-height: calc(100dvh - 24px); border-radius: 14px; }
+  .carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-header,
+  .carton-putaway-shell .modal.break-carton-modal .modal-header { padding: 19px 18px 15px; }
+  .carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-body,
+  .carton-putaway-shell .modal.break-carton-modal .modal-body { gap: 15px; padding: 18px; }
+  .carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-footer,
+  .carton-putaway-shell .modal.break-carton-modal .modal-footer { padding: 13px 18px; }
+  .carton-putaway-shell .modal[aria-label="Confirm carton putaway"] .modal-error,
+  .carton-putaway-shell .modal.break-carton-modal .modal-error { margin: 12px 18px 0; }
+}
+
+@media (max-width: 520px) {
+  .carton-putaway-shell .page-intro { flex-wrap: wrap; }
+  .carton-putaway-shell .page-intro .inline-actions { width: 100%; }
+  .carton-putaway-shell .page-intro .inline-actions .btn { flex: 1 1 100%; justify-content: center; }
+  .carton-putaway-shell .putaway-summary { grid-template-columns: 1fr; }
+  .carton-putaway-shell .putaway-summary > span:last-child { grid-column: auto; }
+  .carton-putaway-shell .putaway-summary > span { min-height: 68px; }
+  .carton-putaway-shell .putaway-work-panel .toolbar-right { justify-content: space-between; }
+  .carton-putaway-shell .putaway-work-panel .filter-select { flex: 1 1 130px; min-width: 0; }
+  .carton-putaway-shell .putaway-work-panel .filter-select select { width: 100%; min-width: 0; }
+  .carton-putaway-shell .putaway-work-panel .toolbar-right > .btn { flex: 0 0 auto; }
+  .carton-putaway-shell .putaway-work-panel .table-scroll table { min-width: 940px; }
+  .carton-putaway-shell .page-footer { align-items: flex-start; flex-wrap: wrap; }
+  .carton-putaway-shell .page-footer > span { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carton-putaway-shell *,
+  .carton-putaway-shell *::before,
+  .carton-putaway-shell *::after { transition-duration: .01ms !important; }
+}
