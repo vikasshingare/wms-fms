@@ -10,7 +10,7 @@ export function applicationRoutes(req,res,next){
  const app=req.application;if(!app)return next();
  const path=req.path;
  if(app==='wms'&&/^\/(work-orders|fsm|evidence|attendance|engineers)(\/|$)/.test(path))fail('Field service is available in Service360',403,'APP_SCOPE_DENIED');
- if(app==='wms'&&(/^\/mobile\/(tasks|sync|location|attendance)(\/|$)/.test(path)||req.body?.work_order_id))fail('Field service is available in Service360',403,'APP_SCOPE_DENIED');
+ if(app==='wms'&&(/^\/mobile\/(tasks|sync|location|attendance)(\/|$)/.test(path)||(path==='/assets/validate-scan'&&req.body?.work_order_id)))fail('Field service is available in Service360',403,'APP_SCOPE_DENIED');
  if(app==='service360'&&req.method==='POST'&&['/products','/locations'].includes(path))fail('Warehouse masters are maintained in WMS',403,'APP_SCOPE_DENIED');
  if(app==='service360'&&/^\/(inbound|inbound-entries|outbound|asns|cartons|putaway|transfers|returns)(\/|$)/.test(path)){
   const handover=req.user.role==='engineer'&&((req.method==='POST'&&/^\/transfers\/\d+\/receive$/.test(path))||(req.method==='POST'&&path==='/returns')||(req.method==='GET'&&/^\/(transfers|returns)(\/|$)/.test(path)));
