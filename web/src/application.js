@@ -9,3 +9,5 @@ export const OTHER_APP_URL=import.meta.env.PROD?(IS_WMS?'/service360/':'/wms/'):
 const shared=['geography','dashboard','reports','audit','users','settings'];
 export const APP_PAGES=new Set([...shared,...(IS_WMS?['inbound','inbound-entry','putaway','putaway-mapping','inventory','transfers','pick-lists','gate-ship-out','returns','inbound-masters']:['orders','requests','dispatch','engineers','assets','sites','masters','bank-masters'])]);
 export function initialPage(){const hash=location.hash.slice(1);return APP_PAGES.has(hash)?hash:'dashboard';}
+
+export function pageUrl(page){return APP_PAGES.has(page)?location.pathname+location.search+'#'+page:null;}

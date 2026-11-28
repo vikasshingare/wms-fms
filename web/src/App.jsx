@@ -1,7 +1,7 @@
 import SearchableSelect from './SearchableSelect';
 import GeographyMasters from './GeographyMasters';
 import PagedRecords from './PagedRecords';
-import {IS_WMS,APP_NAME,APP_SUBTITLE,TOKEN_KEY,REFRESH_KEY,APP_HEADERS,OTHER_APP_URL,APP_PAGES,initialPage} from './application';
+import {IS_WMS,APP_NAME,APP_SUBTITLE,TOKEN_KEY,REFRESH_KEY,APP_HEADERS,OTHER_APP_URL,pageUrl,initialPage} from './application';
 import ApplicationHome,{ApplicationReports} from './ApplicationHome';
 import ServiceMasters from './ServiceMasters';
 import {Transfers,OutboundWork} from './Outbound';
@@ -61,7 +61,7 @@ export default function App(){
  const [selectedEngineer,setSelectedEngineer]=useState(null);
  const [outboundId,setOutboundId]=useState(null);
  const openOutbound=(page,id=null)=>{setOutboundId(id);navigate(page)};
- const navigate=p=>{if(!APP_PAGES.has(p))return;history.replaceState(null,'',location.pathname+location.search+(['geography','bank-masters','inbound-masters','masters','putaway-mapping'].includes(p)?'#'+p:''));setPage(p);setSearch('');setFilter('all');setActivityType('all');setSideOpen(false);setNotifications(false)};
+ const navigate=p=>{const url=pageUrl(p);if(!url)return;history.replaceState(null,'',url);setPage(p);setSearch('');setFilter('all');setActivityType('all');setSideOpen(false);setNotifications(false)};
  const notify=(text,kind='success')=>setToast({text,kind});
  const mutate=async(path,body,message)=>{const res=await call(path,body);await refresh();notify(message||'Changes saved successfully');return res};
  const logout=()=>{fetch(API+'/auth/logout',{method:'POST',headers:{'Content-Type':'application/json',...APP_HEADERS,Authorization:`Bearer ${token}`},body:JSON.stringify({refresh_token:localStorage.getItem(REFRESH_KEY)})}).catch(()=>{});localStorage.removeItem(REFRESH_KEY);localStorage.removeItem(TOKEN_KEY);setToken(null);setData(empty);setPage('dashboard')};
