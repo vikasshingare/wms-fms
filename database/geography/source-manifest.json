@@ -1,0 +1,15 @@
+{
+  "source": "Cities_in_India_with_pincodes.csv",
+  "sha256": "18175dfe2f6e32998b7e3e5326a654b0c0a9bf6de335906d5b87f59de04d8e7e",
+  "source_rows": 94240,
+  "duplicate_rows": 120,
+  "blank_rows": 2,
+  "repeated_headers": 1,
+  "valid_records": 94117,
+  "states": 27,
+  "districts": 413,
+  "localities": 94117,
+  "country": "India",
+  "country_code": "IN",
+  "coverage_note": "The supplied file covers India only and 27 source states/territories; it is not a complete worldwide or India-wide directory. Existing master IDs and records are retained."
+}

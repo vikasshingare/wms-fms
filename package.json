@@ -18,6 +18,7 @@
     "test:inbound": "node tools/check.mjs",
     "test:apps": "node tools/check.mjs",
     "build:wms": "npm --prefix web run build -- --mode wms --outDir dist-wms",
-    "build:android:apps": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/Build-Android-Apps.ps1"
+    "build:android:apps": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/Build-Android-Apps.ps1",
+    "test:geography": "node tools/check.mjs"
   }
 }

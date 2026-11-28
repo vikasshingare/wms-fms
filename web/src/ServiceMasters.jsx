@@ -1,9 +1,11 @@
+import GeographyMasters from './GeographyMasters';
+import GeographyFields from './GeographyFields';
 import MasterUpload from './MasterUpload';
 import React,{useState,useEffect,useCallback} from 'react';
 import {Building2,Map,MapPin,GitBranch,ScanLine,Search,RefreshCw} from 'lucide-react';
 import './service-masters.css';
 
-const tabs=[['BANKS','Banks'],['STATES','States'],['CITIES','Cities'],['BRANCHES','Branches / addresses'],['REFERENCES','Service masters'],['TERMINALS','PIN / TID mapping'],['IMPORT','Bank file import'],['TICKETS','Bank tickets'],['FSE','FSE'],['USERS','Users / roles']];
+const tabs=[['BANKS','Banks'],['COUNTRIES','Countries'],['STATES','States'],['CITIES','Cities'],['BRANCHES','Branches / addresses'],['REFERENCES','Service masters'],['TERMINALS','PIN / TID mapping'],['IMPORT','Bank file import'],['TICKETS','Bank tickets'],['FSE','FSE'],['USERS','Users / roles']];
 const labels={REGION:'Region',RE_LOCATION:'RE location',STATUS:'Service-call status',REMARK:'Remark',MACHINE_TYPE:'Machine type',SERVICE_PROVIDER:'Data service provider',MODEL:'Model',CLIENT:'Client',REPAIR_CENTRE:'Repair centre',VENDOR:'Vendor',ACCESSORY:'Accessory',PAPER_ROLL:'Paper roll'};
 const roles=['SUPER_ADMIN','SYSTEM_ADMIN','HO_OPERATIONS','WAREHOUSE_MANAGER','WAREHOUSE_OPERATOR','REGIONAL_MANAGER','COORDINATOR','REGIONAL_STOCK_MANAGER','FIELD_ENGINEER','CUSTOMER_ADMIN','CUSTOMER_USER','AUDITOR','REPAIR_TECHNICIAN'];
 const importColumns=['bank_ticket_no','tid','branch_code','service_type','summary','priority','scheduled_at','product_code','remark_code','description'];
@@ -31,7 +33,7 @@ export default function ServiceMasters({data,call,refresh,navigate}){
  async function run(fn){setBusy(true);setError('');setNotice('');try{await fn()}catch(e){setError(e.message)}finally{setBusy(false)}}
  const text=(label,key,required=false,type='text',props={})=><Field label={label} required={required}><input {...props} type={type} required={required} value={form[key]??''} onChange={e=>set(key,e.target.value)}/></Field>;
  const select=(label,key,rows,required=false)=><Field label={label} required={required}><Select required={required} rows={rows} value={form[key]||''} onChange={e=>set(key,e.target.value)}/></Field>;
- const geography=(required=false)=><>{select('State','state_id',enabled(master.states),required)}{select('City','city_id',cities,required)}</>;
+ const geography=(required=false)=><GeographyFields call={call} value={form} onChange={setForm} required={required}/>;
  const statusField=<Field label="Record status"><select value={form.active===0?'0':'1'} onChange={e=>set('active',Number(e.target.value))}><option value="1">Active</option><option value="0">Inactive</option></select></Field>;
  const addressFields=<>{text('Address','address',tab==='BRANCHES'||kind==='REPAIR_CENTRE','text',{maxLength:255})}{text('PIN code','pincode',false,'text',{maxLength:6,pattern:'[0-9]{6}',inputMode:'numeric'})}{text('Contact name','contact_name',false,'text',{maxLength:120})}{text('Phone',tab==='BRANCHES'?'contact_phone':'phone',false,'tel')}</>;
  async function save(event){event.preventDefault();await run(async()=>{
@@ -52,12 +54,12 @@ export default function ServiceMasters({data,call,refresh,navigate}){
  const ticketRows=data.work_orders.filter(w=>w.bank_ticket_no);
  return <div className="fsm-workspace">
   <div className="page-intro"><div><div className="eyebrow">FIELD SERVICE MANAGEMENT</div><h1>Bank &amp; Service Masters</h1><p>Manage bank customers, branches, service operations, device mappings and field service resources from one centralized workspace.</p></div><button className="btn secondary fsm-refresh" disabled={busy} onClick={()=>run(async()=>{await load();await refresh()})}><RefreshCw size={16} className={busy?'fsm-spinning':''}/><span>Refresh</span></button></div>
-  <div className="fsm-stats">{[[Building2,'Banks',master.banks.length],[Map,'States',master.states.length],[MapPin,'Cities',master.cities.length],[GitBranch,'Branches',master.branches.length],[ScanLine,'TIDs',master.terminals.length]].map(([Icon,label,n])=><article className="fsm-stat-card" key={label}><span className="fsm-stat-icon"><Icon size={18}/></span><div><b>{n}</b><span>{label}</span></div></article>)}</div>
+  <div className="fsm-stats">{[[Building2,'Banks',master.banks.length],[Map,'States',master.states.length],[MapPin,'Cities / localities',master.geography_counts?.cities??master.cities.length],[GitBranch,'Branches',master.branches.length],[ScanLine,'TIDs',master.terminals.length]].map(([Icon,label,n])=><article className="fsm-stat-card" key={label}><span className="fsm-stat-icon"><Icon size={18}/></span><div><b>{n}</b><span>{label}</span></div></article>)}</div>
   <nav className="fsm-tabs" aria-label="Bank and service master sections">{tabs.map(([key,label])=><button type="button" key={key} className={tab===key?'active':''} aria-current={tab===key?'page':undefined} onClick={()=>changeTab(key)}>{label}</button>)}</nav>
   {error&&<div className="form-error" role="alert">{error}</div>}{notice&&<div className="info-banner" role="status">{notice}</div>}
-  {tab==='STATES'&&<MasterUpload kind="STATE" call={call} canWrite={canMaster} onSaved={async()=>{await load();await refresh()}}/>}
+  {['COUNTRIES','STATES','CITIES'].includes(tab)&&<GeographyMasters key={tab} initialTab={tab==='COUNTRIES'?'countries':tab==='STATES'?'states':'cities'} embedded call={call} user={data.user} onSaved={load}/>}
   {tab==='REFERENCES'&&<div className="table-toolbar"><Field label="Master type"><select value={kind} onChange={e=>{setKind(e.target.value);setForm({});setQuery('')}}>{Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></Field>{kind==='STATUS'&&<p>Use an existing workflow status code. Labels can be customized; service transitions remain validated.</p>}</div>}
-  {['BANKS','STATES','CITIES','BRANCHES','REFERENCES','TERMINALS'].includes(tab)&&<div className="fsm-layout">
+  {['BANKS','BRANCHES','REFERENCES','TERMINALS'].includes(tab)&&<div className="fsm-layout">
    {canMaster&&<form className="panel fsm-form" onSubmit={save}><h2>{form.id?'Edit':'Create'} {tab==='REFERENCES'?labels[kind]:tabs.find(([key])=>key===tab)?.[1]}</h2><div className="fsm-fields">
     {tab==='BANKS'&&<>
      {!form.id&&<Field label="Link an existing customer (optional)"><Select rows={master.customers.filter(c=>c.organization_type!=='BANK')} value={form.customer_id||''} onChange={e=>{const selected=lookup(master.customers,e.target.value);setForm(selected?{...selected,id:undefined,customer_id:selected.id}:{})}}/></Field>}

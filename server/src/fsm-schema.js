@@ -1,4 +1,5 @@
 import {query} from './db.js';
+import {migrateGeography} from './geography-schema.js';
 
 export const fsmSchema=[
  `CREATE TABLE IF NOT EXISTS service_states (id INT PRIMARY KEY AUTO_INCREMENT,code VARCHAR(12) NOT NULL UNIQUE,name VARCHAR(100) NOT NULL UNIQUE,active BOOLEAN NOT NULL DEFAULT TRUE,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`,
@@ -26,4 +27,5 @@ export async function migrateFsm(c){
  for(const [column,table,name] of [['state_id','service_states','sites_state_fk'],['city_id','service_cities','sites_city_fk'],['region_id','fsm_masters','sites_region_fk'],['client_id','fsm_masters','sites_client_fk']]){
   if(!constraints.some(row=>row.CONSTRAINT_NAME===name))await query(`ALTER TABLE sites ADD CONSTRAINT ${name} FOREIGN KEY (${column}) REFERENCES ${table}(id)`,[],c);
  }
+ await migrateGeography(c);
 }

@@ -22,6 +22,14 @@ try{
  await migrateInbound();
  const {migrateFsm}=await import('../server/src/fsm-schema.js');
  await migrateFsm();
+ if(process.env.SERVICE360_IMPORT_GEOGRAPHY==='1'){
+  const {query,transaction}=await import('../server/src/db.js');
+  const {importGeography}=await import('../server/src/geography-import.js');
+  const [user]=await query("SELECT id FROM users WHERE role IN ('admin','SUPER_ADMIN','SYSTEM_ADMIN','HO_OPERATIONS') ORDER BY id LIMIT 1");
+  if(!user)throw new Error('No operations account for geography audit');
+  const csv=readFileSync(new URL('../database/geography/Cities_in_India_with_pincodes.csv',import.meta.url),'utf8');
+  console.log(JSON.stringify(await transaction(c=>importGeography(c,user,csv)),null,2));
+ }
  console.log('Existing database migrated without replacing application data.');
 }finally{
  if(pool)await pool.end();

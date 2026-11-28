@@ -5,6 +5,7 @@ import {query,transaction,fail,required,int,decode} from './db.js';
 import {assertLocation,permittedLocations,globalRole,hasPermission} from './authorization.js';
 import {audit} from './data.js';
 import {mountWarehouseImport} from './warehouse-master-import.js';
+import {validateGeography} from './geography.js';
 
 const kinds=['WAREHOUSE','HUB','ZONE','PALLET','PACK','COMBO','PARTNER','MATERIAL_SOURCE','TRANSPORT','FACTORY'];
 const text=(value,max=180)=>value==null?null:String(value).trim().slice(0,max)||null;
@@ -122,12 +123,15 @@ export async function createInboundMaster(c,user,input){
    if(!Array.isArray(b.items)||!b.items.length)fail('Add at least one product to the combo');
    const ids=new Set();for(const item of b.items){const id=int(item.product_id,'Combo product');if(ids.has(id))fail('Duplicate product in combo');ids.add(id);if(!(await query('SELECT id FROM products WHERE id=?',[id],c)).length)fail('Combo product not found');items.push({product_id:id,qty:int(item.qty,'Combo quantity')});}
   }
+  const geo=['WAREHOUSE','HUB','PARTNER'].includes(kind)?await validateGeography(b,c):null;
   const r=await query('INSERT INTO inbound_masters(kind,code,name,warehouse_id,parent_id,location_id,product_id,city,address,region,capacity,units_per_inner,inners_per_master,items,location_type) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',[
    kind,required(b.code,'Code').slice(0,60),required(b.name,'Name').slice(0,180),warehouse?.id||null,null,location_id,product?.id||null,text(b.city,100),text(b.address,255),text(b.region||warehouse?.region,80),null,kind==='PACK'?int(b.units_per_inner,'Units per inner carton'):null,kind==='PACK'?int(b.inners_per_master,'Inner cartons per master'):null,JSON.stringify(items),['WAREHOUSE','HUB'].includes(kind)?kind:null],c);
   await audit(c,user,'inbound_master',r.insertId,'CREATED',`${kind} master ${b.code} created`);
+  if(geo)await query('UPDATE inbound_masters SET country_id=?,state_id=?,city_id=?,city=?,pincode=? WHERE id=?',[geo.country_id,geo.state_id,geo.city_id,geo.city,geo.pincode,r.insertId],c);
   return {...(await query('SELECT * FROM inbound_masters WHERE id=?',[r.insertId],c))[0],items};
 }
 inboundRouter.post('/masters',async(req,res)=>res.status(201).json(await transaction(c=>createInboundMaster(c,req.user,req.body))));
+inboundRouter.post('/masters/:id/geography',async(req,res)=>{requireMasterWrite(req.user);res.json(await transaction(async c=>{const rows=await inboundMasters(req.user,c),row=rows.find(r=>r.id===int(req.params.id,'Master')&&['WAREHOUSE','HUB','PARTNER'].includes(r.kind));if(!row)fail('Address master not found',404);const geo=await validateGeography(req.body,c);if(!geo)fail('Select country, state and city / locality');await query('UPDATE inbound_masters SET country_id=?,state_id=?,city_id=?,city=?,pincode=?,address=? WHERE id=?',[geo.country_id,geo.state_id,geo.city_id,geo.city,geo.pincode,text(req.body.address,255),row.id],c);await audit(c,req.user,'inbound_master',row.id,'ADDRESS_MAPPED',`${row.code} mapped to shared geography`);return {id:row.id,...geo}}))});
 mountWarehouseImport(inboundRouter,createInboundMaster,requireMasterWrite);
 
 export async function createInboundAsn(c,user,b){

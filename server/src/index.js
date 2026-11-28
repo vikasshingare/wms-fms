@@ -1,4 +1,5 @@
 import {applicationRoutes,applicationData} from './applications.js';
+import {geographyRouter} from './geography.js';
 import {inboundRouter} from './inbound.js';
 import {fsmRouter} from './fsm.js';
 import {outboundRouter} from './outbound.js';
@@ -53,6 +54,7 @@ api.use(async(req,res,next)=>{
  if(req.body?.asset_id&&!globalRoleFor(req.user)){const [asset]=await query('SELECT serial FROM assets WHERE id=?',[req.body.asset_id]);if(!asset)fail('Asset not found',404);await getAssetBySerial(asset.serial,req.user);}
 
  if(path.startsWith('/users'))permission='users.write';
+ else if(path.startsWith('/geography/'))permission=req.method==='GET'?'read':'master.write';
  else if(path.startsWith('/fsm/'))permission=req.method==='GET'?'read':/^\/fsm\/tickets\/.+\/assign$/.test(path)?'work.assign':path.startsWith('/fsm/tickets/')?'work.write':'master.write';
  else if(req.method==='POST'){
  if(path==='/work-orders')permission=req.user.role==='customer'?'request.write':'work.write';
@@ -78,6 +80,7 @@ api.use(async(req,res,next)=>{
  next();
 });
 const mut = fn=>async(req,res)=>{res.json(await mutation(req,c=>fn(c,req)));};
+api.use('/geography',geographyRouter);
 api.get('/auth/me',(req,res)=>res.json({...publicUser(req.user),role:req.user.authorization_role,permissions:policiesFor(req.user)}));
 api.get(['/bootstrap','/mobile/bootstrap'],async(req,res)=>res.json(applicationData(await bootstrap(req.user),req.application)));
 api.get(['/work-orders','/mobile/tasks'],async(req,res)=>res.json(await getWorks(req.user)));

@@ -1,3 +1,4 @@
+import {saveCity,validateGeography} from './geography.js';
 import {Router} from 'express';
 import {randomBytes,createHash} from 'node:crypto';
 import {parse} from 'csv-parse/sync';
@@ -22,6 +23,7 @@ function pin(value){const s=text(value,'PIN code',6);if(s&&!/^\d{6}$/.test(s))fa
 async function one(table,id,label,c,enabled=true){const [row]=await query(`SELECT * FROM ${table} WHERE id=?`,[int(id,label)],c);if(!row||(enabled&&row.active===0))fail(`${label} is unavailable`);return row;}
 async function bank(id,c){const row=await one('customers',id,'Bank',c,false);if(row.organization_type!=='BANK')fail('Select a registered bank customer');return row;}
 async function geo(b,c){
+ await validateGeography(b,c);
  const state=await one('service_states',b.state_id,'State',c);
  const city=await one('service_cities',b.city_id,'City',c);
  if(city.state_id!==state.id)fail('City does not belong to the selected state');
@@ -56,7 +58,7 @@ fsmRouter.get('/',async(req,res)=>{
  const batches=(await query(`SELECT i.*,c.name bank_name,u.name imported_by FROM bank_import_batches i JOIN customers c ON c.id=i.customer_id JOIN users u ON u.id=i.created_by ORDER BY i.id DESC`)).filter(i=>!allowed||ids.has(i.customer_id));
  const fse=(await query(`SELECT u.id,u.name,u.email,u.role,u.region,u.location_id,u.skills,p.state_id,p.city_id,p.region_id,st.name state_name,ct.name city_name,l.name stock_location
   FROM users u LEFT JOIN fsm_fse_profiles p ON p.user_id=u.id LEFT JOIN service_states st ON st.id=p.state_id LEFT JOIN service_cities ct ON ct.id=p.city_id LEFT JOIN locations l ON l.id=u.location_id WHERE u.role IN ('engineer','FIELD_ENGINEER') ORDER BY u.name`)).filter(u=>!allowed||allowed.includes(u.location_id));
- res.json({banks,customers:allowed?customers.filter(c=>ids.has(c.id)):customers,states:await query('SELECT * FROM service_states ORDER BY name'),cities:await query('SELECT * FROM service_cities ORDER BY name'),branches,references,terminals,batches,fse,masterKinds,workflowStates,serviceTypes:workTypes});
+ res.json({banks,customers:allowed?customers.filter(c=>ids.has(c.id)):customers,states:await query('SELECT * FROM service_states ORDER BY name'),cities:await query("SELECT c.* FROM service_cities c JOIN (SELECT id FROM service_cities WHERE source IS NULL UNION SELECT city_id FROM sites WHERE city_id IS NOT NULL UNION SELECT city_id FROM fsm_masters WHERE city_id IS NOT NULL UNION SELECT city_id FROM fsm_fse_profiles) used ON used.id=c.id ORDER BY c.name"),branches,references,terminals,batches,fse,masterKinds,workflowStates,serviceTypes:workTypes,geography_counts:(await query('SELECT (SELECT COUNT(*) FROM service_cities) cities,(SELECT COUNT(*) FROM geography_countries) countries'))[0]});
 });
 
 async function fseProfile(user,b,id,c){
@@ -100,25 +102,8 @@ fsmRouter.post('/banks/:id',async(req,res)=>{permit(req.user,'master.write');res
 
 mountStateImport(fsmRouter);
 for(const type of ['states','cities']){
- const table=type==='states'?'service_states':'service_cities',label=type==='states'?'State':'City';
- async function save(user,b,id,c){
-  if(type==='states')return saveState(user,b,id,c);
-  const name=text(b.name,label+' name',100,true),value=code(b.code,label+' code',type==='states'?12:30),enabled=active(b.active);
-  if(id)await one(table,id,label,c,false);
-  let stateId=null;
-  if(type==='cities'){
-   const state=await one('service_states',b.state_id,'State',c,!!enabled);stateId=state.id;
-   if(id&&(await query('SELECT id FROM sites WHERE city_id=? AND state_id<>? LIMIT 1',[id,state.id],c)).length)fail('A city used by a branch cannot move to another state',409);
-   if(id&&(await query('SELECT id FROM fsm_masters WHERE city_id=? AND state_id<>? LIMIT 1',[id,state.id],c)).length)fail('A referenced city cannot move to another state',409);
-   if(id&&(await query('SELECT user_id FROM fsm_fse_profiles WHERE city_id=? AND state_id<>? LIMIT 1',[id,state.id],c)).length)fail('An FSE city cannot move to another state',409);
-  }
-  let rowId=id;
-  if(id)await query(`UPDATE ${table} SET code=?,name=?,active=?${type==='cities'?',state_id=?':''} WHERE id=?`,[value,name,enabled,...(stateId?[stateId]:[]),id],c);
-  else{const r=await query(`INSERT INTO ${table}(code,name,active${type==='cities'?',state_id':''}) VALUES (?,?,?${stateId?',?':''})`,[value,name,enabled,...(stateId?[stateId]:[])],c);rowId=r.insertId;}
-  await audit(c,user,'fsm_master',rowId,`${label.toUpperCase()}_${id?'UPDATED':'CREATED'}`,`${value} ${name}`);
-  if(id&&type==='cities')await query('UPDATE sites SET city=? WHERE city_id=?',[name,id],c);
-  return one(table,rowId,label,c,false);
- }
+ const label=type==='states'?'State':'City';
+ const save=(user,b,id,c)=>type==='states'?saveState(user,b,id,c):saveCity(user,b,id,c);
  fsmRouter.post('/'+type,async(req,res)=>{permit(req.user,'master.write');res.status(201).json(await transaction(c=>save(req.user,req.body,null,c)));});
  fsmRouter.post('/'+type+'/:id',async(req,res)=>{permit(req.user,'master.write');res.json(await transaction(c=>save(req.user,req.body,int(req.params.id,label),c)));});
 }
