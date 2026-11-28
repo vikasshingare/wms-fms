@@ -157,6 +157,7 @@ export function Screen({
       {scroll ? (
         <ScrollView
           contentContainerStyle={[s.content,IS_WMS&&{padding:20,gap:16}]}
+          removeClippedSubviews={IS_WMS?false:undefined}
           keyboardShouldPersistTaps="handled"
         >
           {children}
