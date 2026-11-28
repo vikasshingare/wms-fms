@@ -1,3 +1,4 @@
+import SearchableSelect from './SearchableSelect';
 import GeographyMasters from './GeographyMasters';
 import GeographyFields from './GeographyFields';
 import MasterUpload from './MasterUpload';
@@ -12,11 +13,11 @@ const importColumns=['bank_ticket_no','tid','branch_code','service_type','summar
 const empty={banks:[],customers:[],states:[],cities:[],branches:[],references:[],terminals:[],batches:[],fse:[],masterKinds:[],workflowStates:[],serviceTypes:[]};
 const has=(user,p)=>user?.permissions?.some(v=>v==='*'||v===p);
 const Field=({label,children,required=false})=><label className="field"><span>{label}{required&&<em className="required-indicator"> *</em>}</span>{children}</label>;
-const Select=({rows,...props})=><select {...props}><option value="">Select an option</option>{rows.map(row=><option key={row.id} value={row.id}>{row.label||row.name||row.code}</option>)}</select>;
+const Select=({rows,...props})=><SearchableSelect {...props}><option value="">Select an option</option>{rows.map(row=><option key={row.id} value={row.id}>{row.label||row.name||row.code}</option>)}</SearchableSelect>;
 function GridTable({headers,rows,render}){
  const [page,setPage]=useState(1),[size,setSize]=useState(10);
  const pages=Math.max(1,Math.ceil(rows.length/size)),current=Math.min(page,pages),start=(current-1)*size;
- return <><div className="table-scroll"><table><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.slice(start,start+size).map(row=>render(row))}{!rows.length&&<tr><td colSpan={headers.length} className="inbound-empty">No records yet.</td></tr>}</tbody></table></div><div className="fsm-pager"><label>Rows <select value={size} onChange={e=>{setSize(Number(e.target.value));setPage(1)}}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</select></label><span>{rows.length?start+1:0}-{Math.min(start+size,rows.length)} of {rows.length}</span><button className="btn secondary" disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button><span>{current} / {pages}</span><button className="btn secondary" disabled={current===pages} onClick={()=>setPage(current+1)}>Next</button></div></>;
+ return <><div className="table-scroll"><table><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.slice(start,start+size).map(row=>render(row))}{!rows.length&&<tr><td colSpan={headers.length} className="inbound-empty">No records yet.</td></tr>}</tbody></table></div><div className="fsm-pager"><label>Rows <SearchableSelect value={size} onChange={e=>{setSize(Number(e.target.value));setPage(1)}}>{[10,25,50].map(n=><option key={n}>{n}</option>)}</SearchableSelect></label><span>{rows.length?start+1:0}-{Math.min(start+size,rows.length)} of {rows.length}</span><button className="btn secondary" disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button><span>{current} / {pages}</span><button className="btn secondary" disabled={current===pages} onClick={()=>setPage(current+1)}>Next</button></div></>;
 }
 export default function ServiceMasters({data,call,refresh,navigate}){
  const [master,setMaster]=useState(empty),[tab,setTab]=useState('BANKS'),[kind,setKind]=useState('REGION'),[form,setForm]=useState({}),[query,setQuery]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -34,7 +35,7 @@ export default function ServiceMasters({data,call,refresh,navigate}){
  const text=(label,key,required=false,type='text',props={})=><Field label={label} required={required}><input {...props} type={type} required={required} value={form[key]??''} onChange={e=>set(key,e.target.value)}/></Field>;
  const select=(label,key,rows,required=false)=><Field label={label} required={required}><Select required={required} rows={rows} value={form[key]||''} onChange={e=>set(key,e.target.value)}/></Field>;
  const geography=(required=false)=><GeographyFields call={call} value={form} onChange={setForm} required={required}/>;
- const statusField=<Field label="Record status"><select value={form.active===0?'0':'1'} onChange={e=>set('active',Number(e.target.value))}><option value="1">Active</option><option value="0">Inactive</option></select></Field>;
+ const statusField=<Field label="Record status"><SearchableSelect value={form.active===0?'0':'1'} onChange={e=>set('active',Number(e.target.value))}><option value="1">Active</option><option value="0">Inactive</option></SearchableSelect></Field>;
  const addressFields=<>{text('Address','address',tab==='BRANCHES'||kind==='REPAIR_CENTRE','text',{maxLength:255})}{text('PIN code','pincode',false,'text',{maxLength:6,pattern:'[0-9]{6}',inputMode:'numeric'})}{text('Contact name','contact_name',false,'text',{maxLength:120})}{text('Phone',tab==='BRANCHES'?'contact_phone':'phone',false,'tel')}</>;
  async function save(event){event.preventDefault();await run(async()=>{
   const route={BANKS:'banks',STATES:'states',CITIES:'cities',BRANCHES:'branches',REFERENCES:'references',TERMINALS:'terminals'}[tab];
@@ -58,7 +59,7 @@ export default function ServiceMasters({data,call,refresh,navigate}){
   <nav className="fsm-tabs" aria-label="Bank and service master sections">{tabs.map(([key,label])=><button type="button" key={key} className={tab===key?'active':''} aria-current={tab===key?'page':undefined} onClick={()=>changeTab(key)}>{label}</button>)}</nav>
   {error&&<div className="form-error" role="alert">{error}</div>}{notice&&<div className="info-banner" role="status">{notice}</div>}
   {['COUNTRIES','STATES','CITIES'].includes(tab)&&<GeographyMasters key={tab} initialTab={tab==='COUNTRIES'?'countries':tab==='STATES'?'states':'cities'} embedded call={call} user={data.user} onSaved={load}/>}
-  {tab==='REFERENCES'&&<div className="table-toolbar"><Field label="Master type"><select value={kind} onChange={e=>{setKind(e.target.value);setForm({});setQuery('')}}>{Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></Field>{kind==='STATUS'&&<p>Use an existing workflow status code. Labels can be customized; service transitions remain validated.</p>}</div>}
+  {tab==='REFERENCES'&&<div className="table-toolbar"><Field label="Master type"><SearchableSelect value={kind} onChange={e=>{setKind(e.target.value);setForm({});setQuery('')}}>{Object.entries(labels).map(([value,label])=><option key={value} value={value}>{label}</option>)}</SearchableSelect></Field>{kind==='STATUS'&&<p>Use an existing workflow status code. Labels can be customized; service transitions remain validated.</p>}</div>}
   {['BANKS','BRANCHES','REFERENCES','TERMINALS'].includes(tab)&&<div className="fsm-layout">
    {canMaster&&<form className="panel fsm-form" onSubmit={save}><h2>{form.id?'Edit':'Create'} {tab==='REFERENCES'?labels[kind]:tabs.find(([key])=>key===tab)?.[1]}</h2><div className="fsm-fields">
     {tab==='BANKS'&&<>
@@ -68,7 +69,7 @@ export default function ServiceMasters({data,call,refresh,navigate}){
     {['STATES','CITIES'].includes(tab)&&<>{tab==='CITIES'&&select('State','state_id',enabled(master.states),true)}{text('Code','code',true)}{text('Name','name',true)}{tab==='STATES'&&text('GST / TIN code (2 digits)','gst_code',false,'text',{maxLength:2,inputMode:'numeric'})}{statusField}</>}
     {tab==='BRANCHES'&&<>{select('Bank customer','customer_id',master.banks,true)}{text('Branch code','branch_code',true)}{text('Branch / address name','name',true)}{geography(true)}{select('Region','region_id',refs('REGION').filter(r=>r.state_id===Number(form.state_id)))}{select('Client','client_id',refs('CLIENT').filter(r=>r.customer_id===Number(form.customer_id)))}{addressFields}{text('Latitude','latitude',false,'number',{min:-90,max:90,step:'any'})}{text('Longitude','longitude',false,'number',{min:-180,max:180,step:'any'})}{statusField}</>}
     {tab==='REFERENCES'&&<>
-     {kind==='STATUS'?<Field label="Workflow code" required><select required value={form.code||''} onChange={e=>set('code',e.target.value)}><option value="">Select status</option>{master.workflowStates.map(s=><option key={s}>{s}</option>)}</select></Field>:text('Code','code',true)}{text(kind==='REMARK'?'Remark text':'Name','name',true)}
+     {kind==='STATUS'?<Field label="Workflow code" required><SearchableSelect required value={form.code||''} onChange={e=>set('code',e.target.value)}><option value="">Select status</option>{master.workflowStates.map(s=><option key={s}>{s}</option>)}</SearchableSelect></Field>:text('Code','code',true)}{text(kind==='REMARK'?'Remark text':'Name','name',true)}
      {['REGION','RE_LOCATION','REPAIR_CENTRE','VENDOR','SERVICE_PROVIDER'].includes(kind)&&geography(['REGION','RE_LOCATION','REPAIR_CENTRE'].includes(kind))}
      {kind==='RE_LOCATION'&&<>{select('Region','parent_id',refs('REGION').filter(r=>r.state_id===Number(form.state_id)),true)}{select('Regional stock location','location_id',data.locations.filter(l=>['STAGING'].includes(l.type)))}</>}
      {kind==='MODEL'&&select('Machine type','parent_id',refs('MACHINE_TYPE'),true)}

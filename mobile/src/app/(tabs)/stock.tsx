@@ -1,3 +1,4 @@
+import {Paginated} from '../../components/Paginated';
 import React, { useState } from "react";
 import {
   View,
@@ -105,7 +106,7 @@ export default function Stock() {
         onChangeText={setSearch}
       />
       <Section title="Assets in your custody" />
-      {filtered.map((asset) => (
+      {<Paginated items={filtered} label="Stock" resetKey={search}>{pageRows => pageRows.map((asset) => (
         <Card key={asset.id}>
           <View style={s.row}>
             <View style={s.iconBox}>
@@ -125,7 +126,7 @@ export default function Stock() {
             </Text>
           </View>
         </Card>
-      ))}
+      ))}</Paginated>}
       {!filtered.length && (
         <Empty
           title="No assets found"

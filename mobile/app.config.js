@@ -5,9 +5,9 @@ module.exports = ({ config }) => {
   name: wms ? 'WMS' : 'Service360',
   slug: wms ? 'service360-wms' : 'service360-field',
   scheme: wms ? 'service360-wms' : 'service360',
-  version: '1.1.0',
+  version: '1.1.1',
   web: {...config.web,name:wms?'WMS':'Service360',description:wms?'Warehouse inventory, receiving and putaway':'Field tasks, customer service and engineer stock'},
-  android: {...config.android, package:wms?'local.service360.wms':'local.service360.field',versionCode:4},
+  android: {...config.android, package:wms?'local.service360.wms':'local.service360.field',versionCode:5},
   ios: {...config.ios,bundleIdentifier:wms?'local.service360.wms':'local.service360.field'},
   plugins: [...(config.plugins || []), './plugins/withReleaseSigning'],
   experiments: {

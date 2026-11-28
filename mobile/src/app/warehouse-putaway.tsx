@@ -1,3 +1,5 @@
+import {Paginated} from '../components/Paginated';
+import {SearchableSelect} from '../components/SearchableSelect';
 import React, { useCallback, useEffect, useState } from "react";
 import { Redirect } from "expo-router";
 import {
@@ -136,14 +138,14 @@ export default function WarehousePutaway() {
       <Text style={s.body}>{pieces} of {master.qty} product pieces mapped</Text>
       <Text style={s.body}>Scan each product_barcode directly under this master carton.</Text>
       <Button title="Scan product barcode" disabled={busy || pieces >= master.qty} onPress={() => setScanner("product")} />
-      {serials.map(serial => <Text key={serial} style={s.body}>{serial}</Text>)}
+      {<Paginated items={serials} label="Scanned products" resetKey={master?.barcode||''}>{pageRows => pageRows.map(serial => <Text key={serial} style={s.body}>{serial}</Text>)}</Paginated>}
       <Button title="Remove last product barcode" secondary disabled={busy || !serials.length} onPress={() => setSerials(previous => previous.slice(0, -1))} />
       <Text style={s.sectionTitle}>Box condition</Text>
-      <View style={{ gap: 6 }}>{outcomes.map(outcome => <Button key={outcome.value} title={outcome.label} secondary={condition !== outcome.value} disabled={busy} onPress={() => setCondition(outcome.value)} />)}</View>
+      <View style={{ gap: 6 }}>{<SearchableSelect label="Box condition" value={condition} options={outcomes} disabled={busy} onChange={value=>setCondition(value as Condition)}/>}</View>
       {(condition === "GOOD" || master.transfer) && <>
         <Text style={s.sectionTitle}>Destination bin</Text>
         {!bins.length && <Text style={s.body}>No eligible bins were found for this warehouse and product.</Text>}
-        {bins.map(bin => <Button key={bin.id} title={bin.name} secondary={destination?.id !== bin.id} disabled={busy} onPress={() => setDestination(bin)} />)}
+        {<SearchableSelect label="Destination bin" value={destination?String(destination.id):''} options={bins.map(bin=>({value:String(bin.id),label:bin.name,description:bin.code}))} disabled={busy} onChange={value=>setDestination(bins.find(bin=>bin.id===Number(value))||null)}/>}
       </>}
       <Button title={condition === "GOOD" ? "Save mapping and put away" : "Save mapping and quarantine"} disabled={busy || pieces !== master.qty || ((condition === "GOOD" || master.transfer) && !destination)} onPress={() => void save()} />
     </Card>}

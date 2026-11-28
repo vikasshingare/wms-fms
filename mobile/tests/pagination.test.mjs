@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import test from 'node:test';
+import vm from 'node:vm';
+const require=createRequire(new URL('../package.json',import.meta.url));
+const ts=require('typescript'),module={exports:{}};
+const {outputText}=ts.transpileModule(readFileSync(new URL('../src/lib/pagination.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}});
+vm.runInNewContext(outputText,{module,exports:module.exports});
+const {pageWindow}=module.exports;
+test('empty list stays on page one',()=>{const w=pageWindow(0,8,10);assert.equal(w.page,1);assert.equal(w.end,0)});
+test('all 103 inventory records can be reached',()=>{const rows=Array.from({length:103},(_,i)=>i),visited=[];for(let p=1;p<=11;p++){const w=pageWindow(rows.length,p,10);visited.push(...rows.slice(w.start,w.end))}assert.deepEqual(visited,rows)});
+test('last page contains remaining records',()=>{const w=pageWindow(103,11,10);assert.equal(w.start,100);assert.equal(w.end,103)});
+test('filter shrinking list clamps page',()=>{const w=pageWindow(2,11,10);assert.equal(w.page,1);assert.equal(w.end,2)});
+test('changing size recalculates last page',()=>{assert.equal(pageWindow(103,99,25).page,5)});
+test('invalid negative page and size are bounded',()=>{assert.equal(pageWindow(3,-1,0).page,1);assert.equal(pageWindow(3,1,0).size,1)});

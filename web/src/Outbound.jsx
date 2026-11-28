@@ -1,3 +1,4 @@
+import SearchableSelect from './SearchableSelect';
 import React,{useEffect,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Search,ClipboardList,Truck,Plus,MapPin,ArrowRight,Send,CheckCircle2,Boxes} from 'lucide-react';
@@ -72,12 +73,12 @@ function TransferForm({data,call,onSave,onCancel}){
   {error&&<p className="form-error" role="alert">{error}</p>}
   {!options?<p>Loading warehouses and available stock…</p>:<form onSubmit={submit}>
    <div className="asn-fields">
-    <Field label="Transfer type"><select value={type} onChange={e=>{setType(e.target.value);changeDestination('')}}>{Object.entries(types).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></Field>
+    <Field label="Transfer type"><SearchableSelect value={type} onChange={e=>{setType(e.target.value);changeDestination('')}}>{Object.entries(types).map(([key,label])=><option key={key} value={key}>{label}</option>)}</SearchableSelect></Field>
     <Field label="Order number"><input name="order_no" required maxLength={100}/></Field>
     <Field label="Order date"><input type="date" name="order_date" defaultValue={today()} required/></Field>
     <Field label="Invoice date"><input type="date" name="invoice_date"/></Field>
-    <Field label="Source warehouse"><select required value={source} onChange={e=>{setSource(e.target.value);changeDestination('')}}><option value="">Select warehouse</option>{options.sources.map(warehouse=><option key={warehouse.id} value={warehouse.id}>{warehouse.code} · {warehouse.name}</option>)}</select></Field>
-    <Field label={type==='ENGINEER'?'Field engineer':'Destination location'}><select required disabled={!source} value={destination} onChange={e=>changeDestination(e.target.value)}><option value="">Select destination</option>{destinations.map(location=><option key={location.id} value={location.id}>{type==='ENGINEER'?location.name:`${options.warehouses.find(w=>w.id===location.warehouse_id)?.code} · ${location.bin_code} · ${location.name}`}</option>)}</select></Field>
+    <Field label="Source warehouse"><SearchableSelect required value={source} onChange={e=>{setSource(e.target.value);changeDestination('')}}><option value="">Select warehouse</option>{options.sources.map(warehouse=><option key={warehouse.id} value={warehouse.id}>{warehouse.code} · {warehouse.name}</option>)}</SearchableSelect></Field>
+    <Field label={type==='ENGINEER'?'Field engineer':'Destination location'}><SearchableSelect required disabled={!source} value={destination} onChange={e=>changeDestination(e.target.value)}><option value="">Select destination</option>{destinations.map(location=><option key={location.id} value={location.id}>{type==='ENGINEER'?location.name:`${options.warehouses.find(w=>w.id===location.warehouse_id)?.code} · ${location.bin_code} · ${location.name}`}</option>)}</SearchableSelect></Field>
     {type==='ENGINEER'&&<Field label="Product photo for the engineer"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp"/></Field>}
    </div>
    <h3>Products</h3><p className="info-banner">Between warehouses, transfer complete intact master cartons. Existing master carton and product barcodes are retained. Ship-out creates the destination ASN; receiving staff upload the mapping with their bin locations.</p>
@@ -87,7 +88,7 @@ function TransferForm({data,call,onSave,onCancel}){
     const balance=available.get(Number(line.product_id))||0;
     const piecesPerBox=product?.units_per_inner_carton*product?.inner_cartons_per_master;
     return <div className="asn-fields outbound-line" key={index}>
-     <Field label="Product"><select required disabled={!destination} value={line.product_id} onChange={e=>{updateLine(index,'product_id',e.target.value);updateLine(index,'qty','')}}><option value="">Select product</option>{products.filter(p=>p.id===Number(line.product_id)||!lines.some(other=>Number(other.product_id)===p.id)).map(p=><option key={p.id} value={p.id}>{p.sku} · {p.name}</option>)}</select></Field>
+     <Field label="Product"><SearchableSelect required disabled={!destination} value={line.product_id} onChange={e=>{updateLine(index,'product_id',e.target.value);updateLine(index,'qty','')}}><option value="">Select product</option>{products.filter(p=>p.id===Number(line.product_id)||!lines.some(other=>Number(other.product_id)===p.id)).map(p=><option key={p.id} value={p.id}>{p.sku} · {p.name}</option>)}</SearchableSelect></Field>
      <Field label="Quantity (PCS)"><input type="number" required min="1" max={balance} step="1" disabled={!product} value={line.qty} onChange={e=>updateLine(index,'qty',e.target.value)}/></Field>
      <Field label="Available (PCS)"><input readOnly value={balance}/></Field>
      <Field label="Packing equivalent"><input readOnly value={piecesPerBox?`${Math.floor(Number(line.qty)/piecesPerBox)} boxes + ${Number(line.qty)%piecesPerBox} PCS`:'—'}/></Field>
@@ -195,7 +196,7 @@ export function OutboundWork({data,call,refresh,open,id,shipOut}){
    {!shipOut&&selected.status==='PICKED'&&<Button onClick={()=>open('gate-ship-out',id)}>Open gate ship-out</Button>}
    {shipOut&&selected.status==='PICKED'&&write&&<form className="outbound-step" onSubmit={event=>{event.preventDefault();change('ship-out',Object.fromEntries(new FormData(event.currentTarget)))}}>
     <div className="asn-fields">
-     <Field label="Mode of transport"><select name="mode" required>{['Road','Courier','Rail','Air','Sea','Hand carry'].map(mode=><option key={mode}>{mode}</option>)}</select></Field>
+     <Field label="Mode of transport"><SearchableSelect name="mode" required>{['Road','Courier','Rail','Air','Sea','Hand carry'].map(mode=><option key={mode}>{mode}</option>)}</SearchableSelect></Field>
      <Field label="Ship-out date"><input type="date" name="date" defaultValue={today()} required/></Field>
      <Field label="Transporter name"><input name="transporter" maxLength={180} required/></Field>
      <Field label="Vehicle number"><input name="vehicle" maxLength={60}/></Field>

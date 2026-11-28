@@ -1,6 +1,7 @@
+import {Paginated} from '../components/Paginated';
+import {SearchableSelect} from '../components/SearchableSelect';
 import React, { useState } from "react";
 import {
-  Pressable,
   View,
 } from "react-native";
 import { useStore } from "../lib/store";
@@ -38,7 +39,7 @@ export default function ReturnStock() {
       !outstanding.some((r) => r.asset_id === a.id),
   );
   const destinations = (data?.locations || []).filter((l) =>
-    ["HUB", "STAGING", "REPAIR"].includes(l.type),
+    ["STAGING", "REPAIR", "QUARANTINE"].includes(l.type),
   );
   const send = async () => {
     setBusy(true);
@@ -81,7 +82,7 @@ export default function ReturnStock() {
         <View style={s.row}>
           <Icon name="shield" size={22} />
           <Text style={[s.body, { flex: 1, color: C.purpleDark }]}>
-            Assets stay in your custody until your hub confirms physical
+            Assets stay in your custody until the warehouse confirms physical
             receipt.
           </Text>
         </View>
@@ -93,31 +94,7 @@ export default function ReturnStock() {
         onPress={() => setScanner(true)}
       />
       <Section title="Choose an asset" />
-      {assets.map((a) => (
-        <Pressable key={a.id} onPress={() => setAssetId(a.id)}>
-          <Card
-            style={
-              assetId === a.id
-                ? { borderColor: C.purple, backgroundColor: "#FAF8FF" }
-                : {}
-            }
-          >
-            <View style={s.row}>
-              <View style={[s.checkbox, assetId === a.id && s.checked]}>
-                {assetId === a.id && (
-                  <Icon name="check" color="#FFF" size={14} />
-                )}
-              </View>
-              <View style={{ flex: 1, gap: 4 }}>
-                <Text style={[s.sectionTitle, { fontSize: 13 }]}>
-                  {a.product_name}
-                </Text>
-                <Text style={[s.small, { color: C.purple }]}>{a.serial}</Text>
-              </View>
-            </View>
-          </Card>
-        </Pressable>
-      ))}
+      {<SearchableSelect label="Asset" value={assetId===null?'':String(assetId)} options={assets.map(a=>({value:String(a.id),label:a.serial,description:a.product_name}))} onChange={value=>setAssetId(Number(value))}/>}
       {!assets.length && (
         <Empty
           title="No assets available to return"
@@ -129,33 +106,11 @@ export default function ReturnStock() {
         <>
           <Section title="Receiving location" />
           <View style={{ gap: 8 }}>
-            {destinations.map((l) => (
-              <Pressable
-                key={l.id}
-                onPress={() => setDestination(l.id)}
-                style={[s.pill, destination === l.id && s.pillActive]}
-              >
-                <Text
-                  style={[s.pillText, destination === l.id && s.pillTextActive]}
-                >
-                  {l.name}
-                </Text>
-              </Pressable>
-            ))}
+            {<SearchableSelect label="Receiving warehouse" value={destination===null?'':String(destination)} options={destinations.map(l=>({value:String(l.id),label:l.name,description:l.code}))} onChange={value=>setDestination(Number(value))}/>}
           </View>
           <Section title="Asset condition" />
           <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-            {["GOOD", "DEFECTIVE", "DAMAGED"].map((c) => (
-              <Pressable
-                key={c}
-                onPress={() => setCondition(c)}
-                style={[s.pill, condition === c && s.pillActive]}
-              >
-                <Text style={[s.pillText, condition === c && s.pillTextActive]}>
-                  {c.charAt(0) + c.slice(1).toLowerCase()}
-                </Text>
-              </Pressable>
-            ))}
+            {<SearchableSelect label="Asset condition" value={condition} options={['GOOD','DEFECTIVE','DAMAGED'].map(c=>({value:c,label:c.charAt(0)+c.slice(1).toLowerCase()}))} onChange={setCondition}/>}
           </View>
           <Field
             label="Return reason"
@@ -175,7 +130,7 @@ export default function ReturnStock() {
         </>
       )}
       <Section title="Pending handovers" />
-      {outstanding.map((r) => (
+      {<Paginated items={outstanding} label="Pending handovers" resetKey={''}>{pageRows => pageRows.map((r) => (
         <Card key={r.id}>
           <View style={s.split}>
             <Text style={s.sectionTitle}>{r.code}</Text>
@@ -184,7 +139,7 @@ export default function ReturnStock() {
           <Text style={[s.small, { color: C.purple }]}>{r.serial}</Text>
           <Text style={s.body}>{r.destination_name}</Text>
         </Card>
-      ))}
+      ))}</Paginated>}
       {!outstanding.length && (
         <Text style={s.small}>No return handovers are pending.</Text>
       )}

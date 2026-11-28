@@ -1,3 +1,4 @@
+import {Paginated} from '../components/Paginated';
 import React, { useState } from "react";
 import {
   Pressable,
@@ -85,7 +86,7 @@ export default function Sync() {
           </Text>
         </>
       )}
-      {queue.map((item, index) => (
+      {<Paginated items={queue} label="Outbox" resetKey={''}>{pageRows => pageRows.map((item, index) => (
         <Card key={item.id}>
           <View style={s.row}>
             <View
@@ -105,7 +106,7 @@ export default function Sync() {
               </Text>
               <Text style={s.small}>
                 {shortDate(item.created_at)} · {time(item.created_at)} ·{" "}
-                {index === 0 ? "Next to sync" : "Waiting"}
+                {item.id === queue[0]?.id ? "Next to sync" : "Waiting"}
               </Text>
             </View>
           </View>
@@ -135,7 +136,7 @@ export default function Sync() {
             </>
           )}
         </Card>
-      ))}
+      ))}</Paginated>}
       {!queue.length && (
         <Empty
           title="Nothing waiting to sync"
@@ -144,7 +145,7 @@ export default function Sync() {
         />
       )}
       <Section title="Recent workspace activity" />
-      {(data?.activities || []).slice(0, 5).map((event) => (
+      {<Paginated items={data?.activities || []} label="Recent activity" resetKey={''}>{pageRows => pageRows.map((event) => (
         <View
           key={event.id}
           style={{ flexDirection: "row", gap: 11, paddingVertical: 7 }}
@@ -159,7 +160,7 @@ export default function Sync() {
             </Text>
           </View>
         </View>
-      ))}
+      ))}</Paginated>}
     </Screen>
   );
 }

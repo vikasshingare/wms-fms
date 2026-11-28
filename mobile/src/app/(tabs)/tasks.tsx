@@ -1,3 +1,4 @@
+import {Paginated} from '../../components/Paginated';
 import React, { useState } from "react";
 import {
   Pressable,
@@ -83,9 +84,9 @@ export default function Tasks() {
           {filtered.length} visits
         </Text>
       </View>
-      {filtered.map((t) => (
+      {<Paginated items={filtered} label="Tasks" resetKey={filter+'|'+search}>{pageRows => pageRows.map((t) => (
         <TaskCard task={t} key={t.id} />
-      ))}
+      ))}</Paginated>}
       {!filtered.length && (
         <Empty
           title="No tasks in this view"

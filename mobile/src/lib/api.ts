@@ -5,8 +5,11 @@ import * as SecureStore from "expo-secure-store";
 import {APP_ID} from './application';
 
 const host = Constants.expoConfig?.hostUri?.split(":")[0] || "localhost";
+// Native runtimes expose window without a browser location object.
 const browserHost =
-  typeof window !== "undefined" ? window.location.hostname : "127.0.0.1";
+  Platform.OS === "web" && typeof window !== "undefined"
+    ? window.location?.hostname || "127.0.0.1"
+    : "127.0.0.1";
 const webHost = browserHost === "localhost" ? "127.0.0.1" : browserHost;
 export const API_URL =
   process.env.EXPO_PUBLIC_API_URL ||

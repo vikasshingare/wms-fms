@@ -37,6 +37,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web --port 8081",
     "typecheck": "tsc --noEmit",
+    "test:runtime": "node --test tests/*.test.mjs",
     "lint": "expo lint",
     "export": "expo export --platform web"
   },

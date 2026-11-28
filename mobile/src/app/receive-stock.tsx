@@ -1,3 +1,4 @@
+import {Paginated} from '../components/Paginated';
 import React, { useEffect, useState } from "react";
 import {
   Image,
@@ -83,7 +84,7 @@ export default function ReceiveStock() {
         physically received.
       </Text>
       {!selected &&
-        transfers.map((t) => (
+        <Paginated items={transfers} label="Incoming transfers" resetKey={''}>{pageRows => pageRows.map((t) => (
           <Pressable
             key={t.id}
             onPress={() => {
@@ -110,7 +111,7 @@ export default function ReceiveStock() {
               </View>
             </Card>
           </Pressable>
-        ))}
+        ))}</Paginated>}
       {!selected && !transfers.length && (
         <Empty
           icon="download"

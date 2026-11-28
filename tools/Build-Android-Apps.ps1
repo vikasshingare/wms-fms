@@ -32,15 +32,18 @@ try{
   foreach($variant in @('service360','wms')){
    $env:EXPO_PUBLIC_APP_ID=$variant
    Write-Host "Building $variant Android app"
+   $history="C:\s360\$variant-ui-history"
+   if(Test-Path android/.gradle){robocopy android/.gradle $history /E /NFL /NDL /NJH /NJS /NP | Out-Null}
    node node_modules/expo/bin/cli prebuild --platform android --no-install
    if($LASTEXITCODE -ne 0){throw "Prebuild failed: $variant"}
+   if(Test-Path $history){robocopy $history android/.gradle /E /NFL /NDL /NJH /NJS /NP | Out-Null}
    Push-Location android
    try{
     .\gradlew.bat assembleRelease --no-daemon --max-workers=2 '-PreactNativeArchitectures=arm64-v8a,armeabi-v7a' -I (Join-Path $root 'tools/android-short-paths.gradle')
     if($LASTEXITCODE -ne 0){throw "Android build failed: $variant"}
    }finally{Pop-Location}
    $name=if($variant -eq 'wms'){'WMS'}else{'Service360'}
-   $destination=Join-Path $root "releases/$name-1.1.0.apk"
+   $destination=Join-Path $root "releases/$name-1.1.1.apk"
    Copy-Item 'android/app/build/outputs/apk/release/app-release.apk' $destination -Force
    Write-Host "Created $destination"
   }

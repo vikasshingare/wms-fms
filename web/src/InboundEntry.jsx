@@ -1,3 +1,4 @@
+import SearchableSelect from './SearchableSelect';
 import React,{useState} from 'react';
 
 const columns=['master_carton_barcode','product_barcode','condition','putaway_location'];
@@ -37,7 +38,7 @@ function ManifestHistory({rows,onOpen,busy,mapping}){
    {!saved.length&&<tr><td colSpan={mapping?9:7} className="inbound-empty">{mapping?'No carton mappings processed yet.':'No saved manifests yet.'}</td></tr>}</tbody>
   </table></div>
   <div className={mapping?'table-toolbar':'table-toolbar manifest-pagination'}>
-   <label className="field"><span>Rows per page</span><select value={pageSize} onChange={e=>{setPageSize(Number(e.target.value));setPage(1)}}>{[5,10,25,50].map(size=><option key={size}>{size}</option>)}</select></label>
+   <label className="field"><span>Rows per page</span><SearchableSelect value={pageSize} onChange={e=>{setPageSize(Number(e.target.value));setPage(1)}}>{[5,10,25,50].map(size=><option key={size}>{size}</option>)}</SearchableSelect></label>
    <span aria-live="polite">{saved.length?start+1:0}–{Math.min(start+pageSize,saved.length)} of {saved.length} {mapping?'mappings':'manifests'}</span>
    <nav className="inline-actions" aria-label={mapping?'Mapping history pagination':'Manifest history pagination'}>
     <button className="btn secondary" disabled={current===1} onClick={()=>setPage(current-1)}>Previous</button>
@@ -118,9 +119,9 @@ export default function InboundEntry({data,call,refresh,navigate,mapping=false})
   </div>
   <section className={mapping?'panel':'panel inbound-entry-card'}>
    <div className={mapping?'table-toolbar':'table-toolbar inbound-selector-toolbar'}><label className="field"><span>ASN</span>
-    <select id="manifest-asn" disabled={busy} value={asn?.id||''} onChange={event=>select(event.target.value)}>
+    <SearchableSelect id="manifest-asn" disabled={busy} value={asn?.id||''} onChange={event=>select(event.target.value)}>
      <option value="">Select an ASN</option>{rows.map(a=><option key={a.id} value={a.id}>{a.code} · {a.warehouse}</option>)}
-    </select></label></div>
+    </SearchableSelect></label></div>
    {error&&<div className="form-error" role="alert">{error}</div>}
    {notice&&<div className="info-banner" role="status">{notice}</div>}
    {asn?.transfer&&<div className="info-banner">Warehouse transfer: {asn.transfer.source_warehouse} → {asn.transfer.destination_warehouse}. Keep the existing master carton and product_barcode values. Enter the destination bin in putaway_location. Use one row per product.</div>}

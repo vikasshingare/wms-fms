@@ -1,3 +1,4 @@
+import {Paginated} from '../components/Paginated';
 import React from 'react';
 import {Redirect,router} from 'expo-router';
 import {Text,Screen,Header,Card,Button,s} from '../components/ui';
@@ -12,7 +13,7 @@ export default function WarehouseHome(){
   <Button title="Scan cartons & put away" icon="package" onPress={()=>router.push('/warehouse-putaway')}/>
   <Button title="Warehouse inventory" icon="box" secondary onPress={()=>router.push('/warehouse-inventory')}/>
   <Button title="Refresh warehouse data" secondary icon="refresh-cw" onPress={()=>void refresh()}/>
-  <Card><Text style={s.sectionTitle}>Recent inbound</Text>{data?.asns.slice(0,8).map(a=><Text style={s.body} key={a.id}>{a.code} · {a.status} · {a.received_qty||0}/{a.expected_qty} PCS</Text>)}{!data?.asns.length&&<Text style={s.body}>No inbound shipments in your scope.</Text>}</Card>
+  <Card><Text style={s.sectionTitle}>Recent inbound</Text>{<Paginated items={data?.asns||[]} label="Inbound shipments" resetKey={''}>{pageRows => pageRows.map(a=><Text style={s.body} key={a.id}>{a.code} · {a.status} · {a.received_qty||0}/{a.expected_qty} PCS</Text>)}</Paginated>}{!data?.asns.length&&<Text style={s.body}>No inbound shipments in your scope.</Text>}</Card>
   <Button title="Sign out" secondary onPress={()=>void logout()}/>
  </Screen>;
 }
