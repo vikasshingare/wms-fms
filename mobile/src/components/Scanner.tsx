@@ -1,5 +1,7 @@
+import {IS_WMS} from '../lib/application';
+import {WarehouseHero} from './WarehouseArtwork';
 import React, { useState } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Modal, Pressable, StyleSheet, View, ScrollView } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Button, ErrorText, Field, Icon, s, Text } from "./ui";
 export function Scanner({
@@ -30,17 +32,17 @@ export function Scanner({
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <View style={styles.sheet}>
+        <View style={styles.sheet}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:24,paddingBottom:36,gap:18}}>
           <View style={s.split}>
             <View style={s.row}>
               <Icon name="maximize" />
               <Text style={s.sectionTitle}>Scan {label}</Text>
             </View>
-            <Pressable onPress={onClose} accessibilityLabel="Close scanner">
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close scanner" style={{minHeight:44,minWidth:44,alignItems:"center",justifyContent:"center"}}>
               <Icon name="x" />
             </Pressable>
           </View>
-          <Text style={s.body}>
+          <>{IS_WMS&&<WarehouseHero title="Scan & verify" description="Capture the label. Enter missed barcodes manually." process="storage" eyebrow="WAREHOUSE SCANNER"/>}</><Text style={s.body}>
             Scan the label or enter the barcode manually.
           </Text>
           {camera && permission?.granted ? (
@@ -97,7 +99,7 @@ export function Scanner({
             disabled={!manual.trim()}
             onPress={() => scan(manual)}
           />
-        </View>
+        </ScrollView></View>
       </View>
     </Modal>
   );
@@ -115,8 +117,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF",
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    padding: 26,
-    paddingBottom: 40,
+    maxHeight: '92%',
+
     gap: 18,
   },
   camera: {

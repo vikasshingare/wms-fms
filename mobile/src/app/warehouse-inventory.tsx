@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Redirect} from 'expo-router';
+import {Redirect,useLocalSearchParams} from 'expo-router';
 import {WarehouseScreen} from '../components/WarehouseScreen';
 import {SearchableSelect} from '../components/SearchableSelect';
 import {Scanner} from '../components/Scanner';
@@ -9,9 +9,10 @@ import {useStore} from '../lib/store';
 import {request} from '../lib/api';
 import {IS_WMS} from '../lib/application';
 import {Row} from '../lib/types';
-export default function WarehouseInventory(){
+export default function WarehouseInventory(){const {q,searchKey}=useLocalSearchParams<{q?:string;searchKey?:string}>();return <WarehouseInventoryContent key={(q||'')+'|'+(searchKey||'')} initialSearch={q||''}/>}
+function WarehouseInventoryContent({initialSearch}:{initialSearch:string}){
  const {token,data}=useStore();
- const [masters,setMasters]=useState<Row[]>([]),[warehouse,setWarehouse]=useState(''),[zone,setZone]=useState(''),[pallet,setPallet]=useState(''),[search,setSearch]=useState(''),[page,setPage]=useState(1),[size,setSize]=useState(10),[stock,setStock]=useState<{key:string;result:Row}|null>(null),[error,setError]=useState(''),[scanner,setScanner]=useState(false),[retry,setRetry]=useState(0);
+ const [masters,setMasters]=useState<Row[]>([]),[warehouse,setWarehouse]=useState(''),[zone,setZone]=useState(''),[pallet,setPallet]=useState(''),[search,setSearch]=useState(initialSearch),[page,setPage]=useState(1),[size,setSize]=useState(10),[stock,setStock]=useState<{key:string;result:Row}|null>(null),[error,setError]=useState(''),[scanner,setScanner]=useState(false),[retry,setRetry]=useState(0);
  const target=pallet||zone||warehouse,key=[target,search,page,size,retry].join('|');
  useEffect(()=>{let active=true;if(token&&IS_WMS)request('/inbound/masters',token).then(r=>{if(active)setMasters(r)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[token]);
  useEffect(()=>{if(!token||!target)return;let active=true;const timer=setTimeout(()=>{setError('');request(`/inbound/masters/${target}/stock?page=${page}&page_size=${size}&search=${encodeURIComponent(search)}`,token).then(result=>{if(active)setStock({key,result})}).catch(e=>{if(active)setError(e.message)})},250);return()=>{active=false;clearTimeout(timer)}},[token,target,search,page,size,key]);

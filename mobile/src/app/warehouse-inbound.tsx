@@ -1,13 +1,14 @@
 import React,{useEffect,useState} from 'react';
-import {Redirect,router} from 'expo-router';
+import {Redirect,router,useLocalSearchParams} from 'expo-router';
 import {WarehouseScreen} from '../components/WarehouseScreen';
 import {Card,Text,Button,Field,ErrorText,s} from '../components/ui';
 import {Paginated} from '../components/Paginated';
 import {useStore} from '../lib/store';
 import {request} from '../lib/api';
 import {canPutAway,Row} from '../lib/types';
-export default function WarehouseInbound(){
- const {token,user,data,refresh}=useStore(),[selected,setSelected]=useState<Row|null>(null),[draft,setDraft]=useState<Record<string,Record<string,number>>>({}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[search,setSearch]=useState('');
+export default function WarehouseInbound(){const {q,searchKey}=useLocalSearchParams<{q?:string;searchKey?:string}>();return <WarehouseInboundContent key={(q||'')+'|'+(searchKey||'')} initialSearch={q||''}/>}
+function WarehouseInboundContent({initialSearch}:{initialSearch:string}){
+ const {token,user,data,refresh}=useStore(),[selected,setSelected]=useState<Row|null>(null),[draft,setDraft]=useState<Record<string,Record<string,number>>>({}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[search,setSearch]=useState(initialSearch);
  const selectedId=selected?.id;
  useEffect(()=>{let active=true;if(token&&selectedId)request(`/inbound/asns/${selectedId}/entry`,token).then(r=>{if(active){setSelected(r.asn);setDraft(r.manifest||Object.fromEntries(r.asn.lines.map((line:Row)=>[line.id,{GOOD:0,BAD:0,DAMAGE:0}])))} }).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[token,selectedId]);
  if(!token)return <Redirect href="/login"/>;if(!canPutAway(user))return <Redirect href="/(tabs)"/>;

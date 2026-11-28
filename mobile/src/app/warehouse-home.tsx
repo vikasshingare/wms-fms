@@ -1,22 +1,24 @@
-import {WarehouseScreen} from '../components/WarehouseScreen';
-import {Paginated} from '../components/Paginated';
-import React from 'react';
+import {pretty} from '../lib/types';
+import React,{useState} from 'react';
+import {Pressable,StyleSheet,View} from 'react-native';
 import {Redirect,router} from 'expo-router';
-import {Text,Card,Button,s} from '../components/ui';
+import {WarehouseScreen} from '../components/WarehouseScreen';
+import {WarehouseArtwork,warehouseImages} from '../components/WarehouseArtwork';
+import {Paginated} from '../components/Paginated';
+import {Text,Card,Button,Icon,C,s} from '../components/ui';
 import {useStore} from '../lib/store';
 import {IS_WMS} from '../lib/application';
+const actions=[{title:'Inbound',detail:'Receive & count',icon:'download',image:'receiving',path:'/warehouse-inbound'},{title:'Putaway',detail:'Scan & map cartons',icon:'maximize',image:'storage',path:'/warehouse-putaway'},{title:'Inventory',detail:'Pallet & bin stock',icon:'layers',image:'storage',path:'/warehouse-inventory'},{title:'Dispatch',detail:'Pick, scan & ship',icon:'truck',image:'dispatch',path:'/warehouse-outbound'}] as const;
 export default function WarehouseHome(){
- const {token,data,user,logout,refresh}=useStore();
- if(!token)return <Redirect href="/login"/>;
- if(!IS_WMS)return <Redirect href="/(tabs)"/>;
- return <WarehouseScreen title="WMS" subtitle={user?.name||'Warehouse operations'} back={false}>
-  <Card><Text style={s.sectionTitle}>Warehouse workspace</Text><Text style={s.body}>Your authorized receiving, carton mapping and inventory operations.</Text><Text style={s.body}>{data?.assets.length||0} inventory units · {data?.asns.length||0} inbound shipments</Text></Card>
-  <Button title="Inbound manifests" icon="download" secondary onPress={()=>router.push('/warehouse-inbound')}/>
-  <Button title="Outbound pick & ship" icon="truck" secondary onPress={()=>router.push('/warehouse-outbound')}/>
-  <Button title="Scan cartons & put away" icon="package" onPress={()=>router.push('/warehouse-putaway')}/>
-  <Button title="Warehouse inventory" icon="box" secondary onPress={()=>router.push('/warehouse-inventory')}/>
-  <Button title="Refresh warehouse data" secondary icon="refresh-cw" onPress={()=>void refresh()}/>
-  <Card><Text style={s.sectionTitle}>Recent inbound</Text>{<Paginated items={data?.asns||[]} label="Inbound shipments" resetKey={''}>{pageRows => pageRows.map(a=><Text style={s.body} key={a.id}>{a.code} · {a.status} · {a.received_qty||0}/{a.expected_qty} PCS</Text>)}</Paginated>}{!data?.asns.length&&<Text style={s.body}>No inbound shipments in your scope.</Text>}</Card>
-  <Button title="Sign out" secondary onPress={()=>void logout()}/>
+ const {token,data,user,refresh}=useStore(),[refreshing,setRefreshing]=useState(false),[error,setError]=useState('');
+ if(!token)return <Redirect href="/login"/>;if(!IS_WMS)return <Redirect href="/(tabs)"/>;
+ const pending=(data?.asns||[]).filter(a=>a.status==='EXPECTED').length;
+ return <WarehouseScreen title="WMS" subtitle={`Welcome back, ${user?.name?.split(' ')[0]||'team'}. Let's keep things moving.`} back={false}>
+  <View style={styles.stats}><View style={styles.stat}><View style={styles.statIcon}><Icon name="package" size={19}/></View><Text style={styles.statValue}>{data?.assets.length||0}</Text><Text style={styles.statLabel}>Stock units</Text></View><View style={styles.stat}><View style={[styles.statIcon,{backgroundColor:'#FFF2E2'}]}><Icon name="download" size={19} color={C.amber}/></View><Text style={styles.statValue}>{pending}</Text><Text style={styles.statLabel}>Pending inbound</Text></View></View>
+  <View style={s.split}><Text style={styles.heading}>Move your day forward</Text><Icon name="arrow-up-right" size={18} color={C.muted}/></View>
+  <View style={styles.grid}>{actions.map(action=><Pressable key={action.path} accessibilityRole="button" accessibilityLabel={action.title==='Putaway'?'Scan cartons & put away':action.title==='Inbound'?'Inbound manifests':action.title==='Dispatch'?'Outbound pick & ship':'Warehouse inventory'} onPress={()=>router.navigate({pathname:action.path,params:{q:"",searchKey:String(Date.now())}})} style={({pressed})=>[styles.action,pressed&&{opacity:.8}]}><WarehouseArtwork source={warehouseImages[action.image]} style={styles.actionArt}><View style={styles.actionIcon}><Icon name={action.icon} size={22} color="#fff"/></View><View><Text style={styles.actionTitle}>{action.title}</Text><Text style={styles.actionDetail}>{action.detail}</Text></View></WarehouseArtwork><View style={styles.actionFoot}><Text style={{fontSize:12,fontWeight:'600',color:C.purple}}>Open workspace</Text><Icon name="arrow-right" size={15}/></View></Pressable>)}</View>
+  <Card><View style={s.split}><View style={s.row}><View style={styles.statIcon}><Icon name="clock" size={18}/></View><Text style={styles.heading}>Recent inbound</Text></View><Text style={{color:C.muted,fontSize:12}}>{data?.asns.length||0} total</Text></View><Paginated items={data?.asns||[]} label="Inbound shipments" resetKey="">{rows=>rows.map(a=><Pressable key={a.id} accessibilityRole="button" accessibilityLabel={`View inbound ${a.code}`} onPress={()=>router.navigate({pathname:'/warehouse-inbound',params:{q:a.code,searchKey:String(Date.now())}})} style={styles.shipment}><View style={{flex:1,gap:5}}><Text style={{fontWeight:'700',color:C.navy}}>{a.code}</Text><Text style={{color:C.muted,fontSize:12}}>{a.received_qty||0}/{a.expected_qty} PCS · {a.warehouse||'Warehouse'}</Text></View><View style={[styles.status,a.status==='RECEIVED'&&{backgroundColor:'#E5F5EE'}]}><Text style={{fontSize:12,fontWeight:'600',color:a.status==='RECEIVED'?C.green:C.amber}}>{pretty(a.status)}</Text></View><Icon name="chevron-right" size={16}/></Pressable>)}</Paginated>{!data?.asns.length&&<Text style={s.body}>No inbound shipments in your scope.</Text>}</Card>
+  {error?<Text accessibilityRole="alert" style={{color:C.red}}>{error}</Text>:null}<Button title="Refresh warehouse data" secondary icon="refresh-cw" busy={refreshing} onPress={()=>{setRefreshing(true);setError('');void refresh().catch(e=>setError(e.message)).finally(()=>setRefreshing(false))}}/>
  </WarehouseScreen>;
 }
+const styles=StyleSheet.create({stats:{flexDirection:'row',gap:12},stat:{flex:1,backgroundColor:'#fff',borderRadius:18,padding:17,borderWidth:1,borderColor:C.line,gap:8},statIcon:{backgroundColor:C.lavender,borderRadius:11,padding:9,alignSelf:'flex-start'},statValue:{fontSize:28,fontWeight:'800',color:C.navy,letterSpacing:-1},statLabel:{fontSize:12,color:C.muted},heading:{fontSize:17,fontWeight:'700',color:C.navy},grid:{flexDirection:'row',flexWrap:'wrap',gap:12},action:{width:'48%',flexGrow:1,borderRadius:20,backgroundColor:'#fff',borderWidth:1,borderColor:C.line,overflow:'hidden'},actionArt:{borderRadius:0,minHeight:160,padding:16,justifyContent:'space-between',gap:18},actionIcon:{backgroundColor:'#FFFFFF21',borderWidth:1,borderColor:'#FFFFFF35',height:40,width:40,borderRadius:12,alignItems:'center',justifyContent:'center'},actionTitle:{fontSize:20,fontWeight:'700',color:'#fff'},actionDetail:{fontSize:12,color:'#E6E1F4',marginTop:5},actionFoot:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:5,padding:13},shipment:{flexDirection:'row',alignItems:'center',gap:9,paddingVertical:14,borderBottomWidth:1,borderColor:C.line},status:{paddingHorizontal:9,paddingVertical:6,borderRadius:8,backgroundColor:'#FFF3E0'}});

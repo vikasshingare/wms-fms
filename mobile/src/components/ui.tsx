@@ -1,4 +1,4 @@
-import {APP_NAME,APP_DESCRIPTION} from '../lib/application';
+import {IS_WMS,APP_NAME,APP_DESCRIPTION} from '../lib/application';
 import React from "react";
 import {
   ActivityIndicator,
@@ -156,7 +156,7 @@ export function Screen({
       )}
       {scroll ? (
         <ScrollView
-          contentContainerStyle={s.content}
+          contentContainerStyle={[s.content,IS_WMS&&{padding:20,gap:16}]}
           keyboardShouldPersistTaps="handled"
         >
           {children}
@@ -172,6 +172,23 @@ export function Screen({
       ) : null}
     </View>
   );
+}
+function warehouseActionIcon(title:string){
+ const text=title.toLowerCase();
+ if(/scan|barcode/.test(text))return 'maximize';
+ if(/camera|capture frame/.test(text))return 'camera';
+ if(/remove|discard/.test(text))return 'trash-2';
+ if(/cancel|close|clear/.test(text))return 'x';
+ if(/refresh|retry/.test(text))return 'refresh-cw';
+ if(/previous|back/.test(text))return 'arrow-left';
+ if(/next|proceed/.test(text))return 'arrow-right';
+ if(/ship|outbound|dispatch/.test(text))return 'truck';
+ if(/save|confirm|done/.test(text))return 'check-circle';
+ if(/add|create/.test(text))return 'plus-circle';
+ if(/pick|reserve/.test(text))return 'check-square';
+ if(/history|manifest/.test(text))return 'clipboard';
+ if(/product|stock|carton/.test(text))return 'package';
+ return 'arrow-up-right';
 }
 export function Button({
   title,
@@ -208,16 +225,16 @@ export function Button({
         }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={[s.button, secondary && s.secondary]}
+        style={[s.button, secondary && s.secondary,IS_WMS&&{borderRadius:15,minHeight:52,paddingVertical:13}]}
       >
         {busy ? (
           <ActivityIndicator color={secondary ? C.purple : "#FFF"} />
         ) : (
           <>
-            {icon && (
-              <Icon name={icon} color={secondary ? C.purple : "#FFF"} size={17} />
+            {(icon||IS_WMS) && (
+              <Icon name={icon||warehouseActionIcon(title)} color={secondary ? C.purple : "#FFF"} size={17} />
             )}
-            <Text style={[s.buttonText, secondary && { color: C.purple }]}>
+            <Text style={[s.buttonText, secondary && { color: C.purple },IS_WMS&&{flexShrink:1,textAlign:"center"}]}>
               {title}
             </Text>
           </>
@@ -253,7 +270,7 @@ export function Card({
   children: React.ReactNode;
   style?: any;
 }) {
-  return <View style={[s.card, style]}>{children}</View>;
+  return <View style={[s.card,IS_WMS&&{borderRadius:20,boxShadow:"0 4px 20px rgba(37,25,88,0.035)"},style]}>{children}</View>;
 }
 export function Section({
   title,

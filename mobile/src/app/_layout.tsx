@@ -16,7 +16,7 @@ function Routes() {
   return (
     <View style={styles.outer}>
       <View style={styles.phone}>
-        <StatusBar style="light" />
+        <StatusBar style={IS_WMS?"dark":"light"} />
         {ready && (fontsLoaded || fontError) ? (
           <Stack
             screenOptions={{

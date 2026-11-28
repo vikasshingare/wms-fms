@@ -1,0 +1,12 @@
+# WMS mobile artwork
+
+Generated with the built-in image-generation tool for the WMS 1.2.1 redesign. Assets are bundled locally for offline use; no third-party image host is required. Use with a navy gradient overlay so white headings remain readable. The source images are preserved under the Codex generated-images folder.
+
+## Receiving — receiving.png
+Prompt: Create a premium mobile warehouse management app background photograph, landscape 1536x1024. Scene: modern organized warehouse receiving dock, kraft master cartons on blue pallets, a handheld barcode scanner resting near a carton, soft violet and midnight blue accent lighting, realistic warm cardboard texture and clean steel racks, no people necessary, no text, no letters, no logos, no watermark. Composition useful for a mobile hero with objects predominantly on the right and lower half, calm darker negative space on left for white UI headings. Cinematic but practical commercial photography, sharp clean sophisticated enterprise software aesthetic. This is a background asset, not a UI screenshot.
+
+## Storage / putaway — storage.png
+Prompt: Photorealistic commercial background photograph for a premium WMS mobile inventory and putaway screen. Landscape 1536x1024. A clean modern warehouse aisle with orderly navy steel pallet racks and warm kraft cartons, blue pallets and a compact electric forklift at the far right, lavender-violet accent lighting balanced with natural daylight, realistic materials. Strong perspective and calm dark space on left for white heading overlay. No people, no text, no lettering, no logos, no watermarks. Useful as a background image, not a UI mockup. Match a midnight blue and violet enterprise app palette.
+
+## Dispatch — dispatch.png
+Prompt: Premium photorealistic warehouse dispatch background image for a WMS mobile app, landscape 1536x1024. Modern clean loading bay, sealed kraft master cartons neatly shrink-wrapped on blue pallets at right, a white delivery truck backed up to dock in right background, steel warehouse architecture and softly glowing violet-blue accent lights. Midnight navy shadows and warm cardboard highlights. Leave uncluttered darker negative space on left for white app heading overlays. No text or lettering or logos, no watermark, no UI. Sophisticated realistic commercial photography matching a violet and midnight blue enterprise warehouse app.

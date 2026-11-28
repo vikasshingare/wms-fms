@@ -1,3 +1,4 @@
+import {WarehouseLogin} from '../components/WarehouseLogin';
 import {IS_WMS,APP_NAME,APP_DESCRIPTION} from '../lib/application';
 import React, { useState } from "react";
 import {
@@ -37,6 +38,7 @@ export default function Login() {
       setError(e.message);
     }
   };
+  if(IS_WMS)return <WarehouseLogin email={email} password={password} error={error} busy={busy} setEmail={setEmail} setPassword={setPassword} onSubmit={()=>void signIn()}/>;
   return (
     <Screen>
       <KeyboardAvoidingView
@@ -92,7 +94,7 @@ export default function Login() {
           </View>
           <Text style={s.small}>Sign in with an account configured in this workspace.</Text>
         </LinearGradient>}
-      <Text style={styles.footer}>{APP_NAME} / {APP_DESCRIPTION} / {IS_WMS?'V1.2.0':'V1.1.1'}</Text>
+      <Text style={styles.footer}>{APP_NAME} / {APP_DESCRIPTION} / {IS_WMS?'V1.2.1':'V1.1.1'}</Text>
       </KeyboardAvoidingView>
     </Screen>
   );

@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Redirect} from 'expo-router';
+import {Redirect,useLocalSearchParams} from 'expo-router';
 import {WarehouseScreen} from '../components/WarehouseScreen';
 import {SearchableSelect} from '../components/SearchableSelect';
 import {BatchScanner} from '../components/BatchScanner';
@@ -11,9 +11,10 @@ import {canPutAway,Row} from '../lib/types';
 import {addPickScan} from '../lib/carton-scanning';
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 type Proof={masters:string[];inners:string[];serials:string[]};const empty=():Proof=>({masters:[],inners:[],serials:[]});
-export default function WarehouseOutbound(){
+export default function WarehouseOutbound(){const {q,searchKey}=useLocalSearchParams<{q?:string;searchKey?:string}>();return <WarehouseOutboundContent key={(q||'')+'|'+(searchKey||'')} initialSearch={q||''}/>}
+function WarehouseOutboundContent({initialSearch}:{initialSearch:string}){
  const {token,user,data,refresh}=useStore();
- const [options,setOptions]=useState<Row|null>(null),[selected,setSelected]=useState<Row|null>(null),[create,setCreate]=useState(false),[search,setSearch]=useState(''),[history,setHistory]=useState(false),[proof,setProof]=useState<Proof>(empty),proofRef=useRef<Proof>(empty()),busyRef=useRef(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[scanner,setScanner]=useState<'master'|'inner'|'product'|null>(null);
+ const [options,setOptions]=useState<Row|null>(null),[selected,setSelected]=useState<Row|null>(null),[create,setCreate]=useState(false),[search,setSearch]=useState(initialSearch),[history,setHistory]=useState(!!initialSearch),[proof,setProof]=useState<Proof>(empty),proofRef=useRef<Proof>(empty()),busyRef=useRef(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[scanner,setScanner]=useState<'master'|'inner'|'product'|null>(null);
  const [type,setType]=useState('INTERNAL'),[source,setSource]=useState(''),[destination,setDestination]=useState(''),[orderNo,setOrderNo]=useState(''),[product,setProduct]=useState(''),[qty,setQty]=useState(''),[lines,setLines]=useState<{product_id:number;qty:number}[]>([]),[mode,setMode]=useState('Road'),[date,setDate]=useState(today),[transporter,setTransporter]=useState(''),[vehicle,setVehicle]=useState('');
  const resetProof=()=>{const next=empty();proofRef.current=next;setProof(next)};
  useEffect(()=>{let active=true;if(token&&canPutAway(user))request('/outbound/options',token).then(r=>{if(active)setOptions(r)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[token,user]);
