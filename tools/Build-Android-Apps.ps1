@@ -39,7 +39,7 @@ try{
    if(Test-Path $history){robocopy $history android/.gradle /E /NFL /NDL /NJH /NJS /NP | Out-Null}
    Push-Location android
    try{
-    .\gradlew.bat assembleRelease --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=768m' '-PreactNativeArchitectures=arm64-v8a,armeabi-v7a' -I (Join-Path $root 'tools/android-short-paths.gradle')
+    .\gradlew.bat assembleRelease --no-daemon --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=768m' '-PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64' -I (Join-Path $root 'tools/android-short-paths.gradle')
     if($LASTEXITCODE -ne 0){throw "Android build failed: $variant"}
    }finally{Pop-Location}
    $name=if($variant -eq 'wms'){'WMS'}else{'Service360'}
