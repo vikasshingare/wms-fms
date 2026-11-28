@@ -3,7 +3,7 @@ import {query} from './db.js';
 export async function migrateGeography(c){
  await query(`CREATE TABLE IF NOT EXISTS geography_countries(id INT PRIMARY KEY AUTO_INCREMENT,code CHAR(2) NOT NULL UNIQUE,name VARCHAR(100) NOT NULL UNIQUE,active BOOLEAN NOT NULL DEFAULT TRUE)`,[],c);
  await query("INSERT INTO geography_countries(code,name) VALUES ('IN','India') ON DUPLICATE KEY UPDATE code=code",[],c);
- const additions={service_states:{country_id:'INT NULL'},service_cities:{district_name:"VARCHAR(100) NOT NULL DEFAULT ''",source:'VARCHAR(40) NULL'},inbound_masters:{country_id:'INT NULL',state_id:'INT NULL',city_id:'INT NULL',pincode:'VARCHAR(12) NULL'}};
+ const additions={service_states:{country_id:'INT NULL'},service_cities:{district_name:"VARCHAR(100) NOT NULL DEFAULT ''",source:'VARCHAR(40) NULL'},inbound_masters:{country_id:'INT NULL',state_id:'INT NULL',city_id:'INT NULL',pincode:'VARCHAR(12) NULL',locality:'VARCHAR(180) NULL'},sites:{locality:'VARCHAR(180) NULL'},fsm_masters:{locality:'VARCHAR(180) NULL'},fsm_fse_profiles:{locality:'VARCHAR(180) NULL'}};
  for(const [table,columns] of Object.entries(additions)){
   const existing=await query('SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?',[table],c);
   for(const [column,type] of Object.entries(columns))if(!existing.some(r=>r.COLUMN_NAME===column))await query(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`,[],c);

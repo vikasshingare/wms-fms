@@ -17,6 +17,7 @@ function ops(user){if(['engineer','customer'].includes(user.role))fail('Operatio
 function permit(user,p){if(!hasPermission(user,p))fail('Permission denied',403);}
 function text(value,label,max=180,mandatory=false){const s=String(value??'').trim();if(mandatory&&!s)fail(`${label} is required`);if(s.length>max)fail(`${label} exceeds ${max} characters`);return s;}
 function code(value,label,max=60){const s=text(value,label,max,true).toUpperCase();if(!/^[A-Z0-9][A-Z0-9._/-]*$/.test(s))fail(`${label} must use letters, digits, dots, slashes, underscores or hyphens`);return s;}
+async function saveLocality(table,id,column,b,c){if(!Object.hasOwn(b,'locality'))return;const locality=text(b.locality,'Locality',180);await query(`UPDATE ${table} SET locality=? WHERE ${column}=?`,[locality,id],c);}
 const active=value=>value===false||value===0?0:1;
 const optionalId=(value,label)=>value==null||value===''?null:int(value,label);
 function pin(value){const s=text(value,'PIN code',6);if(s&&!/^\d{6}$/.test(s))fail('PIN code must have 6 digits');return s;}
@@ -56,7 +57,7 @@ fsmRouter.get('/',async(req,res)=>{
   FROM service_terminals t JOIN customers b ON b.id=t.customer_id JOIN sites s ON s.id=t.site_id LEFT JOIN assets a ON a.id=t.asset_id ORDER BY t.id DESC`)).filter(t=>!allowed||branches.some(b=>b.id===t.site_id));
  const references=(await query('SELECT * FROM fsm_masters ORDER BY kind,name')).filter(m=>!allowed||!m.customer_id||ids.has(m.customer_id));
  const batches=(await query(`SELECT i.*,c.name bank_name,u.name imported_by FROM bank_import_batches i JOIN customers c ON c.id=i.customer_id JOIN users u ON u.id=i.created_by ORDER BY i.id DESC`)).filter(i=>!allowed||ids.has(i.customer_id));
- const fse=(await query(`SELECT u.id,u.name,u.email,u.role,u.region,u.location_id,u.skills,p.state_id,p.city_id,p.region_id,st.name state_name,ct.name city_name,l.name stock_location
+ const fse=(await query(`SELECT u.id,u.name,u.email,u.role,u.region,u.location_id,u.skills,p.locality,p.state_id,p.city_id,p.region_id,st.name state_name,ct.name city_name,l.name stock_location
   FROM users u LEFT JOIN fsm_fse_profiles p ON p.user_id=u.id LEFT JOIN service_states st ON st.id=p.state_id LEFT JOIN service_cities ct ON ct.id=p.city_id LEFT JOIN locations l ON l.id=u.location_id WHERE u.role IN ('engineer','FIELD_ENGINEER') ORDER BY u.name`)).filter(u=>!allowed||allowed.includes(u.location_id));
  res.json({banks,customers:allowed?customers.filter(c=>ids.has(c.id)):customers,states:await query('SELECT * FROM service_states ORDER BY name'),cities:await query("SELECT c.* FROM service_cities c JOIN (SELECT id FROM service_cities WHERE source IS NULL UNION SELECT city_id FROM sites WHERE city_id IS NOT NULL UNION SELECT city_id FROM fsm_masters WHERE city_id IS NOT NULL UNION SELECT city_id FROM fsm_fse_profiles) used ON used.id=c.id ORDER BY c.name"),branches,references,terminals,batches,fse,masterKinds,workflowStates,serviceTypes:workTypes,geography_counts:(await query('SELECT (SELECT COUNT(*) FROM service_cities) cities,(SELECT COUNT(*) FROM geography_countries) countries'))[0]});
 });
@@ -81,6 +82,7 @@ async function fseProfile(user,b,id,c){
   await query("INSERT INTO security_audit(action,user_id,metadata) VALUES ('ROLE_CHANGED',?,?)",[user.id,JSON.stringify({target_user_id:userId,role:'FIELD_ENGINEER'})],c);
  }
  await query('INSERT INTO fsm_fse_profiles(user_id,state_id,city_id,region_id) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE state_id=VALUES(state_id),city_id=VALUES(city_id),region_id=VALUES(region_id)',[userId,state.id,city.id,region.id],c);
+ await saveLocality('fsm_fse_profiles',userId,'user_id',b,c);
  await audit(c,user,'user',userId,id?'FSE_PROFILE_UPDATED':'FSE_CREATED',`Field engineer linked to ${state.name} / ${city.name} / ${region.name}`);
  return (await query('SELECT id,name,email,role,location_id,region FROM users WHERE id=?',[userId],c))[0];
 }
@@ -125,6 +127,7 @@ async function saveBranch(user,b,id,c){
  if(id)await query('UPDATE sites SET name=?,customer_id=?,address=?,city=?,region=?,contact_name=?,contact_phone=?,latitude=?,longitude=?,location_id=?,state_id=?,city_id=?,branch_code=?,pincode=?,region_id=?,client_id=?,active=? WHERE id=?',[...values,id],c);
  else{const r=await query('INSERT INTO sites(code,name,customer_id,address,city,region,contact_name,contact_phone,latitude,longitude,location_id,state_id,city_id,branch_code,pincode,region_id,client_id,active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',[`BR-${owner.id}-${randomBytes(6).toString('hex')}`,...values],c);rowId=r.insertId;}
  await query('UPDATE locations SET name=?,region=? WHERE id=?',[`${owner.name} / ${name}`,regionName,location],c);
+ await saveLocality('sites',rowId,'id',b,c);
  await audit(c,user,'site',rowId,id?'BRANCH_UPDATED':'BRANCH_CREATED',`${owner.code} / ${branchCode} ${state.name} / ${city.name}`);
  return (await query(branchSelect+' WHERE s.id=?',[rowId],c))[0];
 }
@@ -164,6 +167,7 @@ async function saveReference(user,b,id,c){
  let rowId=id;
  if(id)await query('UPDATE fsm_masters SET kind=?,code=?,name=?,state_id=?,city_id=?,customer_id=?,parent_id=?,product_id=?,location_id=?,address=?,pincode=?,contact_name=?,phone=?,active=? WHERE id=?',[...fields,id],c);
  else{const r=await query('INSERT INTO fsm_masters(kind,code,name,state_id,city_id,customer_id,parent_id,product_id,location_id,address,pincode,contact_name,phone,active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',fields,c);rowId=r.insertId;}
+ await saveLocality('fsm_masters',rowId,'id',b,c);
  await audit(c,user,'fsm_master',rowId,id?'UPDATED':'CREATED',`${kind} ${value} ${name}`);
  return one('fsm_masters',rowId,'Master',c,false);
 }
