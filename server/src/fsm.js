@@ -162,7 +162,7 @@ async function saveReference(user,b,id,c){
   if(old?.location_id){location=old.location_id;await query('UPDATE locations SET name=?,region=? WHERE id=?',[name,state.name,location],c);}
   else{const r=await query("INSERT INTO locations(code,name,type,region) VALUES (?,?,'REPAIR',?)",[`REPAIR-${randomBytes(8).toString('hex')}`,name,state.name],c);location=r.insertId;}
  }
- if(kind==='RE_LOCATION'&&b.location_id){const stock=await one('locations',b.location_id,'Regional stock location',c,false);if(!['HUB','STAGING'].includes(stock.type))fail('Select a regional hub or warehouse receiving location');location=stock.id;}
+ if(kind==='RE_LOCATION'&&b.location_id){const stock=await one('locations',b.location_id,'Regional stock location',c,false);if(!['HUB','STAGING'].includes(stock.type))fail('Select a warehouse receiving location');location=stock.id;}
  const fields=[kind,value,name,state?.id||null,city?.id||null,owner?.id||null,parent?.id||null,product?.id||null,location,text(b.address,'Address',255),pin(b.pincode),text(b.contact_name,'Contact name',120),normalizeOptionalPhone(b.phone),active(b.active)];
  let rowId=id;
  if(id)await query('UPDATE fsm_masters SET kind=?,code=?,name=?,state_id=?,city_id=?,customer_id=?,parent_id=?,product_id=?,location_id=?,address=?,pincode=?,contact_name=?,phone=?,active=? WHERE id=?',[...fields,id],c);

@@ -15,7 +15,7 @@ const storageSql=`SELECT l.id,l.code,l.name,l.product_id,m.warehouse_id,m.code b
  UNION
  SELECT l.id,l.code,l.name,l.product_id,m.id warehouse_id,l.code bin_code
  FROM inbound_masters m JOIN locations l ON l.id=m.location_id
- WHERE m.active=1 AND m.kind='HUB' AND l.type='HUB'`;
+ WHERE m.active=1 AND m.kind='WAREHOUSE' AND l.type='STAGING'`;
 
 function requireWarehouse(user){
  if(user.role==='customer'||user.role==='engineer')fail('Warehouse access required',403);

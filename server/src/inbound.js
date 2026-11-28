@@ -102,7 +102,7 @@ inboundRouter.post('/masters/storage-grid',async(req,res)=>{
 });
 export async function createInboundMaster(c,user,input){
  requireMasterWrite(user);
- const b={...input},kind=required(b.kind,'Master type');if(!kinds.includes(kind))fail('Invalid master type');
+ const b={...input},kind=input.kind==='HUB'?'WAREHOUSE':required(b.kind,'Master type');if(!kinds.includes(kind))fail('Invalid master type');
  if(kind==='PACK'&&Object.hasOwn(b,'units_per_master')){b.units_per_inner=int(b.units_per_master,'Pieces per master carton');b.inners_per_master=1;}
   if(['WAREHOUSE','HUB'].includes(kind)&&!globalRole(user))fail('Central administration permission required',403);
   let warehouse=null,location_id=null;
@@ -115,7 +115,7 @@ export async function createInboundMaster(c,user,input){
   }
   if(['WAREHOUSE','HUB'].includes(kind)){
     if(b.location_id){const [l]=await query('SELECT * FROM locations WHERE id=?',[int(b.location_id,'Receiving location')],c);if(!l||!['STAGING','HUB'].includes(l.type))fail('Invalid receiving location');await assertLocation(user,l.id,c);location_id=l.id;}
-    else{const l=await query('INSERT INTO locations(code,name,type,region) VALUES (?,?,?,?)',[required(b.code,'Code')+'-RCV',required(b.name,'Name')+' · Receiving',kind==='HUB'?'HUB':'STAGING',text(b.region,80)||''],c);location_id=l.insertId;}
+    else{const l=await query('INSERT INTO locations(code,name,type,region) VALUES (?,?,?,?)',[required(b.code,'Code')+'-RCV',required(b.name,'Name')+' · Receiving','STAGING',text(b.region,80)||''],c);location_id=l.insertId;}
   }
   let product=null;if(kind==='PACK'){const [p]=await query('SELECT * FROM products WHERE id=?',[int(b.product_id,'Product')],c);if(!p)fail('Product not found');product=p;}
   let items=[];

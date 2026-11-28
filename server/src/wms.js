@@ -85,7 +85,7 @@ export async function breakCarton(c,user,id,b){
 }
 export async function createTransfer(c,user,b){
  admin(user);const source=int(b.source_location_id,'Source'),destination=int(b.destination_location_id,'Destination');if(source===destination)fail('Source and destination must differ');
- const [dest]=await query('SELECT * FROM locations WHERE id=?',[destination],c);if(!dest||!['HUB','BIN','ENGINEER'].includes(dest.type))fail('Select a hub, storage bin or engineer destination');
+ const [dest]=await query('SELECT * FROM locations WHERE id=?',[destination],c);if(!dest||!['STAGING','BIN','ENGINEER'].includes(dest.type))fail('Select a warehouse, storage bin or engineer destination');
  const ids=b.asset_ids;if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)fail('Select unique assets');
  for(const id of [...ids].sort((a,b)=>a-b)){const [a]=await query('SELECT * FROM assets WHERE id=? FOR UPDATE',[id],c);if(!a||a.location_id!==source||a.status!=='AVAILABLE')fail('All assets must be available at the source');if(a.inner_carton_id||a.master_carton_id)fail('Break carton hierarchy before picking loose assets',409,'CARTON_INTACT');if(dest.product_id&&dest.product_id!==a.product_id)fail('Destination does not permit this product');await query("UPDATE assets SET status='RESERVED' WHERE id=?",[id],c);}
  const r=await query('INSERT INTO transfers(code,source_location_id,destination_location_id,asset_ids,created_by) VALUES (?,?,?,?,?)',[code('ST'),source,destination,JSON.stringify(ids),user.id],c);await audit(c,user,'transfer',r.insertId,'RESERVED',`${ids.length} assets reserved for transfer`);return {id:r.insertId};
@@ -108,7 +108,7 @@ export async function transferAction(c,user,id,action,b){
 export async function createReturn(c,user,b){
  if(user.role==='customer')fail('Engineer or operations permission required',403);const [a]=await query('SELECT * FROM assets WHERE id=? FOR UPDATE',[int(b.asset_id,'Asset')],c);if(!a)fail('Asset not found',404);
  if(user.role==='engineer'&&a.holder_user_id!==user.id)fail('Asset is not in your custody',403);if(!['ISSUED_TO_ENGINEER','RETURNED_TO_ENGINEER'].includes(a.status))fail('Only engineer-held stock can be returned');
- const [dest]=await query('SELECT * FROM locations WHERE id=?',[int(b.destination_location_id,'Destination')],c);if(!dest||!['HUB','QUARANTINE','REPAIR'].includes(dest.type))fail('Returns must go to a hub, quarantine or repair centre');
+ const [dest]=await query('SELECT * FROM locations WHERE id=?',[int(b.destination_location_id,'Destination')],c);if(!dest||!['STAGING','QUARANTINE','REPAIR'].includes(dest.type))fail('Returns must go to a warehouse, quarantine or repair centre');
  const existing=await query("SELECT id FROM return_records WHERE asset_id=? AND status='AWAITING_RECEIPT'",[a.id],c);if(existing.length)fail('A return is already pending for this serial',409);
  const r=await query('INSERT INTO return_records(code,asset_id,source_location_id,destination_location_id,reason,`condition`,created_by) VALUES (?,?,?,?,?,?,?)',[code('RT'),a.id,a.location_id,dest.id,required(b.reason,'Return reason'),b.condition||'USED',user.id],c);
  await audit(c,user,'return',r.insertId,'RETURN_REQUESTED',`Return requested for ${a.serial}; engineer retains custody until receipt`);return {id:r.insertId,status:'AWAITING_RECEIPT'};

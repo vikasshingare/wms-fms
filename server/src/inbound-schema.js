@@ -1,3 +1,4 @@
+import {unifyWarehouses} from './warehouse-unification.js';
 import {query} from './db.js';
 export const inboundSchema=[
  `CREATE TABLE IF NOT EXISTS transfer_asns (asn_id INT PRIMARY KEY, transfer_id INT NOT NULL UNIQUE, source_warehouse_id INT NOT NULL, destination_warehouse_id INT NOT NULL, FOREIGN KEY(asn_id) REFERENCES asns(id), FOREIGN KEY(transfer_id) REFERENCES transfers(id))`,
@@ -31,6 +32,7 @@ export async function migrateInbound(c){
     DROP INDEX master_kind_code,
     ADD UNIQUE KEY master_kind_scope_code(kind,code_scope,code)`,[],c);
  }
+ await unifyWarehouses(c);
 }
 
 // Seed reusable reference choices without changing any existing master records.
@@ -50,4 +52,5 @@ export async function seedInboundMasters(c){
 
  }
  for(const [kind,code,name] of [['MATERIAL_SOURCE','SUPPLIER','Supplier / purchase receipt'],['MATERIAL_SOURCE','STN','Stock transfer note'],['MATERIAL_SOURCE','CUSTOMER_RETURN','Customer return'],['TRANSPORT','ROAD','Road'],['TRANSPORT','AIR','Air'],['TRANSPORT','SEA','Sea'],['TRANSPORT','RAIL','Rail']])await query('INSERT IGNORE INTO inbound_masters(kind,code,name) VALUES (?,?,?)',[kind,code,name],c);
+ await unifyWarehouses(c);
 }

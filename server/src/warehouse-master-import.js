@@ -5,7 +5,7 @@ import {masterRows,importMasters,importResponse} from './master-import.js';
 
 export const warehouseColumns={
  WAREHOUSE:['code','name','region'],HUB:['code','name','region'],
- ZONE:['code','name','warehouse_code','warehouse_kind'],
+ ZONE:['code','name','warehouse_code'],
  PALLET:['code','name','warehouse_code','warehouse_kind','zone_code','location_type','capacity'],
  PRODUCT:['sku','name','model','category','units_per_master'],
  PACK:['code','name','product_code','units_per_master'],COMBO:['code','name','product_codes','quantities'],
@@ -16,9 +16,9 @@ function bounded(value,label,max,mandatory=false){const v=mandatory?required(val
 async function lookup(sql,params,label,c){const rows=await query(sql,params,c);if(rows.length!==1)fail(`${label} must identify one active master; check its code and type`);return rows[0];}
 export function mountWarehouseImport(router,create,requireWrite){
  for(const action of ['preview','import'])router.post('/masters/'+action,async(req,res)=>{
-  requireWrite(req.user);const kind=req.body.kind;if(typeof kind!=='string'||!Object.hasOwn(warehouseColumns,kind))fail('Unsupported warehouse master');const columns=warehouseColumns[kind];
+  requireWrite(req.user);const kind=req.body.kind==='HUB'?'WAREHOUSE':req.body.kind;if(typeof kind!=='string'||!Object.hasOwn(warehouseColumns,kind))fail('Unsupported warehouse master');const columns=warehouseColumns[kind];
   if(['WAREHOUSE','HUB','PRODUCT'].includes(kind)&&!globalRole(req.user))fail('Central administration permission required',403);
-  const rows=masterRows(req.body,columns);
+  const rows=masterRows(req.body,['ZONE','PALLET'].includes(kind)?[...columns,'warehouse_kind']:columns);
   const result=await importMasters(rows,action==='preview',async(row,c)=>{
    const b={kind,code:bounded(row.code||row.sku,'Code',60,true),name:bounded(row.name,'Name',180,true)};
    if(kind==='PRODUCT'){
@@ -33,8 +33,8 @@ export function mountWarehouseImport(router,create,requireWrite){
    }
    if(['WAREHOUSE','HUB'].includes(kind)){if(!globalRole(req.user))fail('Central administration permission required',403);b.region=bounded(row.region,'Region',80,true);}
    if(['ZONE','PALLET'].includes(kind)){
-    const warehouseKind=String(row.warehouse_kind||'').toUpperCase();if(warehouseKind&&!['WAREHOUSE','HUB'].includes(warehouseKind))fail('warehouse_kind must be WAREHOUSE or HUB');
-    const wh=await lookup("SELECT * FROM inbound_masters WHERE code=? AND kind IN ('WAREHOUSE','HUB') AND active=1"+(warehouseKind?' AND kind=?':''),[required(row.warehouse_code,'Warehouse code'),...(warehouseKind?[warehouseKind]:[])],'Warehouse / Hub',c);
+    const legacyKind=String(row.warehouse_kind||'').toUpperCase(),warehouseKind=legacyKind==='HUB'?'WAREHOUSE':legacyKind;if(warehouseKind&&!['WAREHOUSE','HUB'].includes(warehouseKind))fail('Use warehouse_kind WAREHOUSE');
+    const wh=await lookup("SELECT * FROM inbound_masters WHERE code=? AND kind IN ('WAREHOUSE','HUB') AND active=1"+(warehouseKind?' AND kind=?':''),[required(row.warehouse_code,'Warehouse code'),...(warehouseKind?[warehouseKind]:[])],'Warehouse',c);
     await assertLocation(req.user,wh.location_id,c);b.warehouse_id=wh.id;
     if(kind==='PALLET'){
      const zone=await lookup("SELECT * FROM inbound_masters WHERE kind='ZONE' AND warehouse_id=? AND code=? AND active=1",[wh.id,required(row.zone_code,'Zone code')],'Zone',c);b.parent_id=zone.id;

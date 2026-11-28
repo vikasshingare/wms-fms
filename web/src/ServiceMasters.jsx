@@ -70,7 +70,7 @@ export default function ServiceMasters({data,call,refresh,navigate}){
     {tab==='REFERENCES'&&<>
      {kind==='STATUS'?<Field label="Workflow code" required><select required value={form.code||''} onChange={e=>set('code',e.target.value)}><option value="">Select status</option>{master.workflowStates.map(s=><option key={s}>{s}</option>)}</select></Field>:text('Code','code',true)}{text(kind==='REMARK'?'Remark text':'Name','name',true)}
      {['REGION','RE_LOCATION','REPAIR_CENTRE','VENDOR','SERVICE_PROVIDER'].includes(kind)&&geography(['REGION','RE_LOCATION','REPAIR_CENTRE'].includes(kind))}
-     {kind==='RE_LOCATION'&&<>{select('Region','parent_id',refs('REGION').filter(r=>r.state_id===Number(form.state_id)),true)}{select('Regional stock location','location_id',data.locations.filter(l=>['HUB','STAGING'].includes(l.type)))}</>}
+     {kind==='RE_LOCATION'&&<>{select('Region','parent_id',refs('REGION').filter(r=>r.state_id===Number(form.state_id)),true)}{select('Regional stock location','location_id',data.locations.filter(l=>['STAGING'].includes(l.type)))}</>}
      {kind==='MODEL'&&select('Machine type','parent_id',refs('MACHINE_TYPE'),true)}
      {kind==='CLIENT'&&select('Bank customer','customer_id',master.banks,true)}
      {['MODEL','ACCESSORY','PAPER_ROLL'].includes(kind)&&select('Inventory product','product_id',data.products)}

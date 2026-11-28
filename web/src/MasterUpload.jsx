@@ -6,9 +6,8 @@ import './master-upload.css';
 const formats={
  STATE:{columns:['state_code','state_name','gst_code'],help:'State code is the abbreviation (MH); GST/TIN code is two digits (27). Your original GST workbook headers are also accepted. The supplied list retains the original names and legacy entries.'},
  WAREHOUSE:{columns:['code','name','region'],help:'Example: BHW01, Bhiwandi, West. A receiving location is created automatically.'},
- HUB:{columns:['code','name','region'],help:'Example: MUM-HUB, Mumbai Hub, West. A hub receiving location is created automatically.'},
- ZONE:{columns:['code','name','warehouse_code','warehouse_kind'],help:'Create the Warehouse/Hub first. warehouse_kind is WAREHOUSE or HUB; use it when a code exists in both types.'},
- PALLET:{columns:['code','name','warehouse_code','warehouse_kind','zone_code','location_type','capacity'],help:'Create warehouse and zone first. location_type: BIN or PALLET. Capacity is positive PCS. The same position code may exist in different warehouses.'},
+ ZONE:{columns:['code','name','warehouse_code'],help:'Create the Warehouse first, then use its unique warehouse_code.'},
+ PALLET:{columns:['code','name','warehouse_code','zone_code','location_type','capacity'],help:'Create warehouse and zone first. location_type: BIN or PALLET. Capacity is positive PCS. The same position code may exist in different warehouses.'},
  PRODUCT:{columns:['sku','name','model','category','units_per_master'],help:'SKU and name are required. units_per_master is a positive number of pieces in a master carton. Model/category are optional.'},
  PACK:{columns:['code','name','product_code','units_per_master'],help:'product_code is an existing Product SKU. units_per_master is the number of PCS per master carton.'},
  COMBO:{columns:['code','name','product_codes','quantities'],help:'Use | between product SKUs and quantities. Example: POS-PRO-X1|PRINT-T80 with quantities 1|2. Products must exist first.'},
