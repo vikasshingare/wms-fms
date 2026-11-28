@@ -5,7 +5,7 @@ import {audit} from './data.js';
 
 const clean=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,' ');
 export const geoKey=v=>clean(v).toLowerCase().replace(/&/g,'and');
-const aliases={'orissa':'odisha','pondicherry':'puducherry','nct of delhi':'delhi','jammu and kashmir':'jammu and kashmir','andaman and nicobar islands':'andaman and nicobar islands'};
+const aliases={'orissa':'odisha','pondicherry':'puducherry','nct of delhi':'delhi','lakshadweep islands':'lakshadweep','chattisgarh':'chhattisgarh'};
 export const stateKey=v=>aliases[geoKey(v)]||geoKey(v);
 export function parseGeography(csv){
  let input;try{input=parse(csv,{bom:true,columns:true,skip_empty_lines:true,trim:true})}catch{fail('Invalid CSV. Use State,District,Location,Pincode headers.')}
