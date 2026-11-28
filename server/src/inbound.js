@@ -34,6 +34,25 @@ inboundRouter.get('/putaway-options',async(req,res)=>{
  res.json({asns,cartons});
 });
 inboundRouter.get('/masters',async(req,res)=>res.json(await inboundMasters(req.user)));
+inboundRouter.get('/masters/:id/stock',async(req,res)=>{
+ const masters=await inboundMasters(req.user),id=int(req.params.id,'Location master');
+ const selected=masters.find(m=>m.id===id&&['WAREHOUSE','HUB','ZONE','PALLET'].includes(m.kind));
+ if(!selected)fail('Location master not found',404);
+ const allowed=await permittedLocations(req.user);
+ const locations=masters.filter(m=>m.id===id||(['WAREHOUSE','HUB'].includes(selected.kind)?m.warehouse_id===id:selected.kind==='ZONE'?m.parent_id===id:false)).map(m=>m.location_id).filter(v=>v&&(!allowed||allowed.includes(v)));
+ const ids=[...new Set(locations)],page=Number(req.query.page||1),size=Number(req.query.page_size||10);
+ if(!Number.isSafeInteger(page)||page<1||!Number.isSafeInteger(size)||![10,25,50,100].includes(size))fail('Invalid pagination');
+ const search=String(req.query.search||'').trim().slice(0,180);
+ const from=`FROM assets a JOIN products p ON p.id=a.product_id JOIN locations l ON l.id=a.location_id LEFT JOIN cartons c ON c.id=a.master_carton_id LEFT JOIN inbound_masters b ON b.id=(SELECT MIN(bm.id) FROM inbound_masters bm WHERE bm.location_id=l.id AND bm.kind='PALLET' AND bm.warehouse_id=${Number(['WAREHOUSE','HUB'].includes(selected.kind)?selected.id:selected.warehouse_id)}) LEFT JOIN inbound_masters z ON z.id=b.parent_id`;
+ const where=`WHERE a.location_id IN (${ids.length?ids.map(()=>'?').join(','):'NULL'}) AND a.status NOT IN ('EXPECTED','IN_TRANSIT')`;
+ const summary=await query(`SELECT p.id product_id,p.sku,p.name product_name,COUNT(*) qty ${from} ${where} GROUP BY p.id,p.sku,p.name ORDER BY p.sku`,ids);
+ const filter=search?' AND (LOCATE(?,p.sku)>0 OR LOCATE(?,p.name)>0 OR LOCATE(?,a.serial)>0 OR LOCATE(?,c.barcode)>0 OR LOCATE(?,COALESCE(b.code,l.code))>0)':'';
+ const args=[...ids,...(search?Array(5).fill(search):[])];
+ const [count]=await query(`SELECT COUNT(*) total ${from} ${where}${filter}`,args);
+ const total=Number(count.total),pages=Math.max(1,Math.ceil(total/size)),current=Math.min(page,pages);
+ const rows=await query(`SELECT a.id,a.serial product_barcode,a.status,a.condition,p.sku,p.name product_name,c.barcode master_carton_barcode,COALESCE(b.code,l.code) location_code,b.location_type,z.code zone_code ${from} ${where}${filter} ORDER BY p.sku,a.serial,a.id LIMIT ? OFFSET ?`,[...args,size,(current-1)*size]);
+ res.json({location:selected,summary,total,page:current,page_size:size,pages,rows});
+});
 function requireMasterWrite(user){
  if(!hasPermission(user,'master.write')&&user.authorization_role!=='WAREHOUSE_MANAGER')fail('Master data permission required',403);
 }
