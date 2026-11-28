@@ -88,7 +88,8 @@ export function Scanner({
             placeholder="e.g. S360-POS-1001"
             value={manual}
             onChangeText={setManual}
-            autoCapitalize="characters"
+            autoCapitalize="none"
+            autoCorrect={false}
           />
           <ErrorText error={error} />
           <Button

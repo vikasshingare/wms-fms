@@ -1,3 +1,4 @@
+import {persistInnerGroups,validateInnerGroups} from './carton-mapping.js';
 import {Router} from 'express';
 import {parse} from 'csv-parse/sync';
 import {asnDetails} from './inbound.js';
@@ -99,7 +100,7 @@ function mappingGroups(body){
   try{rows=parse(body.csv,{bom:true,columns:true,trim:true,skip_empty_lines:true});}catch{fail('Invalid CSV mapping file');}
  }
  if(!Array.isArray(rows)||!rows.length||rows.length>10000)fail('Provide 1–10,000 mapping rows');
- const groups=new Map(),serials=new Set();
+ const groups=new Map(),serials=new Set(),innerOwners=new Map();
  const barcode=(value,max)=>{
   if(typeof value!=='string'||!value.trim()||value.trim().length>max||/[\x00-\x1f\x7f]/.test(value))fail('Enter valid carton and product barcodes as text');
   return value.trim();
@@ -111,12 +112,17 @@ function mappingGroups(body){
   if(!conditions.includes(outcome))fail('Condition must be GOOD, BAD or DAMAGE');
   if(serials.has(serial.toUpperCase()))fail(`Duplicate product barcode ${serial}`);
   serials.add(serial.toUpperCase());
-  if(!groups.has(master))groups.set(master,{outcome,serials:[],location:String(row.putaway_location||'').trim()});
+  if(!groups.has(master))groups.set(master,{outcome,serials:[],inners:new Map(),location:String(row.putaway_location||'').trim()});
   const group=groups.get(master);
   if(group.location!==String(row.putaway_location||'').trim())fail('Use one putaway location for each master carton');
   if(group.outcome!==outcome)fail('Use one condition for each master carton');
+  const inner=row.inner_carton_barcode!=null&&row.inner_carton_barcode!==''?barcode(row.inner_carton_barcode,80):null;
+  if(inner){const key=inner.toUpperCase();if(key===master.toUpperCase()||key===serial.toUpperCase())fail('Master, inner carton and product barcodes must differ');if(innerOwners.has(key)&&innerOwners.get(key)!==master)fail('An inner carton cannot belong to multiple masters');innerOwners.set(key,master);if([...group.inners.keys()].some(label=>label.toUpperCase()===key&&label!==inner))fail('Use consistent casing for each inner carton barcode');if(!group.inners.has(inner))group.inners.set(inner,[]);group.inners.get(inner).push(serial);}
   group.serials.push(serial);
  }
+ const masterLabels=new Set([...groups.keys()].map(v=>v.toUpperCase()));
+ if([...innerOwners.keys()].some(v=>serials.has(v)||masterLabels.has(v))||[...serials].some(v=>masterLabels.has(v)))fail('Master, inner carton and product labels must be distinct');
+ for(const group of groups.values())if(group.inners.size&&[...group.inners.values()].flat().length!==group.serials.length)fail('Provide an inner carton for every product in a hierarchical mapping');
  return groups;
 }
 
@@ -132,7 +138,7 @@ async function transferRows(c,asn,body){
  const expanded=[];
  for(const row of rows){
   const master=String(row.master_carton_barcode||row.master_carton||'').trim();
-  expanded.push({master_carton_barcode:master,product_barcode:row.product_barcode,condition:condition(row.condition||row.product_type),putaway_location:String(row.putaway_location||row.pallet_no||'').trim()});
+  expanded.push({master_carton_barcode:master,product_barcode:row.product_barcode,inner_carton_barcode:row.inner_carton_barcode,condition:condition(row.condition||row.product_type),putaway_location:String(row.putaway_location||row.pallet_no||'').trim()});
  }
  return {rows:expanded};
 }
@@ -166,7 +172,9 @@ inboundEntryRouter.post('/putaway-mapping',async(req,res)=>{
     const [check]=await query('SELECT outcome FROM inbound_carton_checks WHERE carton_id=?',[carton.id],c);
     const mapped=await query('SELECT serial FROM assets WHERE original_master_carton_id=?',[carton.id],c);
     const actual=new Set(mapped.map(row=>row.serial));
-    const same=check?.outcome===storedOutcome(group.outcome)&&actual.size===group.serials.length&&group.serials.every(serial=>actual.has(serial));
+    const innerRows=group.inners.size?await query('SELECT a.serial,c.barcode FROM assets a LEFT JOIN cartons c ON c.id=a.original_inner_carton_id WHERE a.original_master_carton_id=?',[carton.id],c):[];
+    const sameInners=!group.inners.size||[...group.inners].every(([inner,serials])=>serials.every(serial=>innerRows.some(r=>r.serial===serial&&r.barcode===inner)));
+    const same=sameInners&&check?.outcome===storedOutcome(group.outcome)&&actual.size===group.serials.length&&group.serials.every(serial=>actual.has(serial));
     const [task]=destination&&group.outcome==='GOOD'?await query('SELECT actual_location_id FROM putaway_tasks WHERE carton_id=? AND status=\'COMPLETED\'',[carton.id],c):[];
     if(same&&(!destination||group.outcome!=='GOOD'||task?.actual_location_id===destination))continue;
     fail(`Master carton ${barcode} was already processed`,409);
@@ -175,6 +183,7 @@ inboundEntryRouter.post('/putaway-mapping',async(req,res)=>{
    if(!line||!(manifest[line.id]?.[group.outcome]>0))fail(`No ${group.outcome} boxes remain on the manifest for ${barcode}`);
    manifest[line.id][group.outcome]--;
    if(group.serials.length!==carton.qty)fail(`Master carton ${barcode} must contain exactly ${carton.qty} product barcodes`);
+   validateInnerGroups(carton,line,group.inners);
    const existing=await query('SELECT id,serial FROM assets WHERE master_carton_id=?',[carton.id],c);
    const serials=group.serials;
    const bySerial=new Map(existing.map(asset=>[asset.serial,asset.id]));
@@ -182,6 +191,7 @@ inboundEntryRouter.post('/putaway-mapping',async(req,res)=>{
    for(const serial of serials){
     if(!existing.length)await query("INSERT INTO assets(serial,product_id,status,location_id,master_carton_id,original_master_carton_id,asn_id) VALUES (?,?,'EXPECTED',?,?,?,?)",[serial,carton.product_id,carton.location_id,carton.id,carton.id,id],c);
    }
+   await persistInnerGroups(c,carton,line,group.inners);
    await receiveAsn(c,req.user,id,{barcode,serials},{manifestMapping:true});
    const good=group.outcome==='GOOD';
    await qcCarton(c,req.user,carton.id,{result:good?'PASS':'FAIL',reason:group.outcome});

@@ -1,157 +1,70 @@
+import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {Redirect} from 'expo-router';
+import {WarehouseScreen} from '../components/WarehouseScreen';
 import {Paginated} from '../components/Paginated';
 import {SearchableSelect} from '../components/SearchableSelect';
-import React, { useCallback, useEffect, useState } from "react";
-import { Redirect } from "expo-router";
-import {
-  View,
-} from "react-native";
-import {
-  Text,
-  Button,
-  Card,
-  ErrorText,
-  Header,
-  Screen,
-  s,
-} from "../components/ui";
-import { Scanner } from "../components/Scanner";
-import { request } from "../lib/api";
-import { useStore } from "../lib/store";
-import { canPutAway, Row } from "../lib/types";
-
-type Condition = "GOOD" | "BAD" | "DAMAGE";
-type Scan = "master" | "product";
-const outcomes: { value: Condition; label: string }[] = [
-  { value: "GOOD", label: "Good" },
-  { value: "BAD", label: "Bad" },
-  { value: "DAMAGE", label: "Damaged" },
-];
-
-export default function WarehousePutaway() {
-  const { token, user, data, refresh, logout } = useStore();
-  const [master, setMaster] = useState<Row | null>(null);
-  const [serials, setSerials] = useState<string[]>([]);
-  const [options, setOptions] = useState<{asns: Row[];cartons: Row[]}>({asns:[],cartons:[]});
-  const [condition, setCondition] = useState<Condition>("GOOD");
-  const [destination, setDestination] = useState<Row | null>(null);
-  const [bins, setBins] = useState<Row[]>([]);
-  const [scanner, setScanner] = useState<Scan | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-
-  const loadOptions = useCallback(async () => {
-    if (!token) return;
-    try {
-      setOptions(await request("/inbound/putaway-options", token));
-    } catch (err) { setError((err as Error).message); }
-  }, [token]);
-  useEffect(() => {
-    if (!token || !canPutAway(user)) return;
-    let current = true;
-    request("/inbound/putaway-options", token).then(next => {
-      if (current) setOptions(next);
-    }).catch(err => { if (current) setError((err as Error).message); });
-    return () => { current = false; };
-  }, [token, user]);
-
-  if (!token) return <Redirect href="/login" />;
-  if (!canPutAway(user)) return <Redirect href="/(tabs)" />;
-  const pending = options.asns;
-  const pieces = serials.length;
-
-  async function capture(value: string, stage: Scan) {
-    if (!value) return;
-    setError("");
-    setNotice("");
-    if (stage === "master") {
-      const carton = options.cartons.find(c => c.barcode === value);
-      const asn = pending.find(a => a.id === carton?.asn_id);
-      if (!carton || !asn) {
-        setError("This master carton has no pending manifest in your warehouse.");
-        return;
-      }
-      setBusy(true);
-      try {
-        const masters: Row[] = await request("/inbound/masters", token);
-        const locations = new Set(masters.filter(m => m.kind === "PALLET" && m.warehouse_id === asn.warehouse_id && m.active).map(m => m.location_id));
-        setBins((data?.locations || []).filter(l => l.type === "BIN" && locations.has(l.id) && (!l.product_id || l.product_id === carton.product_id)));
-        setMaster(carton);
-        setSerials([]);
-        setCondition("GOOD");
-        setDestination(null);
-      } catch (err) {
-        setError((err as Error).message);
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
-    if (!master || pieces >= master.qty) return;
-    if (value === master.barcode) { setError("Scan the product barcode, not the master carton."); return; }
-    if (serials.some(serial => serial.toUpperCase() === value.toUpperCase())) {
-      setError("This product barcode has already been scanned.");
-      return;
-    }
-    if (master.transfer && !master.expected_serials?.includes(value)) {
-      setError("This product barcode is not on the transferred master carton.");
-      return;
-    }
-    setSerials(previous => [...previous, value]);
-  }
-
-  async function save() {
-    if (!master || pieces !== master.qty) return;
-    setBusy(true);
-    setError("");
-    try {
-      const rows = serials.map(serial => ({
-        master_carton_barcode: master.barcode,
-        product_barcode: serial,
-        condition,
-      }));
-      await request(`/inbound/asns/${master.asn_id}/entry/putaway-mapping`, token, {
-        rows,
-        destination_location_id: condition === "GOOD" || master.transfer ? destination?.id : undefined,
-      });
-      setNotice(condition === "GOOD" ? "Carton mapped and put away." : "Carton mapped and sent to quarantine.");
-      setMaster(null);
-      setSerials([]);
-      await refresh();
-      await loadOptions();
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return <Screen header={<Header back title="Warehouse putaway" subtitle="Master carton → product barcodes → bin" />}>
-    <Card>
-      <Text style={s.sectionTitle}>Scan a master carton</Text>
-      <Text style={s.body}>{pending.length} inbound manifests ready for mapping</Text>
-      <Button title="Scan master carton" disabled={busy} onPress={() => setScanner("master")} />
-      <Button title="Refresh manifests" secondary disabled={busy} onPress={() => void loadOptions()} />
-    </Card>
-    {master && <Card>
-      <Text style={s.sectionTitle}>{master.barcode}</Text>
-      <Text style={s.body}>{pieces} of {master.qty} product pieces mapped</Text>
-      <Text style={s.body}>Scan each product_barcode directly under this master carton.</Text>
-      <Button title="Scan product barcode" disabled={busy || pieces >= master.qty} onPress={() => setScanner("product")} />
-      {<Paginated items={serials} label="Scanned products" resetKey={master?.barcode||''}>{pageRows => pageRows.map(serial => <Text key={serial} style={s.body}>{serial}</Text>)}</Paginated>}
-      <Button title="Remove last product barcode" secondary disabled={busy || !serials.length} onPress={() => setSerials(previous => previous.slice(0, -1))} />
-      <Text style={s.sectionTitle}>Box condition</Text>
-      <View style={{ gap: 6 }}>{<SearchableSelect label="Box condition" value={condition} options={outcomes} disabled={busy} onChange={value=>setCondition(value as Condition)}/>}</View>
-      {(condition === "GOOD" || master.transfer) && <>
-        <Text style={s.sectionTitle}>Destination bin</Text>
-        {!bins.length && <Text style={s.body}>No eligible bins were found for this warehouse and product.</Text>}
-        {<SearchableSelect label="Destination bin" value={destination?String(destination.id):''} options={bins.map(bin=>({value:String(bin.id),label:bin.name,description:bin.code}))} disabled={busy} onChange={value=>setDestination(bins.find(bin=>bin.id===Number(value))||null)}/>}
-      </>}
-      <Button title={condition === "GOOD" ? "Save mapping and put away" : "Save mapping and quarantine"} disabled={busy || pieces !== master.qty || ((condition === "GOOD" || master.transfer) && !destination)} onPress={() => void save()} />
-    </Card>}
-    <ErrorText error={error} />
-    {notice ? <Text accessibilityRole="alert" style={s.body}>{notice}</Text> : null}
-    <Button title="Sign out" secondary disabled={busy} onPress={() => void logout()} />
-    {scanner && <Scanner visible label={scanner === "product" ? "product barcode" : `${scanner} carton`} onClose={() => setScanner(null)} onScan={value => void capture(value, scanner)} />}
-  </Screen>;
+import {BatchScanner} from '../components/BatchScanner';
+import {Scanner} from '../components/Scanner';
+import {Text,Button,Card,ErrorText,s} from '../components/ui';
+import {request} from '../lib/api';
+import {useStore} from '../lib/store';
+import {canPutAway,Row} from '../lib/types';
+import {addMappedProduct,ProductMapping} from '../lib/carton-scanning';
+type Draft={master:Row|null;inner:string;inners:string[];rows:ProductMapping[]};
+const empty:Draft={master:null,inner:'',inners:[],rows:[]};
+export default function WarehousePutaway(){
+ const {token,user,data,refresh}=useStore();
+ const [draft,setDraft]=useState<Draft>(empty),ref=useRef<Draft>(empty),[options,setOptions]=useState<{asns:Row[];cartons:Row[]}>({asns:[],cartons:[]}),[bins,setBins]=useState<Row[]>([]),[destination,setDestination]=useState(''),[condition,setCondition]=useState('GOOD'),[scanner,setScanner]=useState<'master'|'inner'|'bin'|'product'|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const update=(next:Draft)=>{ref.current=next;setDraft(next)};
+ const load=useCallback(async()=>{if(token)setOptions(await request('/inbound/putaway-options',token))},[token]);
+ useEffect(()=>{let active=true;if(token&&canPutAway(user))request('/inbound/putaway-options',token).then(r=>{if(active)setOptions(r)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[token,user]);
+ if(!token)return <Redirect href="/login"/>;
+ if(!canPutAway(user))return <Redirect href="/(tabs)"/>;
+ const master=draft.master,units=Number(master?.units_per_inner||1),expectedInners=master?Math.ceil(Number(master.qty)/units):0;
+ const legacy=!!master?.transfer&&!master.expected_inner_mapping?.length;
+ const expectedCounts=master?Array.from({length:expectedInners},(_,i)=>Math.min(units,Number(master.qty)-i*units)):[];
+ const counts=draft.inners.map(inner=>draft.rows.filter(r=>r.inner_carton_barcode===inner).length).sort((a,b)=>b-a);
+ const complete=master&&draft.rows.length===Number(master.qty)&&(legacy||(counts.length===expectedCounts.length&&counts.every((n,i)=>n===expectedCounts[i])));
+ async function capture(value:string,stage:'master'|'inner'|'bin'){
+  setError('');setNotice('');value=value.trim();
+  try{
+   if(stage==='master'){
+    const carton=options.cartons.find(c=>c.barcode===value),asn=options.asns.find(a=>a.id===carton?.asn_id);
+    if(!carton||!asn)throw new Error('Master carton has no pending saved manifest in your authorized warehouse');
+    setBusy(true);const masters:Row[]=await request('/inbound/masters',token);const permitted=masters.filter(m=>m.kind==='PALLET'&&m.warehouse_id===asn.warehouse_id&&m.active);
+    setBins((data?.locations||[]).filter(l=>l.type==='BIN'&&permitted.some(m=>m.location_id===l.id)&&(!l.product_id||l.product_id===carton.product_id)).map(l=>({...l,storage_code:permitted.find(m=>m.location_id===l.id)?.code})));
+    if(!carton.units_per_inner||!carton.inners_per_master)throw new Error('The ASN product needs a valid carton configuration');
+    update({master:carton,inner:'',inners:[],rows:[]});setCondition('GOOD');setDestination('');return;
+   }
+   if(stage==='bin'){const bin=bins.find(b=>[b.code,b.storage_code].includes(value));if(!bin)throw new Error('Pallet/bin is not eligible for this master carton and warehouse');setDestination(String(bin.id));return;}
+   const current=ref.current;if(!current.master)throw new Error('Scan a master carton first');
+   if(condition==='GOOD'&&!destination)throw new Error('Choose or scan the destination pallet/bin first');
+   if(value.length>80||/[\x00-\x1f\x7f]/.test(value)||!value)throw new Error('Enter a valid inner carton barcode');
+   if(value.toUpperCase()===current.master.barcode.toUpperCase()||current.rows.some(r=>r.product_barcode.toUpperCase()===value.toUpperCase()))throw new Error('Inner carton label must differ from master and product labels');
+   const existing=current.inners.find(i=>i.toUpperCase()===value.toUpperCase());if(existing){update({...current,inner:existing});return;}
+   if(current.master.expected_inner_mapping?.length&&!current.master.expected_inner_mapping.some((r:Row)=>r.inner_carton_barcode===value))throw new Error('Inner carton is not on this transfer');
+   if(current.inners.length>=expectedInners)throw new Error('All configured inner cartons have already been added');
+   if(current.inner&&current.rows.filter(r=>r.inner_carton_barcode===current.inner).length<units)throw new Error('Complete the current inner carton before starting the next one');
+   update({...current,inner:value,inners:[...current.inners,value]});
+  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+ }
+ function product(value:string){
+  const current=ref.current;if(!current.master)throw new Error('Scan a master carton first');
+  if(condition==='GOOD'&&!destination)throw new Error('Choose or scan the pallet/bin first');
+  if(current.inners.some(inner=>inner.toUpperCase()===value.toUpperCase()))throw new Error('Scan a product barcode, not an inner carton label');
+  const rows=addMappedProduct(current.rows,value,current.inner,current.master as any,legacy);update({...current,rows});setError('');return true;
+ }
+ async function save(){if(!master||!complete)return;setBusy(true);setError('');try{await request(`/inbound/asns/${master.asn_id}/entry/putaway-mapping`,token,{destination_location_id:condition==='GOOD'||master.transfer?Number(destination):undefined,rows:draft.rows.map(row=>({...row,master_carton_barcode:master.barcode,condition}))});update(empty);setNotice('Master, inner cartons and products mapped successfully. Stock location updated.');await refresh();await load()}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ return <WarehouseScreen title="Inbound putaway" subtitle="Master → pallet/bin → inner cartons → products">
+  <Card><Text style={s.sectionTitle}>1. Master carton</Text><Text style={s.body}>{options.asns.length} manifests ready for putaway</Text><Button title="Scan / enter master carton" disabled={busy||!!master} onPress={()=>setScanner('master')}/><Button title="Refresh pending cartons" secondary disabled={busy} onPress={()=>void load().catch(e=>setError(e.message))}/></Card>
+  {master&&<><Card><Text style={s.sectionTitle}>{master.barcode}</Text><Text style={s.body}>{master.product_name} · {master.qty} PCS</Text><Text style={s.body}>Product configuration: {master.units_per_inner} products per inner carton; up to {master.inners_per_master} inner cartons per master. This box requires {expectedInners} inner cartons.</Text><SearchableSelect label="Carton condition" value={condition} options={[{value:'GOOD',label:'Good'},{value:'BAD',label:'Bad'},{value:'DAMAGE',label:'Damaged'}]} disabled={busy} onChange={setCondition}/>
+  {(condition==='GOOD'||master.transfer)&&<><Text style={s.sectionTitle}>2. Destination pallet / bin</Text><SearchableSelect label="Pallet / bin location" value={destination} disabled={busy} options={bins.map(b=>({value:String(b.id),label:b.storage_code||b.code,description:b.name}))} onChange={setDestination}/><Button title="Scan / enter pallet or bin" secondary disabled={busy} onPress={()=>setScanner('bin')}/></>}
+  {!legacy&&<><Text style={s.sectionTitle}>3. Inner carton</Text><Text style={s.body}>{draft.inners.length}/{expectedInners} inner cartons identified</Text><SearchableSelect label="Current inner carton" value={draft.inner} options={draft.inners.map(inner=>({value:inner,label:inner,description:`${draft.rows.filter(r=>r.inner_carton_barcode===inner).length} captured products`}))} onChange={inner=>update({...ref.current,inner})}/><Button title="Scan / enter inner carton" disabled={busy} onPress={()=>setScanner('inner')}/><Button title="Remove selected inner and its scans" secondary disabled={busy||!draft.inner} onPress={()=>update({...ref.current,inner:'',inners:ref.current.inners.filter(i=>i!==draft.inner),rows:ref.current.rows.filter(r=>r.inner_carton_barcode!==draft.inner)})}/></>}
+  {legacy&&<Text style={s.body}>This older transfer uses direct product mapping. Preserve its original product barcodes; no new inner cartons will be created.</Text>}
+  <Text style={s.sectionTitle}>4. Product barcodes</Text><Text style={s.body}>{draft.rows.length}/{master.qty} products captured {draft.inner?`· Current inner: ${draft.rows.filter(r=>r.inner_carton_barcode===draft.inner).length}/${Math.min(units,Number(master.qty)-draft.rows.filter(r=>r.inner_carton_barcode!==draft.inner).length)}`:''}</Text><Button title="Scan multiple products / manual entry" disabled={busy||(!legacy&&!draft.inner)||draft.rows.length>=Number(master.qty)} onPress={()=>setScanner('product')}/>
+  <Paginated items={draft.rows} label="Captured products" resetKey={master.barcode}>{rows=>rows.map(row=><Card key={row.product_barcode}><Text>{row.inner_carton_barcode||'Direct mapping'} → {row.product_barcode}</Text><Button title="Remove product scan" secondary disabled={busy} onPress={()=>update({...ref.current,rows:ref.current.rows.filter(r=>r.product_barcode!==row.product_barcode)})}/></Card>)}</Paginated>
+  <Button title="Confirm mapping and put away" disabled={busy||!complete||((condition==='GOOD'||master.transfer)&&!destination)} onPress={()=>void save()}/><Button title="Discard unsaved scans" secondary disabled={busy} onPress={()=>update(empty)}/></Card></>}
+  <ErrorText error={error}/>{notice?<Text accessibilityRole="alert" style={s.body}>{notice}</Text>:null}
+  {scanner==='product'?<BatchScanner label={`Products for ${draft.inner||master?.barcode}`} onScan={product} onClose={()=>setScanner(null)}/>:scanner&&<Scanner visible label={scanner==='bin'?'pallet / bin':`${scanner} carton`} onClose={()=>setScanner(null)} onScan={value=>void capture(value,scanner)}/>}
+ </WarehouseScreen>;
 }

@@ -28,6 +28,8 @@ function Routes() {
             <Stack.Screen name="login" />
             <Stack.Protected guard={IS_WMS} redirectTo="/login">
               <Stack.Screen name="warehouse-home" />
+              <Stack.Screen name="warehouse-inbound" />
+              <Stack.Screen name="warehouse-outbound" />
               <Stack.Screen name="warehouse-putaway" />
               <Stack.Screen name="warehouse-inventory" />
             </Stack.Protected>

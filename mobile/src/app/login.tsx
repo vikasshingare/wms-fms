@@ -92,7 +92,7 @@ export default function Login() {
           </View>
           <Text style={s.small}>Sign in with an account configured in this workspace.</Text>
         </LinearGradient>}
-      <Text style={styles.footer}>{APP_NAME} / {APP_DESCRIPTION} / V1.1</Text>
+      <Text style={styles.footer}>{APP_NAME} / {APP_DESCRIPTION} / {IS_WMS?'V1.2.0':'V1.1.1'}</Text>
       </KeyboardAvoidingView>
     </Screen>
   );

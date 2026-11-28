@@ -1,16 +1,27 @@
-import {Paginated} from '../components/Paginated';
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {Redirect} from 'expo-router';
-import {Text,Screen,Header,Card,Field,s} from '../components/ui';
+import {WarehouseScreen} from '../components/WarehouseScreen';
+import {SearchableSelect} from '../components/SearchableSelect';
+import {Scanner} from '../components/Scanner';
+import {Paginated} from '../components/Paginated';
+import {Text,Card,Field,Button,ErrorText,s} from '../components/ui';
 import {useStore} from '../lib/store';
+import {request} from '../lib/api';
 import {IS_WMS} from '../lib/application';
+import {Row} from '../lib/types';
 export default function WarehouseInventory(){
- const {token,data}=useStore(),[search,setSearch]=useState('');
- if(!token)return <Redirect href="/login"/>;
- if(!IS_WMS)return <Redirect href="/(tabs)"/>;
+ const {token,data}=useStore();
+ const [masters,setMasters]=useState<Row[]>([]),[warehouse,setWarehouse]=useState(''),[zone,setZone]=useState(''),[pallet,setPallet]=useState(''),[search,setSearch]=useState(''),[page,setPage]=useState(1),[size,setSize]=useState(10),[stock,setStock]=useState<{key:string;result:Row}|null>(null),[error,setError]=useState(''),[scanner,setScanner]=useState(false),[retry,setRetry]=useState(0);
+ const target=pallet||zone||warehouse,key=[target,search,page,size,retry].join('|');
+ useEffect(()=>{let active=true;if(token&&IS_WMS)request('/inbound/masters',token).then(r=>{if(active)setMasters(r)}).catch(e=>{if(active)setError(e.message)});return()=>{active=false}},[token]);
+ useEffect(()=>{if(!token||!target)return;let active=true;const timer=setTimeout(()=>{setError('');request(`/inbound/masters/${target}/stock?page=${page}&page_size=${size}&search=${encodeURIComponent(search)}`,token).then(result=>{if(active)setStock({key,result})}).catch(e=>{if(active)setError(e.message)})},250);return()=>{active=false;clearTimeout(timer)}},[token,target,search,page,size,key]);
+ if(!token)return <Redirect href="/login"/>;if(!IS_WMS)return <Redirect href="/(tabs)"/>;
+ const warehouses=masters.filter(m=>m.kind==='WAREHOUSE'&&m.active),zones=masters.filter(m=>m.kind==='ZONE'&&m.warehouse_id===Number(warehouse)&&m.active),pallets=masters.filter(m=>m.kind==='PALLET'&&m.warehouse_id===Number(warehouse)&&(!zone||m.parent_id===Number(zone))&&m.active),result=stock?.key===key?stock.result:null;
  const rows=(data?.assets||[]).filter(a=>[a.serial,a.product_name,a.location_name,a.status].join(' ').toLowerCase().includes(search.toLowerCase()));
- return <Screen header={<Header title="Warehouse inventory" subtitle="Stock in authorized locations" back/>}>
-  <Field label="Search serial, product or location" value={search} onChangeText={setSearch}/><Text style={s.body}>{rows.length} units</Text>
-  {<Paginated items={rows} label="Warehouse inventory" resetKey={search}>{pageRows => pageRows.map(a=><Card key={a.id}><Text style={s.sectionTitle}>{a.serial}</Text><Text style={s.body}>{a.product_name} · {a.status}</Text><Text style={s.small}>{a.location_name}</Text></Card>)}</Paginated>}
- </Screen>;
+ function scan(value:string){const matches=pallets.filter(m=>m.code===value||data?.locations.some(l=>l.id===m.location_id&&l.code===value));if(matches.length!==1){setError('Choose the warehouse/zone and scan a unique pallet/bin barcode');return}const match=matches[0];setPallet(String(match.id));setZone(String(match.parent_id));setPage(1);setError('')}
+ return <WarehouseScreen title="Pallet / bin inventory" subtitle="Warehouse → zone → pallet/bin → products"><SearchableSelect label="Warehouse" value={warehouse} options={[{value:'',label:'All authorized stock'},...warehouses.map(m=>({value:String(m.id),label:m.code,description:m.name}))]} onChange={v=>{setWarehouse(v);setZone('');setPallet('');setPage(1)}}/>{warehouse&&<><SearchableSelect label="Zone" value={zone} options={[{value:'',label:'All zones'},...zones.map(m=>({value:String(m.id),label:m.code,description:m.name}))]} onChange={v=>{setZone(v);setPallet('');setPage(1)}}/><SearchableSelect label="Pallet / bin / level" value={pallet} options={[{value:'',label:'All positions'},...pallets.map(m=>({value:String(m.id),label:m.code,description:m.location_type}))]} onChange={v=>{setPallet(v);setPage(1)}}/><Button title="Scan / enter pallet or bin barcode" secondary onPress={()=>setScanner(true)}/></>}
+ <Field label="Search product, barcode or location" value={search} onChangeText={v=>{setSearch(v);setPage(1)}}/><ErrorText error={error}/>{error&&<Button title="Retry stock lookup" secondary onPress={()=>setRetry(n=>n+1)}/>}
+ {!target?<><Text style={s.body}>{rows.length} units in your authorized locations</Text><Paginated items={rows} label="Warehouse inventory" resetKey={search}>{pageRows=>pageRows.map(a=><Card key={a.id}><Text style={s.sectionTitle}>{a.serial}</Text><Text>{a.product_name} · {a.status}</Text><Text style={s.small}>{a.location_name}</Text></Card>)}</Paginated></>:result?<><Card><Text style={s.sectionTitle}>{result.location.code} · {result.location.name}</Text><Text>{result.total} product units</Text><Text style={s.sectionTitle}>Products at this location</Text><Paginated items={result.summary as Row[]} label="Products at location" resetKey={target}>{rows=>rows.map(p=><Text key={p.product_id}>{p.sku} · {p.product_name}: {p.qty} PCS</Text>)}</Paginated>{!result.summary.length&&<Text>This location has no stored products.</Text>}</Card>{result.rows.map((row:Row)=><Card key={row.id}><Text style={s.sectionTitle}>{row.product_barcode}</Text><Text>{row.sku} · {row.product_name}</Text><Text>Zone {row.zone_code||'—'} · Position {row.location_code} · {row.status}</Text><Text style={s.small}>Master: {row.master_carton_barcode||'Loose stock'}</Text><Text style={s.small}>Inner carton: {row.inner_carton_barcode||'Direct product mapping'}</Text></Card>)}<Text>Page {result.page} of {result.pages} · {result.total} records</Text><Button title="Previous stock page" secondary disabled={result.page<=1} onPress={()=>setPage(result.page-1)}/><Button title="Next stock page" secondary disabled={result.page>=result.pages} onPress={()=>setPage(result.page+1)}/><SearchableSelect label="Stock rows per page" value={String(size)} options={[10,25,50].map(n=>({value:String(n),label:String(n)}))} onChange={v=>{setSize(Number(v));setPage(1)}}/></>:!error&&<Text>Loading location stock…</Text>}
+ {scanner&&<Scanner visible label="pallet / bin" onScan={scan} onClose={()=>setScanner(false)}/>}
+ </WarehouseScreen>;
 }

@@ -32,7 +32,7 @@ export async function createTransferAsn(c,user,t){
   const inserted=await query('INSERT INTO asn_lines(asn_id,product_id,expected_qty,expected_boxes,units_per_inner,inners_per_master) VALUES (?,?,?,?,?,?)',[asnId,line.product_id,rows.length,masters.length,product.units_per_inner_carton,product.inner_cartons_per_master],c);
   for(const barcode of masters){
    const [carton]=await query('SELECT id FROM cartons WHERE barcode=?',[barcode],c);
-   const mapping=rows.filter(p=>p.master_barcode===barcode).map(p=>({asset_id:p.id,product_barcode:p.serial}));
+   const mapping=rows.filter(p=>p.master_barcode===barcode).map(p=>({asset_id:p.id,product_barcode:p.serial,inner_carton_barcode:p.inner_barcode||undefined}));
    await query('INSERT INTO transfer_asn_cartons(asn_id,carton_id,asn_line_id,mapping) VALUES (?,?,?,?)',[asnId,carton.id,inserted.insertId,JSON.stringify(mapping)],c);
    await query("UPDATE cartons SET status='IN_TRANSIT' WHERE id=? OR parent_id=?",[carton.id,carton.id],c);
    await query("INSERT INTO movements(carton_id,from_location_id,to_location_id,movement_type,source_type,source_id,actor_id) VALUES (?,?,?,'CARTON_DISPATCH','transfer',?,?)",[carton.id,rows.find(p=>p.master_barcode===barcode).location_id,warehouse.location_id,t.id,user.id],c);
@@ -55,6 +55,7 @@ export async function processTransferMapping(c,user,asn,groups,manifest,defaultD
   if(!receipt)fail(`Master carton ${barcode} does not belong to this transfer ASN`);
   const mapping=decode(receipt.mapping,[]);
   if(group.serials.length!==mapping.length||group.serials.some(serial=>!mapping.some(m=>m.product_barcode===serial)))fail(`Keep the original master and product barcode mapping for ${barcode}`);
+  if(group.inners?.size&&[...group.inners].some(([inner,serials])=>serials.some(serial=>!mapping.some(m=>m.product_barcode===serial&&m.inner_carton_barcode===inner))))fail('Keep the original inner carton and product mapping for this transfer');
   const [bin]=await query(`SELECT l.* FROM inbound_masters m JOIN locations l ON l.id=m.location_id
    WHERE m.active=1 AND m.warehouse_id=? AND m.kind='PALLET' AND l.type='BIN' AND (m.code=? OR l.code=? OR l.id=?)`,[link.destination_warehouse_id,group.location||'',group.location||'',group.location?null:defaultDestination],c);
   if(!bin)fail(`Enter an authorized destination warehouse bin in putaway_location for ${barcode}`);

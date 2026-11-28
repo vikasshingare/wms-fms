@@ -1,4 +1,4 @@
-param([string]$ApiUrl='https://srv2091881.hstgr.cloud/service360/api')
+param([string]$ApiUrl='https://srv2091881.hstgr.cloud/service360/api',[ValidateSet('service360','wms')][string[]]$Variants=@('service360','wms'))
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 $source=Join-Path $root 'mobile'
@@ -29,7 +29,7 @@ try{
   # Keep the lockfile dependency graph aligned with the source project.
   npm install --ignore-scripts --no-audit --no-fund
   if($LASTEXITCODE -ne 0){throw 'Android staging dependencies failed'}
-  foreach($variant in @('service360','wms')){
+  foreach($variant in $Variants){
    $env:EXPO_PUBLIC_APP_ID=$variant
    Write-Host "Building $variant Android app"
    $history="C:\s360\$variant-ui-history"
@@ -43,7 +43,9 @@ try{
     if($LASTEXITCODE -ne 0){throw "Android build failed: $variant"}
    }finally{Pop-Location}
    $name=if($variant -eq 'wms'){'WMS'}else{'Service360'}
-   $destination=Join-Path $root "releases/$name-1.1.1.apk"
+   $releaseVersion=node -p "require('./app.config.js')({config:{}}).version"
+   if($LASTEXITCODE -ne 0){throw 'Unable to determine Android version'}
+   $destination=Join-Path $root "releases/$name-$releaseVersion.apk"
    Copy-Item 'android/app/build/outputs/apk/release/app-release.apk' $destination -Force
    Write-Host "Created $destination"
   }

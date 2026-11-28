@@ -1,3 +1,4 @@
+import {validateCartonScans} from './carton-mapping.js';
 import {Router} from 'express';
 import {randomBytes} from 'node:crypto';
 import {assertLocation,hasPermission,permittedLocations} from './authorization.js';
@@ -162,7 +163,7 @@ outboundRouter.post('/:id/pick-list',async(req,res)=>{
   for(const line of [...lines].sort((a,b)=>a.product_id-b.product_id)){
    const rows=await query(`SELECT a.id,a.serial,a.product_id,a.location_id,l.name location_name,p.sku,p.name product_name,
     p.units_per_inner_carton*p.inner_cartons_per_master units_per_box,
-    master.barcode master_barcode,inner_carton.barcode inner_barcode,
+    master.barcode master_barcode,inner_carton.barcode inner_barcode,a.master_carton_id IS NOT NULL master_intact,a.inner_carton_id IS NOT NULL inner_intact,
     COALESCE((SELECT MIN(m.created_at) FROM movements m WHERE m.asset_id=a.id AND m.movement_type IN ('RECEIPT','OPENING_BALANCE')),a.created_at) fifo_date
     FROM assets a JOIN locations l ON l.id=a.location_id JOIN products p ON p.id=a.product_id
     LEFT JOIN cartons master ON master.id=COALESCE(a.master_carton_id,a.original_master_carton_id)
@@ -201,6 +202,7 @@ outboundRouter.post('/:id/picked',async(req,res)=>{
   const transfer=await order(req.user,id,c,true);
   const picks=transfer.outbound.picks||[];
   if(!picks.length||!['RESERVED','PICKED'].includes(transfer.status))fail('Generate a pick list before confirming stock',409);
+  validateCartonScans(picks,req.body);
   const scans=req.body.serials;
   if(!Array.isArray(scans)||scans.length!==picks.length||new Set(scans).size!==picks.length||picks.some(pick=>!scans.includes(pick.serial)))fail('Scanned serials must match the complete FIFO pick list');
   if(transfer.status==='PICKED')return transfer;
@@ -217,7 +219,7 @@ outboundRouter.post('/:id/picked',async(req,res)=>{
   }
   for(const [inner,items] of transfer.outbound.destination_warehouse?[]:groups(assets,'inner_carton_id'))await breakCarton(c,req.user,inner,{serials:items.map(item=>item.serial),reason});
   await query("UPDATE transfers SET status='PICKED' WHERE id=?",[id],c);
-  await audit(c,req.user,'transfer',id,'PICKED',`${transfer.code} pick list confirmed`);
+  await audit(c,req.user,'transfer',id,'PICKED',`${transfer.code} pick list confirmed`,req.body.scan_mode==='CARTON'?{scanned_master_barcodes:req.body.scanned_master_barcodes,scanned_inner_barcodes:req.body.scanned_inner_barcodes,products_scanned:req.body.serials.length}:null);
   return order(req.user,id,c);
  }));
 });
@@ -233,6 +235,7 @@ outboundRouter.post('/:id/ship-out',async(req,res)=>{
   if(transfer.outbound.gate&&Object.keys(gate).every(key=>gate[key]===transfer.outbound.gate[key]))return transfer;
   if(transfer.status!=='PICKED')fail('Confirm the pick list before ship-out',409);
   const picks=transfer.outbound.picks;
+  validateCartonScans(picks,b);
   if(transfer.outbound.destination_warehouse)await validateWholeCartons(c,picks);
   const ids=picks.map(pick=>pick.id);
   const assets=await query(`SELECT id,location_id,status,master_carton_id,inner_carton_id FROM assets WHERE id IN (${marks(ids)}) ORDER BY id FOR UPDATE`,ids,c);
@@ -245,7 +248,7 @@ outboundRouter.post('/:id/ship-out',async(req,res)=>{
   }
   const receivingAsn=await createTransferAsn(c,req.user,transfer);
   await query("UPDATE transfers SET status='IN_TRANSIT',dispatched_at=UTC_TIMESTAMP(),outbound=? WHERE id=?",[JSON.stringify({...transfer.outbound,gate,receiving_asn_id:receivingAsn}),id],c);
-  await audit(c,req.user,'transfer',id,'GATE_SHIP_OUT',`${transfer.code} shipped via ${gate.transporter}`);
+  await audit(c,req.user,'transfer',id,'GATE_SHIP_OUT',`${transfer.code} shipped via ${gate.transporter}`,b.scan_mode==='CARTON'?{scanned_master_barcodes:b.scanned_master_barcodes,scanned_inner_barcodes:b.scanned_inner_barcodes,products_scanned:b.serials.length}:null);
   return order(req.user,id,c);
  }));
 });

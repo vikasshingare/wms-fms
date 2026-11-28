@@ -29,8 +29,9 @@ inboundRouter.get('/putaway-options',async(req,res)=>{
  for(const candidate of candidates){
   if(allowed&&!allowed.includes(candidate.receiving_location_id))continue;
   const asn=await asnDetails(candidate.id,req.user);
+  const previousMappings=asn.transfer?[]:await query('SELECT a.master_carton_id,a.serial product_barcode,i.barcode inner_carton_barcode FROM assets a LEFT JOIN cartons i ON i.id=a.inner_carton_id WHERE a.asn_id=?',[asn.id]);
   asns.push({id:asn.id,code:asn.code,warehouse_id:asn.warehouse_id,transfer:!!asn.transfer});
-  cartons.push(...asn.cartons.filter(c=>c.type==='MASTER_CARTON'&&c.status==='EXPECTED').map(c=>({...c,asn_id:asn.id,warehouse_id:asn.warehouse_id,transfer:!!asn.transfer,expected_serials:asn.transfer?c.mapping.map(item=>item.product_barcode):null})));
+  cartons.push(...asn.cartons.filter(c=>c.type==='MASTER_CARTON'&&c.status==='EXPECTED').map(c=>({...c,asn_id:asn.id,warehouse_id:asn.warehouse_id,units_per_inner:asn.lines.find(l=>l.id===c.asn_line_id)?.units_per_inner,inners_per_master:asn.lines.find(l=>l.id===c.asn_line_id)?.inners_per_master,expected_inner_mapping:asn.transfer?c.mapping.filter(item=>item.inner_carton_barcode):previousMappings.filter(item=>item.master_carton_id===c.id&&item.inner_carton_barcode),transfer:!!asn.transfer,expected_serials:asn.transfer?c.mapping.map(item=>item.product_barcode):previousMappings.filter(item=>item.master_carton_id===c.id).map(item=>item.product_barcode)})));
  }
  res.json({asns,cartons});
 });
@@ -44,14 +45,14 @@ inboundRouter.get('/masters/:id/stock',async(req,res)=>{
  const ids=[...new Set(locations)],page=Number(req.query.page||1),size=Number(req.query.page_size||10);
  if(!Number.isSafeInteger(page)||page<1||!Number.isSafeInteger(size)||![10,25,50,100].includes(size))fail('Invalid pagination');
  const search=String(req.query.search||'').trim().slice(0,180);
- const from=`FROM assets a JOIN products p ON p.id=a.product_id JOIN locations l ON l.id=a.location_id LEFT JOIN cartons c ON c.id=a.master_carton_id LEFT JOIN inbound_masters b ON b.id=(SELECT MIN(bm.id) FROM inbound_masters bm WHERE bm.location_id=l.id AND bm.kind='PALLET' AND bm.warehouse_id=${Number(['WAREHOUSE','HUB'].includes(selected.kind)?selected.id:selected.warehouse_id)}) LEFT JOIN inbound_masters z ON z.id=b.parent_id`;
+ const from=`FROM assets a JOIN products p ON p.id=a.product_id JOIN locations l ON l.id=a.location_id LEFT JOIN cartons c ON c.id=a.master_carton_id LEFT JOIN cartons ic ON ic.id=a.inner_carton_id LEFT JOIN inbound_masters b ON b.id=(SELECT MIN(bm.id) FROM inbound_masters bm WHERE bm.location_id=l.id AND bm.kind='PALLET' AND bm.warehouse_id=${Number(['WAREHOUSE','HUB'].includes(selected.kind)?selected.id:selected.warehouse_id)}) LEFT JOIN inbound_masters z ON z.id=b.parent_id`;
  const where=`WHERE a.location_id IN (${ids.length?ids.map(()=>'?').join(','):'NULL'}) AND a.status NOT IN ('EXPECTED','IN_TRANSIT')`;
  const summary=await query(`SELECT p.id product_id,p.sku,p.name product_name,COUNT(*) qty ${from} ${where} GROUP BY p.id,p.sku,p.name ORDER BY p.sku`,ids);
- const filter=search?' AND (LOCATE(?,p.sku)>0 OR LOCATE(?,p.name)>0 OR LOCATE(?,a.serial)>0 OR LOCATE(?,c.barcode)>0 OR LOCATE(?,COALESCE(b.code,l.code))>0)':'';
- const args=[...ids,...(search?Array(5).fill(search):[])];
+ const filter=search?' AND (LOCATE(?,p.sku)>0 OR LOCATE(?,p.name)>0 OR LOCATE(?,a.serial)>0 OR LOCATE(?,c.barcode)>0 OR LOCATE(?,ic.barcode)>0 OR LOCATE(?,COALESCE(b.code,l.code))>0)':'';
+ const args=[...ids,...(search?Array(6).fill(search):[])];
  const [count]=await query(`SELECT COUNT(*) total ${from} ${where}${filter}`,args);
  const total=Number(count.total),pages=Math.max(1,Math.ceil(total/size)),current=Math.min(page,pages);
- const rows=await query(`SELECT a.id,a.serial product_barcode,a.status,a.condition,p.sku,p.name product_name,c.barcode master_carton_barcode,COALESCE(b.code,l.code) location_code,b.location_type,z.code zone_code ${from} ${where}${filter} ORDER BY p.sku,a.serial,a.id LIMIT ? OFFSET ?`,[...args,size,(current-1)*size]);
+ const rows=await query(`SELECT a.id,a.serial product_barcode,a.status,a.condition,p.sku,p.name product_name,c.barcode master_carton_barcode,ic.barcode inner_carton_barcode,COALESCE(b.code,l.code) location_code,b.location_type,z.code zone_code ${from} ${where}${filter} ORDER BY p.sku,a.serial,a.id LIMIT ? OFFSET ?`,[...args,size,(current-1)*size]);
  res.json({location:selected,summary,total,page:current,page_size:size,pages,rows});
 });
 function requireMasterWrite(user){
