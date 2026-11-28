@@ -21,6 +21,8 @@ rollback(){
 trap rollback ERR
 cp -a "$old" "$release"
 tar -xzf /root/service360-masters.tgz -C "$release"
+grep -q 'src="/service360/assets/' "$release/web/dist/index.html"
+grep -q 'src="/wms/assets/' "$release/web/dist-wms/index.html"
 cp -a "$release/web/dist/." "$release/public/service360/"
 cp -a "$release/web/dist-wms/." "$release/public/wms/"
 chown -R root:service360 "$release"
