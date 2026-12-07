@@ -1,4 +1,21 @@
 export type ProductMapping={product_barcode:string;inner_carton_barcode?:string};
+type InnerMaster={barcode:string;qty:number;units_per_inner:number;expected_inner_mapping?:ProductMapping[]};
+export function validateInnerCarton(value:string,inners:string[],rows:ProductMapping[],master:InnerMaster,replacing=''){
+ const code=value.trim(),key=code.toUpperCase();
+ if(!code||code.length>80||/[\x00-\x1f\x7f]/.test(code))throw Error('Enter a valid inner carton barcode');
+ if(key===master.barcode.toUpperCase()||rows.some(r=>r.product_barcode.toUpperCase()===key))throw Error('Inner carton label must differ from master and product labels');
+ if(inners.some(i=>i!==replacing&&i.toUpperCase()===key))throw Error('Inner carton already scanned. Select it from the list.');
+ if(master.expected_inner_mapping?.length&&!master.expected_inner_mapping.some(r=>r.inner_carton_barcode===code))throw Error('Inner carton is not on this transfer');
+ if(!replacing&&inners.length>=Math.ceil(Number(master.qty)/Number(master.units_per_inner)))throw Error('All configured inner cartons have already been added');
+ if(replacing&&master.expected_inner_mapping?.length&&rows.some(r=>r.inner_carton_barcode===replacing&&!master.expected_inner_mapping!.some(e=>e.product_barcode===r.product_barcode&&e.inner_carton_barcode===code)))throw Error('Captured products belong to the original transfer inner carton. Remove its scans before replacing it.');
+ return code;
+}
+export function editInnerCarton(inners:string[],rows:ProductMapping[],master:InnerMaster,original:string,value:string){
+ if(!inners.includes(original))throw Error('Inner carton is no longer in this draft');
+ const code=validateInnerCarton(value,inners,rows,master,original);
+ return {inners:inners.map(i=>i===original?code:i),rows:rows.map(r=>r.inner_carton_barcode===original?{...r,inner_carton_barcode:code}:r),code};
+}
+export function removeInnerCarton(inners:string[],rows:ProductMapping[],code:string){return {inners:inners.filter(i=>i!==code),rows:rows.filter(r=>r.inner_carton_barcode!==code)};}
 export function addMappedProduct(rows:ProductMapping[],barcode:string,inner:string,master:{barcode:string;qty:number;units_per_inner:number;transfer?:boolean;expected_serials?:string[];expected_inner_mapping?:ProductMapping[]},legacy=false){
  const value=barcode.trim();if(!value||/[\x00-\x1f\x7f]/.test(value)||value.length>100)throw new Error('Enter a valid product barcode');
  if(rows.length>=Number(master.qty))throw new Error('This master carton is already complete');
