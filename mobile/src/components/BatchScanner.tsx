@@ -1,34 +1,47 @@
-import {WarehouseHero} from './WarehouseArtwork';
-import React,{useRef,useState} from 'react';
-import {Modal,View,StyleSheet,ScrollView} from 'react-native';
-import {CameraView,useCameraPermissions,scanFromURLAsync} from 'expo-camera';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {AppState,Modal,ScrollView,Vibration,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {WarehouseHero} from './WarehouseArtwork';
 import {Button,Field,Text,ErrorText,C,s} from './ui';
+import {SearchableSelect} from './SearchableSelect';
+import {ScanCamera} from '../scanning/ScanCamera';
+import {addCount,barcodeKey,Detection,formats,ScanEntry,ScanQueue,sessionCsv} from '../scanning/core';
+import {saveScanHistory,scanHistory,ScanHistory} from '../scanning/history';
+import {exportScanCsv} from '../scanning/export';
+import {useStore} from '../lib/store';
 export function BatchScanner({label,onScan,onClose}:{label:string;onScan:(value:string)=>boolean|Promise<boolean>;onClose:()=>void}){
- const [permission,ask]=useCameraPermissions();
- const [camera,setCamera]=useState(false),[ready,setReady]=useState(false),[manual,setManual]=useState(''),[count,setCount]=useState(0),[error,setError]=useState(''),[working,setWorking]=useState(false);
- const cameraRef=useRef<CameraView>(null),accepted=useRef(new Set<string>()),inFlight=useRef(new Set<string>()),last=useRef(new Map<string,number>()),batchLock=useRef(false),lastError=useRef('');
- async function scan(value:string,force=false):Promise<boolean>{
-  const barcode=value.trim(),key=barcode.toUpperCase();
-  if(!barcode)return false;if(accepted.current.has(key))return true;if(inFlight.current.has(key))return false;
-  const now=Date.now();if(!force&&now-(last.current.get(key)||0)<1000)return false;
-  last.current.set(key,now);inFlight.current.add(key);
-  try{if(!await onScan(barcode))throw new Error('Barcode was not accepted');accepted.current.add(key);setCount(n=>n+1);return true}
-  catch(e){lastError.current=(e as Error).message;setError(lastError.current);return false}finally{inFlight.current.delete(key)}
- }
- async function batch(values:string[]){
-  const failed:string[]=[];lastError.current='';setError('');for(const value of values)if(!await scan(value,true))failed.push(value);
-  if(failed.length)setError(`${failed.length} barcode(s) were not accepted. They remain in the manual entry box for correction. ${lastError.current}`);
-  setManual(failed.join('\n'));
- }
- return <Modal visible animationType="slide" onRequestClose={()=>{if(!working)onClose()}}><SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.root}>
-  <Button title="Back to process" icon="arrow-left" secondary disabled={working} onPress={onClose}/><WarehouseHero title="Capture barcodes" description={label} process={label.startsWith("Outbound")?"dispatch":"storage"} eyebrow="SCAN · VERIFY · CONTINUE"/><Text style={s.body}>Keep scanning labels. Accepted barcodes are counted once. {count} accepted in this scan session.</Text>
-  {camera&&permission?.granted?<><View style={{height:260}}><CameraView ref={cameraRef} style={{flex:1}} facing="back" onCameraReady={()=>setReady(true)} barcodeScannerSettings={{barcodeTypes:['code128','code39','qr','ean13','ean8','datamatrix']}} onBarcodeScanned={({data})=>{if(!batchLock.current)void scan(data)}}/></View>
-   <Button title="Capture frame: read multiple barcodes" disabled={!ready||working} onPress={()=>{if(batchLock.current)return;batchLock.current=true;setWorking(true);void(async()=>{try{const photo=await cameraRef.current?.takePictureAsync({quality:1});if(!photo)throw new Error('Camera did not return a picture');const found=await scanFromURLAsync(photo.uri,['code128','code39','qr','ean13','ean8','datamatrix']);if(!found.length)throw new Error('No labels detected. Move closer or enter missing barcodes manually.');await batch([...new Set(found.map(r=>r.data))])}catch(e){setError((e as Error).message)}finally{batchLock.current=false;setWorking(false)}})()}}/>
-  </>:<Button title="Start continuous camera scan" icon="camera" onPress={async()=>{try{const p=permission?.granted?permission:await ask();if(!p.granted)throw new Error('Camera permission denied. Use manual entry below.');setCamera(true)}catch(e){setError((e as Error).message)}}}/>}
-  <Field label="Manual barcode entry / scanner paste" placeholder="One barcode per line" multiline numberOfLines={4} editable={!working} autoCapitalize="none" autoCorrect={false} value={manual} onChangeText={setManual}/>
-  <Button title="Add entered barcodes" disabled={!manual.trim()||working} onPress={()=>{if(batchLock.current)return;batchLock.current=true;setWorking(true);void batch(manual.split(/\r?\n/).map(v=>v.trim()).filter(Boolean)).finally(()=>{batchLock.current=false;setWorking(false)})}}/>
-  <ErrorText error={error}/><Button title="Done scanning" secondary disabled={working} onPress={onClose}/>
+ const {user}=useStore();const userId=user?.id;
+ const [camera,setCamera]=useState(false),[paused,setPaused]=useState(false),[manual,setManual]=useState(''),[entries,setEntries]=useState<ScanEntry[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false),[detail,setDetail]=useState(false),[centerOnly,setCenterOnly]=useState(false),[feedback,setFeedback]=useState(true),[formatMode,setFormatMode]=useState('warehouse'),[saved,setSaved]=useState<ScanHistory|null>(null),[restore,setRestore]=useState(false);
+ const ref=useRef<ScanEntry[]>([]),callback=useRef(onScan),mounted=useRef(true),lastAttempt=useRef(new Map<string,number>()),session=useRef<ScanHistory|null>(null),feedbackRef=useRef(feedback),queue=useRef<ScanQueue|null>(null),captureGate=useRef(true),saveChain=useRef<Promise<unknown>>(Promise.resolve());
+ useEffect(()=>{callback.current=onScan;feedbackRef.current=feedback},[onScan,feedback]);
+ const persist=useCallback((rows:ScanEntry[])=>{
+  if(!userId||!rows.length)return;
+  if(!session.current)session.current={id:'SCAN-'+Date.now(),label,mode:'UNIQUE',entries:[],updatedAt:''};
+  const snapshot={...session.current,updatedAt:new Date().toISOString(),entries:rows};session.current=snapshot;
+  saveChain.current=saveScanHistory(userId,snapshot).catch(()=>{if(mounted.current)setError('Scans are captured, but local history could not be saved. Export CSV before closing.')});
+ },[userId,label]);
+ useEffect(()=>{
+  mounted.current=true;
+  const lane=new ScanQueue(value=>callback.current(value),code=>{const rows=addCount(ref.current,code,new Date().toISOString());ref.current=rows;if(mounted.current)setEntries(rows);persist(rows);if(feedbackRef.current){try{Vibration.vibrate(40)}catch{/* Feedback must not reject an accepted product. */}}});queue.current=lane;
+  const sub=AppState.addEventListener('change',state=>{if(state!=='active')persist(ref.current)});
+  if(userId)void scanHistory(userId).then(history=>{if(mounted.current)setSaved(history.find(h=>h.label===label&&h.entries.length>0)||null)}).catch(()=>{if(mounted.current)setError('Saved history could not be read. Current scanning is still available.')});
+  return()=>{mounted.current=false;lane.stop();sub.remove()};
+ },[userId,label,persist]);
+ const cameraCodes=useCallback((codes:Detection[])=>{
+  if(!captureGate.current)return;for(const code of codes){const key=barcodeKey(code.value),now=Date.now();if(now-(lastAttempt.current.get(key)||0)<1200)continue;lastAttempt.current.set(key,now);void queue.current?.enqueue(code).then(result=>{if(mounted.current&&result.status==='rejected')setError(result.error||'Label not accepted')})}
+ },[]);
+ async function addManual(){captureGate.current=false;setBusy(true);setError('');const failed:string[]=[];let reason='';try{for(const value of manual.split(/\r?\n/).map(v=>v.trim()).filter(Boolean)){const result=await queue.current?.enqueue({value,format:'manual'});if(result?.status==='rejected'){failed.push(value);reason=result.error||''}}setManual(failed.join('\n'));if(failed.length)setError(`${failed.length} barcode(s) were not accepted and remain for correction. ${reason}`)}finally{captureGate.current=!paused;setBusy(false)}}
+ async function close(){captureGate.current=false;setPaused(true);setBusy(true);try{queue.current?.stop();await queue.current?.drain();persist(ref.current);await saveChain.current;onClose()}finally{if(mounted.current)setBusy(false)}}
+ async function exportAccepted(){captureGate.current=false;setPaused(true);setBusy(true);try{await queue.current?.drain();persist(ref.current);await saveChain.current;await exportScanCsv('warehouse-scans.csv',sessionCsv(label,ref.current))}catch(e){setError((e as Error).message)}finally{if(mounted.current)setBusy(false)}}
+ return <Modal visible animationType="slide" onRequestClose={()=>{if(!busy)void close()}}><SafeAreaView style={{flex:1,backgroundColor:C.bg}}><ScrollView removeClippedSubviews={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:20,gap:14}}>
+  <Button title="Back to process" icon="arrow-left" secondary disabled={busy} onPress={()=>void close()}/><WarehouseHero title="Scan multiple labels" description={label} process={label.startsWith('Outbound')?'dispatch':'storage'} eyebrow="NATIVE MULTI-CODE · UNIQUE MAPPING"/>
+  <Text accessibilityRole="alert" style={s.body}>{entries.length} unique barcodes accepted. WMS checks every barcode before adding it. Session limit: 1,000.</Text>
+  <SearchableSelect label="Barcode formats" value={formatMode} options={[{value:'warehouse',label:'Warehouse: Code 128, Code 39, QR, Data Matrix'},{value:'all',label:'Warehouse + EAN / UPC retail labels'}]} onChange={setFormatMode}/>
+  {camera?<><ScanCamera active={!paused&&!busy} formats={formatMode==='warehouse'?['code-128','code-39','qr-code','data-matrix']:formats as unknown as string[]} detail={detail} centerOnly={centerOnly} accepted={entries.map(r=>r.value)} onCodes={cameraCodes} onError={setError}/><Button title={paused?'Resume scanning':'Pause & review'} secondary icon={paused?'play':'pause'} onPress={()=>{captureGate.current=paused;setPaused(!paused)}}/></>:<Button title="Start native multi-barcode camera" icon="camera" onPress={()=>{captureGate.current=true;setCamera(true);setPaused(false)}}/>}
+  <View style={{gap:10}}><Button title={detail?'Use standard resolution':'Use detail resolution (small labels)'} secondary icon="aperture" onPress={()=>setDetail(!detail)}/><Button title={centerOnly?'Scan full frame':'Scan center region only'} secondary icon="crop" onPress={()=>setCenterOnly(!centerOnly)}/><Button title={feedback?'Vibration on':'Vibration off'} secondary icon="bell" onPress={()=>setFeedback(!feedback)}/></View>
+  <Field label="Manual barcode entry / scanner paste" placeholder="One barcode per line" multiline numberOfLines={4} editable={!busy} autoCapitalize="none" autoCorrect={false} value={manual} onChangeText={setManual}/><Button title="Add entered barcodes" disabled={!manual.trim()||busy} onPress={()=>void addManual()}/>
+  {saved&&!restore&&<Button title={`Load saved labels for revalidation (${saved.entries.length})`} secondary icon="rotate-ccw" onPress={()=>{captureGate.current=false;setPaused(true);setRestore(true);setManual(saved.entries.map(e=>e.value).join('\n'))}}/>}
+  {entries.slice(-8).map(row=><Text key={row.value} style={s.small}>✓ {row.value} · {row.format}</Text>)}<ErrorText error={error}/>
+  <Button title="Export accepted scans to CSV" secondary icon="download" disabled={!entries.length||busy} onPress={()=>void exportAccepted()}/><Button title="Done scanning" disabled={busy} icon="check-circle" onPress={()=>void close()}/>
  </ScrollView></SafeAreaView></Modal>;
 }
-const styles=StyleSheet.create({root:{flexGrow:1,backgroundColor:C.bg,padding:20,gap:14}});

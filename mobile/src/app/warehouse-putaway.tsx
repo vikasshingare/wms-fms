@@ -34,19 +34,19 @@ export default function WarehousePutaway(){
     setBusy(true);const masters:Row[]=await request('/inbound/masters',token);const permitted=masters.filter(m=>m.kind==='PALLET'&&m.warehouse_id===asn.warehouse_id&&m.active);
     setBins((data?.locations||[]).filter(l=>l.type==='BIN'&&permitted.some(m=>m.location_id===l.id)&&(!l.product_id||l.product_id===carton.product_id)).map(l=>({...l,storage_code:permitted.find(m=>m.location_id===l.id)?.code})));
     if(!carton.units_per_inner||!carton.inners_per_master)throw new Error('The ASN product needs a valid carton configuration');
-    update({master:carton,inner:'',inners:[],rows:[]});setCondition('GOOD');setDestination('');return;
+    update({master:carton,inner:'',inners:[],rows:[]});setCondition('GOOD');setDestination('');return true;
    }
-   if(stage==='bin'){const bin=bins.find(b=>[b.code,b.storage_code].includes(value));if(!bin)throw new Error('Pallet/bin is not eligible for this master carton and warehouse');setDestination(String(bin.id));return;}
+   if(stage==='bin'){const bin=bins.find(b=>[b.code,b.storage_code].includes(value));if(!bin)throw new Error('Pallet/bin is not eligible for this master carton and warehouse');setDestination(String(bin.id));return true;}
    const current=ref.current;if(!current.master)throw new Error('Scan a master carton first');
    if(condition==='GOOD'&&!destination)throw new Error('Choose or scan the destination pallet/bin first');
    if(value.length>80||/[\x00-\x1f\x7f]/.test(value)||!value)throw new Error('Enter a valid inner carton barcode');
    if(value.toUpperCase()===current.master.barcode.toUpperCase()||current.rows.some(r=>r.product_barcode.toUpperCase()===value.toUpperCase()))throw new Error('Inner carton label must differ from master and product labels');
-   const existing=current.inners.find(i=>i.toUpperCase()===value.toUpperCase());if(existing){update({...current,inner:existing});return;}
+   const existing=current.inners.find(i=>i.toUpperCase()===value.toUpperCase());if(existing){update({...current,inner:existing});return true;}
    if(current.master.expected_inner_mapping?.length&&!current.master.expected_inner_mapping.some((r:Row)=>r.inner_carton_barcode===value))throw new Error('Inner carton is not on this transfer');
    if(current.inners.length>=expectedInners)throw new Error('All configured inner cartons have already been added');
    if(current.inner&&current.rows.filter(r=>r.inner_carton_barcode===current.inner).length<units)throw new Error('Complete the current inner carton before starting the next one');
-   update({...current,inner:value,inners:[...current.inners,value]});
-  }catch(e){setError((e as Error).message)}finally{setBusy(false)}
+   update({...current,inner:value,inners:[...current.inners,value]});return true;
+  }catch(e){setError((e as Error).message);throw e}finally{setBusy(false)}
  }
  function product(value:string){
   const current=ref.current;if(!current.master)throw new Error('Scan a master carton first');
@@ -65,6 +65,6 @@ export default function WarehousePutaway(){
   <Paginated items={draft.rows} label="Captured products" resetKey={master.barcode}>{rows=>rows.map(row=><Card key={row.product_barcode}><Text>{row.inner_carton_barcode||'Direct mapping'} → {row.product_barcode}</Text><Button title="Remove product scan" secondary disabled={busy} onPress={()=>update({...ref.current,rows:ref.current.rows.filter(r=>r.product_barcode!==row.product_barcode)})}/></Card>)}</Paginated>
   <Button title="Confirm mapping and put away" disabled={busy||!complete||((condition==='GOOD'||master.transfer)&&!destination)} onPress={()=>void save()}/><Button title="Discard unsaved scans" secondary disabled={busy} onPress={()=>update(empty)}/></Card></>}
   <ErrorText error={error}/>{notice?<Text accessibilityRole="alert" style={s.body}>{notice}</Text>:null}
-  {scanner==='product'?<BatchScanner label={`Products for ${draft.inner||master?.barcode}`} onScan={product} onClose={()=>setScanner(null)}/>:scanner&&<Scanner visible label={scanner==='bin'?'pallet / bin':`${scanner} carton`} onClose={()=>setScanner(null)} onScan={value=>void capture(value,scanner)}/>}
+  {scanner==='product'?<BatchScanner label={`Products for ${draft.inner||master?.barcode}`} onScan={product} onClose={()=>setScanner(null)}/>:scanner&&<Scanner visible label={scanner==='bin'?'pallet / bin':`${scanner} carton`} onClose={()=>setScanner(null)} onScan={value=>capture(value,scanner)}/>}
  </WarehouseScreen>;
 }
