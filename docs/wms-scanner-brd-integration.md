@@ -1,4 +1,4 @@
-# Intelligent matrix scanner integration — WMS 1.3.2
+# Intelligent matrix scanner integration — WMS 1.3.3
 
 This adapts Intelligent_Matrix_Barcode_Scanner_BRD.docx to the existing React Native / Expo SDK 58 app. The document's Flutter proposal is not a migration instruction. The master → inner carton → unique product hierarchy and server authorization remain authoritative.
 
@@ -45,16 +45,20 @@ Run npm --prefix mobile run typecheck, npm --prefix mobile run lint and npm --pr
 After installing: sign-in screen → Check device barcode scanner → Run offline multi-label decoder check, then Start camera check. Operational scans remain under Inbound putaway and Outbound pick & ship. Drawer → Scan sessions & counting opens the non-posting history/count/export aid. CSV barcode columns should be imported as text in spreadsheet applications to retain leading zeroes; export also neutralizes formula-leading text.
 ## Verification
 
-TypeScript and Expo lint passed. All 50 mobile runtime tests passed, including 24 carton, scanner queue, duplicate, tracker, count and CSV checks. Both admin production builds and the WMS production web export passed. The signed WMS 1.3.2 (version code 10) release targets Android 36, supports Android 24+, and includes arm64-v8a, armeabi-v7a and x86_64. The existing signing identity is retained. APK signature, 16 KB ZIP alignment and all 66 packaged 64-bit ELF load alignments were checked. The bundled native decoder read all four synthetic Code 128 labels, including leading zeroes, on Android emulators. Live camera decoding and duplicate suppression were observed; emulator image-file optics did not establish reliable multi-label camera coverage or preview alignment. Physical-device pilot acceptance remains outstanding. Devices without torch or exposure support do not receive those controlled camera settings.
+TypeScript and Expo lint passed. All 53 mobile runtime tests passed, including 27 carton, scanner queue, duplicate, tracker, count and CSV checks. Both admin production builds and the WMS production web export passed. The signed WMS 1.3.3 (version code 11) release targets Android 36, supports Android 24+, and includes arm64-v8a, armeabi-v7a and x86_64. The existing signing identity is retained. APK signature, 16 KB ZIP alignment and all 66 packaged 64-bit ELF load alignments were checked. The bundled native decoder read all four synthetic Code 128 labels, including leading zeroes, on Android emulators. Live camera decoding and duplicate suppression were observed; emulator image-file optics did not establish reliable multi-label camera coverage or preview alignment. Physical-device pilot acceptance remains outstanding. Devices without torch or exposure support do not receive those controlled camera settings.
 
-## Inner carton collection (1.3.2)
+## Inner carton collection (1.3.3)
 
-A successful master scan opens the multiple-inner-carton camera immediately. Collect all inner labels before capturing products; a pallet is required before product mapping or good-stock putaway. Newest accepted cartons appear first with a paginated list, and case-insensitive duplicates are rejected. Edit or remove from the live list first drains and closes the camera queue. The draft allows selecting any inner for product scanning. Edits preserve valid product mappings; removing an inner removes only its product scans. Transfer corrections cannot change original product ownership. All changes remain an unsaved draft until Confirm mapping and put away.
+A successful master scan opens the multiple-inner-carton camera immediately. Collect all inner labels before capturing products; a pallet is required before good-stock putaway. Newest accepted cartons appear first with a paginated list, and case-insensitive duplicates are rejected. Edit or remove from the live list first drains and closes the camera queue. The draft allows selecting any inner for product scanning. Edits preserve valid product mappings; removing an inner removes only its product scans. Transfer corrections cannot change original product ownership. All changes remain an unsaved draft until Confirm mapping and put away.
 
-## Full-screen putaway sequence (1.3.2)
+## Full-screen putaway sequence (1.3.3)
 
 Scan one master. The inner-carton camera occupies the available screen between a pinned count header and Complete scanning footer. The counter shows unique scanned / required cartons; completion requires the configured count. Review/manual entry pauses the camera and keeps edit/remove controls. Back preserves the draft without completing it.
 
-Complete scanning drains the validation queue. Existing validated product mappings are reused. New cartons with missing product identities still need product-barcode scans, before pallet selection; no synthetic serial numbers are created. Choose an authorized pallet/bin after all required scans and submit. Corrections or removals invalidate completion/location as appropriate.
+Complete scanning drains the validation queue. Existing validated product mappings are reused. New cartons with missing product identities still need product-barcode scans, before submission; pallet selection opens immediately after inner Complete, and no synthetic serial numbers are created. Choose an authorized pallet/bin after inner Complete; submit after all required product mappings are complete. Corrections or removals invalidate completion/location as appropriate.
 
 Version-only local builds can pass service360VersionName and service360VersionCode to tools/android-short-paths.gradle, matching app.config.js. This preserves generated native sources and compiled objects. Native dependency or plugin changes still require CNG prebuild.
+
+## Pallet visibility correction (1.3.3)
+
+Location selection depends on inner-scan completion, independently of product-mapping completion. Submit still requires the complete product mapping. The pallet selector appears above the scan list after Complete. Options come from fresh authorized warehouse masters and a fresh bootstrap location list, retaining product restrictions and supporting numeric/string IDs. An empty list has a clear message and refresh action. Selecting a pallet survives subsequent product scans; changing inner carton structure still invalidates completion and destination.

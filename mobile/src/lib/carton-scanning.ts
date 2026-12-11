@@ -47,3 +47,12 @@ export function completedInnerMappings(master:InnerMaster,inners:string[]){
  if(rows.length!==Number(master.qty))return [];
  return rows;
 }
+
+export function putawayReadiness(masterSelected:boolean,innerScanComplete:boolean,productsComplete:boolean,legacy=false,editing=false){
+ const canSelectLocation=masterSelected&&(legacy||innerScanComplete)&&!editing;
+ return {canSelectLocation,canSubmit:canSelectLocation&&productsComplete};
+}
+export function eligiblePutawayBins(masters:Record<string,any>[],locations:Record<string,any>[],warehouseId:number|string,productId:number|string):Record<string,any>[]{
+ const permitted=new Map(masters.filter(m=>m.kind==='PALLET'&&m.active&&Number(m.warehouse_id)===Number(warehouseId)&&m.location_id).map(m=>[Number(m.location_id),m]));
+ return locations.filter(l=>l.type==='BIN'&&permitted.has(Number(l.id))&&(!l.product_id||Number(l.product_id)===Number(productId))).map(l=>({...l,storage_code:permitted.get(Number(l.id))!.code}));
+}
