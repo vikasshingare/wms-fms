@@ -5,9 +5,9 @@ module.exports = ({ config }) => {
   name: wms ? 'WMS' : 'Service360',
   slug: wms ? 'service360-wms' : 'service360-field',
   scheme: wms ? 'service360-wms' : 'service360',
-  version: wms ? '1.3.1' : '1.1.1',
+  version: wms ? '1.3.2' : '1.1.1',
   web: {...config.web,name:wms?'WMS':'Service360',description:wms?'Warehouse inventory, receiving and putaway':'Field tasks, customer service and engineer stock'},
-  android: {...config.android, permissions:[...(config.android?.permissions||[]),'android.permission.CAMERA','android.permission.VIBRATE'], package:wms?'local.service360.wms':'local.service360.field',versionCode:wms?9:5},
+  android: {...config.android, permissions:[...(config.android?.permissions||[]),'android.permission.CAMERA','android.permission.VIBRATE'], package:wms?'local.service360.wms':'local.service360.field',versionCode:wms?10:5},
   ios: {...config.ios,bundleIdentifier:wms?'local.service360.wms':'local.service360.field'},
   plugins: [...(config.plugins || []), 'expo-sharing', './plugins/withReleaseSigning'],
   experiments: {

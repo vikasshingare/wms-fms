@@ -36,3 +36,14 @@ export function addPickScan(picks:any[],proof:{masters:string[];inners:string[];
  if(stage==='product'&&matches.some(p=>(p.master_barcode&&!proof.masters.includes(p.master_barcode))||(p.inner_barcode&&!proof.inners.includes(p.inner_barcode))))throw new Error('Scan the parent master and inner carton first');
  return {...proof,[field]:[...proof[field],barcode]};
 }
+
+export function completedInnerMappings(master:InnerMaster,inners:string[]){
+ const expected=Math.ceil(Number(master.qty)/Number(master.units_per_inner));
+ if(!expected||inners.length!==expected||new Set(inners.map(i=>i.toUpperCase())).size!==expected)throw Error('Scan all configured inner cartons before completing');
+ const known=master.expected_inner_mapping||[];
+ if(!known.length)return [];
+ let rows:ProductMapping[]=[];
+ for(const row of known.filter(r=>r.inner_carton_barcode&&inners.includes(r.inner_carton_barcode)))rows=addMappedProduct(rows,row.product_barcode,row.inner_carton_barcode!,master);
+ if(rows.length!==Number(master.qty))return [];
+ return rows;
+}

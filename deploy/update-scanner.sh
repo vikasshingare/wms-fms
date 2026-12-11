@@ -26,7 +26,7 @@ grep -q 'src="/wms/assets/' "$release/web/dist-wms/index.html"
 cp -a "$release/web/dist/." "$release/public/service360/"
 cp -a "$release/web/dist-wms/." "$release/public/wms/"
 cp -a "$release/mobile/dist-wms/." "$release/public/wms/mobile/"
-install -m 644 "$release/releases/WMS-1.3.1.apk" "$release/public/wms/downloads/WMS-1.3.1.apk"
+install -m 644 "$release/releases/WMS-1.3.2.apk" "$release/public/wms/downloads/WMS-1.3.2.apk"
 chown -R root:service360 "$release"
 chmod -R g+rX "$release"
 chmod 755 "$release"
@@ -46,4 +46,4 @@ curl -fsS https://srv2091881.hstgr.cloud/wms/ >/dev/null
 curl -fsS https://srv2091881.hstgr.cloud/service360/ >/dev/null
 mysql -N -e 'SELECT "After",(SELECT COUNT(*) FROM service360.users),(SELECT COUNT(*) FROM service360.assets),(SELECT COUNT(*) FROM service360.asns);'
 trap - ERR
-echo "Activated WMS scanner 1.3.1: $release"
+echo "Activated WMS scanner 1.3.2: $release"
