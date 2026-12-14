@@ -1,0 +1,351 @@
+{
+  "date": "2026-12-14",
+  "overallAcceptance": "PENDING",
+  "productionModuleSha256": "612c77aadd74043d185fabd9ff2e4350c1b7b9e2da1aa6d35ef1b733917d5565",
+  "physicalCamera": {
+    "status": "NOT_RUN",
+    "reason": "No Android device connected; user cannot connect phone now",
+    "physicalLabels21": {
+      "decoded": null,
+      "scanTimeMs": null
+    },
+    "physicalLabels50": {
+      "decoded": null,
+      "scanTimeMs": null
+    },
+    "onDevicePalletUi": "NOT_RUN"
+  },
+  "beforeFix": {
+    "scope": "Authenticated real HTTP/MySQL workflow tests in disposable database copy; no physical camera tests",
+    "cases": [
+      {
+        "name": "real bcrypt/JWT WMS login in isolated API",
+        "result": "PASS"
+      },
+      {
+        "name": "same pallet code in two warehouses has distinct physical locations",
+        "result": "PASS"
+      },
+      {
+        "name": "unsaved manifest excluded from options",
+        "result": "PASS"
+      },
+      {
+        "name": "mapping without saved manifest rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "missing-manifest rejection leaves no assets",
+        "result": "PASS"
+      },
+      {
+        "name": "incorrect manifest box total rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "fresh authorized options resolve master despite product-first batch",
+        "result": "PASS"
+      },
+      {
+        "name": "reported barcode not registered in snapshot",
+        "result": "PASS"
+      },
+      {
+        "name": "other warehouse operator cannot see pending master",
+        "result": "PASS"
+      },
+      {
+        "name": "other warehouse operator cannot process ASN",
+        "result": "PASS"
+      },
+      {
+        "name": "auditor cannot submit putaway",
+        "result": "PASS"
+      },
+      {
+        "name": "mobile pallet options contain correct bin and exclude foreign/inactive bins",
+        "result": "PASS"
+      },
+      {
+        "name": "inner completion enables pallet before final product submission",
+        "result": "PASS"
+      },
+      {
+        "name": "wrong warehouse pallet rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "insufficient bin capacity rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "failed destination submissions roll back receipt and assets",
+        "result": "PASS"
+      },
+      {
+        "name": "server rejects inactive pallet even for direct/stale submission",
+        "result": "FAIL",
+        "detail": {
+          "httpStatus": 200
+        }
+      },
+      {
+        "name": "all 21 assets committed to selected pallet with original master/inner ownership",
+        "result": "PASS"
+      },
+      {
+        "name": "three inner cartons stored together on selected pallet",
+        "result": "PASS"
+      },
+      {
+        "name": "putaway task completed for exact destination and 21 pieces",
+        "result": "PASS"
+      },
+      {
+        "name": "duplicate matching submission does not duplicate assets",
+        "result": "PASS"
+      },
+      {
+        "name": "completed master removed from pending options",
+        "result": "PASS"
+      }
+    ],
+    "summary": {
+      "passed": 21,
+      "failed": 1
+    },
+    "issues": [
+      "server rejects inactive pallet even for direct/stale submission"
+    ],
+    "cleanup": true,
+    "liveCountsBefore": "6\t103\t12\t202\t231\t7",
+    "liveCountsAfter": "6\t103\t12\t202\t231\t7",
+    "liveCountsUnchanged": true
+  },
+  "candidateFix": {
+    "scope": "Authenticated real HTTP/MySQL workflow tests in disposable database copy; no physical camera tests",
+    "cases": [
+      {
+        "name": "real bcrypt/JWT WMS login in isolated API",
+        "result": "PASS"
+      },
+      {
+        "name": "same pallet code in two warehouses has distinct physical locations",
+        "result": "PASS"
+      },
+      {
+        "name": "unsaved manifest excluded from options",
+        "result": "PASS"
+      },
+      {
+        "name": "mapping without saved manifest rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "missing-manifest rejection leaves no assets",
+        "result": "PASS"
+      },
+      {
+        "name": "incorrect manifest box total rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "fresh authorized options resolve master despite product-first batch",
+        "result": "PASS"
+      },
+      {
+        "name": "reported barcode not registered in snapshot",
+        "result": "PASS"
+      },
+      {
+        "name": "other warehouse operator cannot see pending master",
+        "result": "PASS"
+      },
+      {
+        "name": "other warehouse operator cannot process ASN",
+        "result": "PASS"
+      },
+      {
+        "name": "auditor cannot submit putaway",
+        "result": "PASS"
+      },
+      {
+        "name": "mobile pallet options contain correct bin and exclude foreign/inactive bins",
+        "result": "PASS"
+      },
+      {
+        "name": "inner completion enables pallet before final product submission",
+        "result": "PASS"
+      },
+      {
+        "name": "wrong warehouse pallet rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "insufficient bin capacity rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "failed destination submissions roll back receipt and assets",
+        "result": "PASS"
+      },
+      {
+        "name": "server rejects inactive pallet even for direct/stale submission",
+        "result": "PASS",
+        "detail": {
+          "httpStatus": 403
+        }
+      },
+      {
+        "name": "all 21 assets committed to selected pallet with original master/inner ownership",
+        "result": "PASS"
+      },
+      {
+        "name": "three inner cartons stored together on selected pallet",
+        "result": "PASS"
+      },
+      {
+        "name": "putaway task completed for exact destination and 21 pieces",
+        "result": "PASS"
+      },
+      {
+        "name": "duplicate matching submission does not duplicate assets",
+        "result": "PASS"
+      },
+      {
+        "name": "duplicate matching submission does not duplicate movements",
+        "result": "PASS"
+      },
+      {
+        "name": "completed master removed from pending options",
+        "result": "PASS"
+      },
+      {
+        "name": "automatic recommendation rejects warehouses with no active bins",
+        "result": "PASS"
+      }
+    ],
+    "summary": {
+      "passed": 24,
+      "failed": 0
+    },
+    "issues": [],
+    "cleanup": true,
+    "liveCountsBefore": "6\t103\t12\t202\t231\t7",
+    "liveCountsAfter": "6\t103\t12\t202\t231\t7",
+    "liveCountsUnchanged": true
+  },
+  "deployedCode": {
+    "scope": "Authenticated real HTTP/MySQL workflow tests in disposable database copy; no physical camera tests",
+    "cases": [
+      {
+        "name": "real bcrypt/JWT WMS login in isolated API",
+        "result": "PASS"
+      },
+      {
+        "name": "same pallet code in two warehouses has distinct physical locations",
+        "result": "PASS"
+      },
+      {
+        "name": "unsaved manifest excluded from options",
+        "result": "PASS"
+      },
+      {
+        "name": "mapping without saved manifest rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "missing-manifest rejection leaves no assets",
+        "result": "PASS"
+      },
+      {
+        "name": "incorrect manifest box total rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "fresh authorized options resolve master despite product-first batch",
+        "result": "PASS"
+      },
+      {
+        "name": "reported barcode not registered in snapshot",
+        "result": "PASS"
+      },
+      {
+        "name": "other warehouse operator cannot see pending master",
+        "result": "PASS"
+      },
+      {
+        "name": "other warehouse operator cannot process ASN",
+        "result": "PASS"
+      },
+      {
+        "name": "auditor cannot submit putaway",
+        "result": "PASS"
+      },
+      {
+        "name": "mobile pallet options contain correct bin and exclude foreign/inactive bins",
+        "result": "PASS"
+      },
+      {
+        "name": "inner completion enables pallet before final product submission",
+        "result": "PASS"
+      },
+      {
+        "name": "wrong warehouse pallet rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "insufficient bin capacity rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "failed destination submissions roll back receipt and assets",
+        "result": "PASS"
+      },
+      {
+        "name": "server rejects inactive pallet even for direct/stale submission",
+        "result": "PASS",
+        "detail": {
+          "httpStatus": 403
+        }
+      },
+      {
+        "name": "all 21 assets committed to selected pallet with original master/inner ownership",
+        "result": "PASS"
+      },
+      {
+        "name": "three inner cartons stored together on selected pallet",
+        "result": "PASS"
+      },
+      {
+        "name": "putaway task completed for exact destination and 21 pieces",
+        "result": "PASS"
+      },
+      {
+        "name": "duplicate matching submission does not duplicate assets",
+        "result": "PASS"
+      },
+      {
+        "name": "duplicate matching submission does not duplicate movements",
+        "result": "PASS"
+      },
+      {
+        "name": "completed master removed from pending options",
+        "result": "PASS"
+      },
+      {
+        "name": "automatic recommendation rejects warehouses with no active bins",
+        "result": "PASS"
+      }
+    ],
+    "summary": {
+      "passed": 24,
+      "failed": 0
+    },
+    "issues": [],
+    "cleanup": true,
+    "liveCountsBefore": "6\t103\t12\t202\t231\t7",
+    "liveCountsAfter": "6\t103\t12\t202\t231\t7",
+    "liveCountsUnchanged": true
+  }
+}
