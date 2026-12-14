@@ -85,3 +85,17 @@ This is a test candidate, not an accepted production fix. Keep the live default 
 - `npm --prefix mobile run lint`: passed.
 - `git diff --check`: passed (line-ending normalization notices only).
 - Android platform-tools `adb devices -l`: no connected devices; physical acceptance unavailable.
+
+### Signed candidate verification
+
+Android release build succeeded (14m 54s). APK: `WMS-1.4.0-rc.1.apk`, package `local.service360.wms`, versionCode 12; minimum Android API 24, target 36; arm64-v8a, armeabi-v7a and x86_64 included. Existing release signing certificate verified. ZIP 16 KB alignment and all 66 inspected 64-bit ELF libraries passed alignment checks. Production API URL verified in the bundled code; the previous local QA endpoint is absent. New collection UI and diagnostics strings verified in the Hermes bundle, accounting for both UTF-8 and UTF-16 string storage.
+
+SHA-256: `ca257eb304b0b0607b96a6a6fb3ad98b161b21637c2453df9d6cb12e011fdd06`.
+
+Source implementation: [fee8370](https://github.com/vikasshingare/wms-fms/commit/fee8370503e1510db27c3e435bccd1c626efbcb3).
+
+Barcode input still follows the existing WMS printable-character, 100-character and surrounding-whitespace normalization rules. No numeric conversion, suffix-only matching or serial-number shortening was added. Installing/launching this candidate and its new UI on a real phone has not been verified in this session.
+
+Candidate download: [WMS 1.4.0-rc.1 APK — physical testing pending](https://srv2091881.hstgr.cloud/wms/downloads/WMS-1.4.0-rc.1.apk). Uploaded server-file SHA-256 matches the verified local APK. HTTP range requests return 206 with the expected total size of 123,796,336 bytes. Live WMS and Service360 web pages both returned HTTP 200; API health reports `ok` and database `connected`. No live application activation, service restart, SQL changes or stock write was performed.
+
+Full public HTTP byte verification completed by downloading eight ranges, checking each range size, concatenating them in order, and comparing the complete resulting file's SHA-256 with the signed local APK. The hashes match: `ca257eb304b0b0607b96a6a6fb3ad98b161b21637c2453df9d6cb12e011fdd06`. The slow redundant single-stream download was cancelled after this successful full-file verification. This download check is artifact integrity evidence, not physical-camera acceptance evidence.
