@@ -3,7 +3,7 @@ import {AppState,View} from 'react-native';
 import {CameraView,useCameraPermissions,BarcodeType} from 'expo-camera';
 import {Button,Text,s} from '../components/ui';
 import type {ScanCameraProps} from './ScanCamera.types';
-const names:Record<string,BarcodeType>={'code-128':'code128','code-39':'code39','ean-13':'ean13','ean-8':'ean8','upc-a':'upc_a','upc-e':'upc_e','qr-code':'qr','data-matrix':'datamatrix'};
+const names:Record<string,BarcodeType>={'code-128':'code128','code-39':'code39','code-93':'code93','codabar':'codabar','itf':'itf14','ean-13':'ean13','ean-8':'ean8','upc-a':'upc_a','upc-e':'upc_e','qr-code':'qr','data-matrix':'datamatrix'};
 /** Browser/Expo camera fallback. Native builds use the ML Kit frame pipeline. */
 export function ScanCamera({active,formats,fullScreen=false,onCodes,onError}:ScanCameraProps){
  const [permission,ask]=useCameraPermissions(),[foreground,setForeground]=useState(AppState.currentState==='active'),[torch,setTorch]=useState(false);

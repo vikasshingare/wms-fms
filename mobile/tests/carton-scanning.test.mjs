@@ -7,6 +7,15 @@ const require=createRequire(new URL('../package.json',import.meta.url)),ts=requi
 const {outputText}=ts.transpileModule(readFileSync(new URL('../src/lib/carton-scanning.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}});vm.runInNewContext(outputText,{module,exports:module.exports});
 const {addMappedProduct,addPickScan,validateInnerCarton,editInnerCarton,removeInnerCarton,completedInnerMappings,putawayReadiness,eligiblePutawayBins}=module.exports;
 const master={barcode:'MASTER',qty:4,units_per_inner:2};
+const {selectInnerBatch,selectProductBatch}=module.exports;
+test('inner selection validates the entire batch before changing warehouse draft',()=>{
+ const inners=[],rows=[];assert.throws(()=>selectInnerBatch(master,inners,rows,['A','MASTER']),/differ/);assert.equal(inners.length,0);assert.equal(rows.length,0);
+ const result=selectInnerBatch(master,inners,rows,['A','B']);assert.equal(result.inners.join(','),'A,B');assert.equal(inners.length,0);
+});
+test('product batch rejection leaves the original mapping unchanged',()=>{
+ const rows=[];assert.throws(()=>selectProductBatch(master,['A','B'],rows,'A',['0001','0001']),/already captured/);assert.equal(rows.length,0);
+ const result=selectProductBatch(master,['A','B'],rows,'A',['0001','0002']);assert.equal(result.length,2);assert.equal(rows.length,0);assert.equal(result[0].inner_carton_barcode,'A');
+});
 test('multiple products retain leading zeroes and map to separate inner cartons',()=>{let r=[];for(const [inner,serial] of [['A','0001'],['A','0002'],['B','0003'],['B','0004']])r=addMappedProduct(r,serial,inner,master);assert.equal(r.length,4);assert.equal(r[0].product_barcode,'0001');assert.equal(r[3].inner_carton_barcode,'B')});
 test('products cannot be scanned before an inner carton',()=>assert.throws(()=>addMappedProduct([],'P','',master),/inner carton first/));
 test('duplicate products are rejected across inner cartons regardless of case',()=>assert.throws(()=>addMappedProduct([{product_barcode:'Abc',inner_carton_barcode:'A'}],'abc','B',master),/already captured/));

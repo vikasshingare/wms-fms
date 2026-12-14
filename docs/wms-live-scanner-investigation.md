@@ -1,0 +1,87 @@
+# WMS live multi-barcode scanner investigation — candidate 1.4.0-rc.1
+
+Date: 14 December 2026. Status: implementation candidate; physical-camera acceptance pending.
+
+## Findings and root-cause boundary
+
+Confirmed source defects: the previous live result path required two overlapping observations within a short tracker lifetime before publishing identities. Moving or intermittently readable labels could therefore decode without reaching the collection. A coordinate-conversion exception could also discard an otherwise decoded frame. The master picker replaced its candidate list on each frame and closed on a single candidate, preventing a durable review session. These are result-delivery/state defects, not proof that ML Kit itself returned zero on the reported phone.
+
+The exact reason the reported physical scene produced zero native decodes is NOT established. A working preview and the historical offline 4/4 check do not establish live decoding. Only the text request arrived in this attachment directory; the referenced carton photograph is absent. `adb devices -l` found no connected phone. Resolution, actual focus, printed module size, lighting, orientation on that phone, native errors and raw decoder counts still require observation.
+
+## Existing implementation inspected
+
+VisionCamera, its barcode scanner and camera worklets are version 5.2.5. The Android scanner uses bundled ML Kit 17.3.0. Inspected the single scanner, batch scanner, queue/tracker, coordinates, Putaway integration, installed TypeScript contracts, native HybridBarcodeScanner and InputImage conversion, and the offline decoder diagnostic.
+
+The live YUV path uses InputImage.fromMediaImage with CameraX image rotation metadata. The installed scanner's synchronous method waits for ML Kit via Tasks.await on the dedicated background frame runtime. The image remains alive until the method and coordinate copying finish, then frame.dispose runs in finally. This is already background processing, not a UI-thread decoder. The installed asynchronous runner contains an unsupported scheduleOnRuntime TODO; switching blindly to it would reduce reliability. Retained the supported background callback with dropFramesWhileBusy backpressure. No native package replacement or database migration.
+
+Offline diagnostics use a sharp, preloaded image; live frames depend on optics, focus, exposure, actual selected resolution and movement. Historical offline results are not new physical test results.
+
+## Changes
+
+- Forward every nonempty decoded result immediately, without the 180 ms pre-decode delay or the tracker's two-hit acceptance gate. Tracking is now optional overlay presentation, independent of collection identity.
+- Catch optional coordinate conversion failures per barcode; retain raw values even when overlay geometry is unavailable. Center filtering remains explicit for other existing scanner consumers; Putaway collection uses the whole frame.
+- Default Putaway collection to 1920×1080 YUV target resolution and nine 1D serial formats. Actual device dimensions/format/orientation, frame count, last decoded count and decode duration appear in diagnostics. Target resolution is a request, not a guarantee.
+- Retain torch and zoom, optional exposure controls, tap focus and continuous center focus where the device supports them. Operators may choose 720p or enable QR/Data Matrix if needed.
+- New temporary Map-based collection accumulates every complete printable decoded string across frames, preserving leading zeroes and case. Repeated identical strings do not add rows. Existing warehouse validation still applies its established case-insensitive duplicate rules.
+- The session supports 1,000 unique values with an explicit capacity error, without silently evicting earlier results. No 3–4 label cap. No hardcoded reference serials or fabricated camera detections.
+- Virtualized results list displays all values, checkboxes, unique/selected counts, Select All, Deselect All, Clear All, Rescan, pause/resume and manual entry. Deselect All also disables automatic selection of later reads until Select All is used. Existing selections survive further frames.
+- Collections survive scanner Back/reopen and app backgrounding while the Putaway page stays mounted. Backgrounding pauses acquisition. Explicit Clear/Rescan, successful Continue and Discard clear the corresponding session. They are in-memory drafts, not persisted across process termination or page unmount.
+- Camera collection does not post stock or modify mappings. Only selected values enter atomic validation on Continue. If any selected value fails, no partial batch is added and the collected list remains available for correction.
+- Existing API payload, authentication, warehouse scope, product configuration, transfer ownership, destination eligibility and final submit remain in place. Completing valid inner selection reveals pallet/bin selection; missing product mappings must still be completed before stock submission.
+
+## Workflow constraint requiring explicit acceptance
+
+The existing warehouse model assigns one master carton per Putaway draft. The master camera now retains multiple candidates, but the operator must choose ONE valid pending master to preserve that model. Multiple selection is available for inner cartons and products, within the selected master's configured capacity and ownership rules. A scan of 50 product serials cannot be submitted as 50 master cartons or automatically assigned to unknown inner cartons. Thus the request's final criterion for multi-selection at the *master* step is not implemented as a multi-master warehouse transaction. This candidate must not be described as satisfying all acceptance criteria.
+
+## Files
+
+- mobile/src/scanning/ScanCameraEngine.native.tsx — background delivery, per-code geometry isolation, diagnostics, focus and controls.
+- mobile/src/scanning/ScanCamera.types.ts — frame diagnostics contract and optional controls.
+- mobile/src/scanning/ScanCamera.tsx — browser format mappings; browser remains a fallback, not native multi-code acceptance evidence.
+- mobile/src/scanning/collection.ts — session identity, selection, counters and diagnostics CSV.
+- mobile/src/components/LiveBarcodeScanner.tsx — collection/review camera UI and selected-only continuation.
+- mobile/src/app/warehouse-putaway.tsx — scoped master/inner/product sessions and existing destination flow.
+- mobile/src/lib/carton-scanning.ts — atomic inner/product batch validation.
+- mobile/tests/scanner-collection.test.mjs and mobile/tests/carton-scanning.test.mjs — retention/selection/atomicity regressions.
+- mobile/app.config.js — candidate Android version 1.4.0-rc.1, versionCode 12; Service360 version unchanged.
+
+## Completed automated checks
+
+69 Node runtime tests passed, zero failures. New software-vector checks retain 1, 5, 10, 20, 30, 40, 50, 75 and 250 distinct strings across overlapping batches; test empty subsequent frames, repeat suppression, stable selection, clear/rescan state, leading zeroes/case, capacity without eviction, diagnostic CSV, and atomic rejection. These tests inject decoded strings into collection logic. They do not exercise a camera, decode physical labels, establish speed, prove preview stability or certify absence of device-specific lifecycle/UI issues.
+
+TypeScript and Expo lint results and APK verification are recorded in the release notes below once finished.
+
+## Physical test matrix — not run
+
+| Physical labels | Native decoded | Unique retained | Duplicates prevented | Scan duration | Mean time/new value | Missed/incorrect |
+|---|---|---|---|---|---|---|
+| 1 | Pending | Pending | Pending | Pending | Pending | Pending |
+| 5 | Pending | Pending | Pending | Pending | Pending | Pending |
+| 10 | Pending | Pending | Pending | Pending | Pending | Pending |
+| 20 | Pending | Pending | Pending | Pending | Pending | Pending |
+| 30 | Pending | Pending | Pending | Pending | Pending | Pending |
+| 40 | Pending | Pending | Pending | Pending | Pending | Pending |
+| 50 | Pending | Pending | Pending | Pending | Pending | Pending |
+| 50+ | Pending | Pending | Pending | Pending | Pending | Pending |
+
+Also pending: real duplicate labels, multiple rows/columns, edge positions, rotations, small labels, varying lighting, physical Clear/Rescan/selection, phone background/foreground, sustained preview responsiveness and authenticated end-to-end Putaway submission. No simulated results are presented as camera measurements.
+
+## How to finish physical acceptance
+
+Connect the Android phone with USB debugging authorized and provide the missing carton photo for comparison. Open Putaway → scan master; confirm frame count, actual dimensions and last decoder count. If frames increase but last decoder remains zero, record focus/lighting/native logs before changing collection code. If frames remain zero, investigate camera frame output/runtime lifecycle. Review/choose one valid master, then scan configured inner cartons and products, Continue, choose a scoped pallet/bin, and submit with an authorized test account.
+
+For each physical count, start a fresh session and record the physical label count separately. Export collected values from Settings / manual before Continue. CSV includes exact strings, selected flags, camera/manual source, first-read timestamps, duplicate observations prevented, elapsed wall time and mean elapsed time to new camera reads. Elapsed time includes pauses and review, so record active scan duration separately. Compare every value with printed serials; the software cannot know missed/incorrect labels without ground truth. Repeated sightings count as duplicate observations, not extra physical items. Camera and manually entered values must be reported separately.
+
+Google's ML Kit guidance explains that narrow barcode modules need sufficient pixels, and high-resolution input can help small labels: [Android barcode scanning guidance](https://developers.google.com/ml-kit/vision/barcode-scanning/android). Zoom cannot restore missing print/image detail. Data Matrix has center-specific restrictions; it is excluded from the default 1D profile. No guarantee that 50 small labels decode in one frame.
+
+## Release disposition
+
+This is a test candidate, not an accepted production fix. Keep the live default WMS 1.3.3 and database unchanged while physical tests are pending. A signed candidate APK can be installed for those tests. Installing versionCode 12 upgrades the same WMS application; Android normally prevents returning to code 11 without uninstalling, so preserve any local drafts first.
+
+### Check log
+
+- `npm --prefix mobile run test:runtime`: 69 passed, 0 failed.
+- `npm --prefix mobile run typecheck`: passed.
+- `npm --prefix mobile run lint`: passed.
+- `git diff --check`: passed (line-ending normalization notices only).
+- Android platform-tools `adb devices -l`: no connected devices; physical acceptance unavailable.

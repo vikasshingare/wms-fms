@@ -56,3 +56,12 @@ export function eligiblePutawayBins(masters:Record<string,any>[],locations:Recor
  const permitted=new Map(masters.filter(m=>m.kind==='PALLET'&&m.active&&Number(m.warehouse_id)===Number(warehouseId)&&m.location_id).map(m=>[Number(m.location_id),m]));
  return locations.filter(l=>l.type==='BIN'&&permitted.has(Number(l.id))&&(!l.product_id||Number(l.product_id)===Number(productId))).map(l=>({...l,storage_code:permitted.get(Number(l.id))!.code}));
 }
+
+export function selectInnerBatch(master:InnerMaster,inners:string[],rows:ProductMapping[],values:string[]){
+ const next=[...inners];for(const value of values)next.push(validateInnerCarton(value,next,rows,master));
+ const known=completedInnerMappings(master,next);
+ return {inners:next,inner:next[next.length-1]||'',rows:rows.length?[...rows]:known};
+}
+export function selectProductBatch(master:Parameters<typeof addMappedProduct>[3],inners:string[],rows:ProductMapping[],inner:string,values:string[],legacy=false){
+ let next=[...rows];for(const value of values){if(inners.some(i=>i.toUpperCase()===value.trim().toUpperCase()))throw Error('Scan a product barcode, not an inner carton label');next=addMappedProduct(next,value,inner,master,legacy)}return next;
+}
