@@ -168,3 +168,13 @@ Read-only inspection of the live server on 14 December 2026 found:
 The deployed `/inbound/putaway-options` implementation was also inspected: it joins saved manifest entries to uncompleted ASNs and returns EXPECTED master cartons within permitted locations. This barcode cannot appear as a registered pending master in that API because there is no carton record for it, independently of per-user scope. No associated ASN, parent master, inner carton or pallet can be identified from the available live records. It is not valid to invent an ASN or label this value definitively as a product/inner carton merely from its digits. Newly scanned product or inner labels may not exist until mapping, so they must be captured under the actual pending ASN master, not used as an unregistered master.
 
 The local server-configured MySQL connection returned `ECONNREFUSED`; no conclusion is drawn about local database contents. The live results were confirmed using the API's actual environment file without printing credentials or creating a login token. No database writes, permission changes, manifest creation or fabricated association occurred.
+
+### rc.3 build verification
+
+Android release build succeeded in 14m 6s. APK package `local.service360.wms`, version `1.4.0-rc.3`, versionCode 14, size 123,798,288 bytes. Existing signing certificate, production API URL, three Android ABIs, ZIP 16 KB alignment and all 66 inspected 64-bit ELF alignments passed. The APK includes automatic master-resolution and validation-warning strings; the generated indexed Metro sourcemap confirms the wide-angle device preference and synchronous focus lifecycle ref. Latest source regression rerun: 79 passed, 0 failed. No actual Android camera scan count or scan duration was measured.
+
+APK SHA-256: `c51b926061b44220dfe8b592fd8413c224375f080c2cbae6a4ca41a3ae13b6d8`.
+
+The extended trace was also rerun through the API's own configured connection: database `service360`, 15 JSON columns checked with no matches, zero leading-zero-normalized carton/asset matches and zero pending-master candidates before user scope. These results do not identify any associated ASN for `00078096437`.
+
+Latest testing download: [WMS 1.4.0-rc.3 APK](https://srv2091881.hstgr.cloud/wms/downloads/WMS-1.4.0-rc.3.apk). Uploaded server-file checksum and complete public HTTP download checksum match the verified APK. Public URL returns HTTP 200 with the expected 123,798,288-byte size; API health is `ok` and database `connected`. Only the testing APK was published. Running web/API code, database contents and permissions were not changed. Physical Android scanning remains pending.
