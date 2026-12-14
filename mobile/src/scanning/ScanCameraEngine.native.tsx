@@ -9,22 +9,29 @@ import {Button,Text,C,s} from '../components/ui';
 import {barcodeKey,BarcodeTracker,clampRect,Detection} from './core';
 import type {ScanCameraProps,CameraScanStats} from './ScanCamera.types';
 import {decodedPointToFrame} from './coordinates';
+import {FrameDelivery} from './frame-delivery';
 const ANDROID_POINTS=Platform.OS==='android';
 type CameraCode={value:string;format:string;points:{x:number;y:number}[]};
 export function ScanCamera({active,formats,detail,centerOnly,fullScreen=false,advancedControls=false,accepted=[],onCodes,onError,onStats}:ScanCameraProps){
  const device=useCameraDevice('back'),permission=useCameraPermission();const [focused,setFocused]=useState(true);
  useFocusEffect(useCallback(()=>{setFocused(true);return()=>setFocused(false)},[]));
  const [foreground,setForeground]=useState(AppState.currentState==='active'),[torch,setTorch]=useState(false),[zoom,setZoom]=useState(1),[exposure,setExposure]=useState(0),[started,setStarted]=useState(false),[boxes,setBoxes]=useState<Detection[]>([]),[latency,setLatency]=useState(0);
- const camera=useRef<CameraRef>(null),tracker=useRef(new BarcodeTracker()),layout=useRef({width:1,height:280}),gate=useRef(false),frames=useSharedValue(0),lastEmptyPublish=useSharedValue(0);
+ const camera=useRef<CameraRef>(null),delivery=useRef(new FrameDelivery()),tracker=useRef(new BarcodeTracker()),layout=useRef({width:1,height:280}),gate=useRef(false),frames=useSharedValue(0),lastEmptyPublish=useSharedValue(0);
  const formatKey=formats.join('|');const barcodeFormats=useMemo(()=>formatKey.split('|') as TargetBarcodeFormat[],[formatKey]);
  const scanner=useBarcodeScanner({barcodeFormats});
  useEffect(()=>{const sub=AppState.addEventListener('change',state=>setForeground(state==='active'));return()=>sub.remove()},[]);
- useEffect(()=>{gate.current=active&&focused&&foreground;if(!gate.current)tracker.current.reset();return()=>{gate.current=false}},[active,focused,foreground]);
+ useEffect(()=>{gate.current=active&&focused&&foreground;if(!gate.current){tracker.current.reset();delivery.current.reset();}return()=>{gate.current=false}},[active,focused,foreground]);
  const receive=useCallback((codes:CameraCode[],stats:CameraScanStats)=>{
   if(!gate.current)return;
+  const emit=(values:Detection[])=>{try{onCodes(values)}catch(e){onError((e as Error).message)}};
+  const present=()=>{
   const {width,height}=layout.current;const converted:Detection[]=[];
   for(const code of codes){try{const points=code.points.map(p=>camera.current!.convertCameraPointToViewPoint(p));if(!points.length){if(!centerOnly)converted.push({value:code.value,format:code.format});continue;}const xs=points.map(p=>p.x),ys=points.map(p=>p.y),rect=clampRect({x:Math.min(...xs),y:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)},width,height);if(!rect.width||!rect.height){if(!centerOnly)converted.push({value:code.value,format:code.format});continue;}const cx=rect.x+rect.width/2,cy=rect.y+rect.height/2;if(centerOnly&&(cx<width*.1||cx>width*.9||cy<height*.15||cy>height*.85))continue;converted.push({value:code.value,format:code.format,rect})}catch{if(!centerOnly)converted.push({value:code.value,format:code.format}) /* Decoded identities remain usable without optional preview geometry. */}}
-  const tracked=tracker.current.update(converted,Date.now());setBoxes(tracked);setLatency(stats.decodeMs);onStats?.(stats);try{onCodes(centerOnly?converted:codes.map(code=>({value:code.value,format:code.format})))}catch(e){onError((e as Error).message)}
+  if(centerOnly)emit(converted);
+  const tracked=tracker.current.update(converted,Date.now());setBoxes(tracked);setLatency(stats.decodeMs);onStats?.(stats);
+  };
+  // ROI consumers need geometry for validation. Full-frame collection never waits for overlays.
+  if(centerOnly)present();else delivery.current.deliver(codes.map(code=>({value:code.value,format:code.format})),emit,present);
  },[centerOnly,onCodes,onError,onStats]);
  
  const report=useCallback((message:string)=>{if(!gate.current&&/Camera is not active/i.test(message))return;onError(message.split('\n')[0].slice(0,240))},[onError]);

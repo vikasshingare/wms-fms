@@ -99,3 +99,24 @@ Barcode input still follows the existing WMS printable-character, 100-character 
 Candidate download: [WMS 1.4.0-rc.1 APK — physical testing pending](https://srv2091881.hstgr.cloud/wms/downloads/WMS-1.4.0-rc.1.apk). Uploaded server-file SHA-256 matches the verified local APK. HTTP range requests return 206 with the expected total size of 123,796,336 bytes. Live WMS and Service360 web pages both returned HTTP 200; API health reports `ok` and database `connected`. No live application activation, service restart, SQL changes or stock write was performed.
 
 Full public HTTP byte verification completed by downloading eight ranges, checking each range size, concatenating them in order, and comparing the complete resulting file's SHA-256 with the signed local APK. The hashes match: `ca257eb304b0b0607b96a6a6fb3ad98b161b21637c2453df9d6cb12e011fdd06`. The slow redundant single-stream download was cancelled after this successful full-file verification. This download check is artifact integrity evidence, not physical-camera acceptance evidence.
+
+## Targeted optimization follow-up — 14 December 2026
+
+Source inspection found remaining avoidable UI work: every successful decoder frame projected all corner coordinates, updated the tracker and triggered overlay/diagnostic React updates before invoking the collection callback. This is a code-level bottleneck candidate; its share of physical-device runtime has not been measured.
+
+The full-frame path now delivers decoded identities to the existing collection first. A small frame-delivery gate limits optional overlay projection, tracking and diagnostic state updates to at most 10 per second. It does not delay, filter, queue or drop decoded identities; there are no timers and no retained camera frames. The explicit center-region path retains per-frame geometry because its acceptance rule depends on positions. Resetting camera activity resets the presentation clock. No UI controls, API, database, permissions, Putaway mappings or submission rules changed.
+
+Existing 1080p target, YUV media-image path, rotation metadata, supported continuous focus, format restriction and drop-frames-while-busy backpressure remain in place. More speculative resolution/focus/native changes are deferred until physical evidence exists. Native ML Kit still examines subsequent frames to discover new labels; disabling decoding just because previously seen labels remain visible could miss new labels. Duplicate observations remain suppressed by the collection and do not rebuild its list.
+
+Automated regression suite: 72 tests passed, including 21-value retention and 21/50 rapid-batch delivery checks proving that overlay coalescing does not drop collection results. Those are software tests with supplied decoded strings, not real barcode-decoding results or camera performance measurements.
+
+| Physical Android test | Decoded count | Scan time | Status |
+|---|---|---|---|
+| 21 printed barcodes | Not measured | Not measured | Pending — no connected Android camera |
+| 50 printed barcodes | Not measured | Not measured | Pending — no connected Android camera |
+
+`adb devices -l` again returned no devices. The original physical zero-decoding cause, sustained preview responsiveness and real 21/50-label accuracy/speed are still unverified. Connect an authorized Android phone with USB debugging and the physical labels to complete these tests. Do not describe this as physically accepted or as a measured speed increase.
+
+This follow-up changes source only. The previously published 1.4.0-rc.1 APK does not include this additional overlay optimization. No replacement APK or live deployment was performed in this follow-up.
+
+Follow-up validation: TypeScript typecheck passed, Expo lint passed, and git diff whitespace checks passed. These checks do not establish physical scanner speed or accuracy.
