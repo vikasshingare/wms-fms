@@ -151,3 +151,20 @@ Camera changes are limited to preferring the installed SDK's physical wide-angle
 Actual Android verification remains **pending**: platform-tools `adb devices -l` returned no connected devices. For 21 and 50 physical labels, decoded count, retained count, scan time, missed values and accuracy are all unmeasured. No physical zero-decoder root cause or successful 21-label scan is claimed. The operator still needs to scan the actual master label and the configured inner/product levels; unknown product-to-inner ownership cannot safely be inferred from unrelated serials.
 
 The collection also now reports when decoded labels fail existing WMS printable-character/length validation, rather than silently leaving the readable list empty. This does not strip control characters, shorten IDs, or relax server rules. It distinguishes native decoding from downstream validation rejection. No claim is made that this is the user's physical camera failure without a raw-value/device log.
+
+### Actual barcode investigation: `00078096437`
+
+Read-only inspection of the live server on 14 December 2026 found:
+
+| Check | Result |
+|---|---|
+| Running API environment + its own `server/src/db.js` connection | Database `service360` |
+| Exact `cartons.barcode` match | 0 records |
+| Exact `assets.serial` match | 0 records |
+| Leading-zero-normalized carton/asset match | 0 records |
+| Exact text search across every JSON column, including transfer mappings and sync/audit metadata | 0 matching rows |
+| Eligible pending master before any per-user warehouse filtering | 0 records |
+
+The deployed `/inbound/putaway-options` implementation was also inspected: it joins saved manifest entries to uncompleted ASNs and returns EXPECTED master cartons within permitted locations. This barcode cannot appear as a registered pending master in that API because there is no carton record for it, independently of per-user scope. No associated ASN, parent master, inner carton or pallet can be identified from the available live records. It is not valid to invent an ASN or label this value definitively as a product/inner carton merely from its digits. Newly scanned product or inner labels may not exist until mapping, so they must be captured under the actual pending ASN master, not used as an unregistered master.
+
+The local server-configured MySQL connection returned `ECONNREFUSED`; no conclusion is drawn about local database contents. The live results were confirmed using the API's actual environment file without printing credentials or creating a login token. No database writes, permission changes, manifest creation or fabricated association occurred.
