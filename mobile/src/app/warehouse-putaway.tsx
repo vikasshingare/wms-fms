@@ -6,6 +6,7 @@ import {SearchableSelect} from '../components/SearchableSelect';
 import {LiveBarcodeScanner} from '../components/LiveBarcodeScanner';
 import {BarcodeCollection} from '../scanning/collection';
 import {Scanner} from '../components/Scanner';
+import {resolvePendingMaster} from '../lib/putaway-labels';
 import {Text,Button,Card,Field,ErrorText,s} from '../components/ui';
 import {request} from '../lib/api';
 import {useStore} from '../lib/store';
@@ -32,19 +33,21 @@ export default function WarehousePutaway(){
  const {canSelectLocation,canSubmit}=putawayReadiness(!!master,innersDone,!!complete,legacy,!!editing);
  async function fetchBins(warehouseId:number,productId:number){const [masters,snapshot]=await Promise.all([request('/inbound/masters',token),request('/bootstrap',token)]);const eligible=eligiblePutawayBins(masters,snapshot.locations||[],warehouseId,productId);setBins(eligible);if(destination&&!eligible.some(b=>String(b.id)===destination))setDestination('');}
  async function refreshBins(){if(!master)return;setBusy(true);setError('');try{await fetchBins(master.warehouse_id,master.product_id)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- function openScanner(stage:'master'|'inner'|'bin'|'product'){if(stage!=='bin'){const key=stage==='master'?'master':`${stage}:${ref.current.master?.barcode}:${stage==='product'?ref.current.inner:''}`;let session=sessions.get(key);if(!session){session=new BarcodeCollection(stage==='master');sessions.set(key,session)}setActiveSession(session)}setScanner(stage);}
- async function capture(value:string,stage:'master'|'bin'){
-  setError('');setNotice('');value=value.trim();
+ function openScanner(stage:'master'|'inner'|'bin'|'product'){if(stage==='master')void load().catch(e=>setError(e.message));if(stage!=='bin'){const key=stage==='master'?'master':`${stage}:${ref.current.master?.barcode}:${stage==='product'?ref.current.inner:''}`;let session=sessions.get(key);if(!session){session=new BarcodeCollection();sessions.set(key,session)}setActiveSession(session)}setScanner(stage);}
+ async function captureMaster(values:string[]){
+  setBusy(true);setError('');setNotice('');
   try{
-   if(stage==='master'){
-    const carton=options.cartons.find(c=>c.barcode===value),asn=options.asns.find(a=>a.id===carton?.asn_id);
-    if(!carton||!asn)throw new Error('Master carton has no pending saved manifest in your authorized warehouse');
-    setBusy(true);await fetchBins(asn.warehouse_id,carton.product_id);
-    if(!carton.units_per_inner||!carton.inners_per_master)throw new Error('The ASN product needs a valid carton configuration');
-    setInnersDone(false);setShowProducts(false);setEditing('');update({master:carton,inner:'',inners:[],rows:[]});setCondition('GOOD');setDestination('');return true;
-   }
-   if(stage==='bin'){if(!canSelectLocation)throw new Error('Complete scanning before choosing the pallet/bin');const bin=bins.find(b=>[b.code,b.storage_code].includes(value));if(!bin)throw new Error('Pallet/bin is not eligible for this master carton and warehouse');setDestination(String(bin.id));return true;}
+   const fresh=await request('/inbound/putaway-options',token);setOptions(fresh);
+   const {carton,asn}=resolvePendingMaster(values,fresh);
+   await fetchBins(asn.warehouse_id,carton.product_id);
+   setInnersDone(false);setShowProducts(false);setEditing('');update({master:carton,inner:'',inners:[],rows:[]});setCondition('GOOD');setDestination('');
   }catch(e){setError((e as Error).message);throw e}finally{setBusy(false)}
+ }
+ function captureBin(value:string){
+  if(!canSelectLocation)throw Error('Complete scanning before choosing the pallet/bin');
+  const bin=bins.find(b=>[b.code,b.storage_code].includes(value.trim()));
+  if(!bin)throw Error('Pallet/bin is not eligible for this master carton and warehouse');
+  setDestination(String(bin.id));return true;
  }
  function products(values:string[]){const current=ref.current;if(!current.master)throw Error('Scan a master carton first');if(!legacy&&!innersDone)throw Error('Complete the inner carton scan first');const rows=selectProductBatch(current.master as any,current.inners,current.rows,current.inner,values,legacy);update({...current,rows});setError('');}
  function finishInnerSelection(values:string[]){const current=ref.current;if(!current.master)throw Error('Scan a master carton first');const next=selectInnerBatch(current.master as any,current.inners,current.rows,values);update({...current,...next});setDestination('');setInnersDone(true);setError('');setNotice('Selected inner cartons validated. Select the pallet/bin; complete any missing product mappings before submitting.');}
@@ -71,6 +74,6 @@ export default function WarehousePutaway(){
 
   <Button title="Submit putaway details" disabled={busy||!canSubmit||((condition==='GOOD'||master.transfer)&&!destination)} onPress={()=>void save()}/><Button title="Discard unsaved scans" secondary disabled={busy} onPress={()=>{sessions.clear();update(empty)}}/></Card></>}
   <ErrorText error={error}/>{notice?<Text accessibilityRole="alert" style={s.body}>{notice}</Text>:null}
-  {scanner==='master'?<LiveBarcodeScanner key="master" single session={activeSession} label="Select one master carton" onSubmit={async values=>{if(values.length!==1)throw Error('Select one master carton');await capture(values[0],'master')}} onClose={closeScanner}/>:scanner==='inner'?<LiveBarcodeScanner key={`inners:${master?.barcode}`} session={activeSession} label={`Inner cartons for ${master?.barcode}`} expectedCount={expectedInners} existingValues={draft.inners} onSubmit={finishInnerSelection} onClose={()=>setScanner(null)}/>:scanner==='product'?<LiveBarcodeScanner key={`products:${draft.inner}`} session={activeSession} label={`Products for ${draft.inner||master?.barcode}`} existingValues={draft.rows.map(r=>r.product_barcode)} onSubmit={products} onClose={()=>setScanner(null)}/>:scanner==='bin'&&<Scanner visible label="pallet / bin" onClose={()=>setScanner(null)} onScan={value=>capture(value,'bin')}/>}
+  {scanner==='master'?<LiveBarcodeScanner key="master" single session={activeSession} label="Scan master carton" onSubmit={captureMaster} onClose={closeScanner}/>:scanner==='inner'?<LiveBarcodeScanner key={`inners:${master?.barcode}`} session={activeSession} label={`Inner cartons for ${master?.barcode}`} expectedCount={expectedInners} parentValues={[master?.barcode||'',...draft.rows.map(r=>r.product_barcode)]} existingValues={draft.inners} onSubmit={finishInnerSelection} onClose={()=>setScanner(null)}/>:scanner==='product'?<LiveBarcodeScanner key={`products:${draft.inner}`} session={activeSession} label={`Products for ${draft.inner||master?.barcode}`} parentValues={[master?.barcode||'',...draft.inners]} existingValues={draft.rows.map(r=>r.product_barcode)} onSubmit={products} onClose={()=>setScanner(null)}/>:scanner==='bin'&&<Scanner visible label="pallet / bin" onClose={()=>setScanner(null)} onScan={captureBin}/>}
  </WarehouseScreen>;
 }

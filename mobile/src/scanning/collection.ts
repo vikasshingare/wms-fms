@@ -28,6 +28,7 @@ export class BarcodeCollection {
   return added;
  }
  snapshot(){return [...this.rows.values()];}
+ invalidCount(){return this.invalid;}
  selected(){return this.snapshot().filter(r=>r.selected).map(r=>r.value);}
  toggle(value:string){
   const row=this.rows.get(value);if(!row)return;
