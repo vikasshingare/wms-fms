@@ -120,3 +120,18 @@ Automated regression suite: 72 tests passed, including 21-value retention and 21
 This follow-up changes source only. The previously published 1.4.0-rc.1 APK does not include this additional overlay optimization. No replacement APK or live deployment was performed in this follow-up.
 
 Follow-up validation: TypeScript typecheck passed, Expo lint passed, and git diff whitespace checks passed. These checks do not establish physical scanner speed or accuracy.
+
+## Latest Android testing APK — WMS 1.4.0-rc.2
+
+Built from the latest scanner optimization plus version metadata commit `9a56083`. Android release build succeeded in 13m 6s. This APK includes the coalesced overlay optimization from `03de3ed`; its `lastPresentation` implementation marker was verified in the Hermes bundle.
+
+- Package: `local.service360.wms`; versionName `1.4.0-rc.2`, versionCode `13`.
+- Size: 123,797,204 bytes; ARM64, ARM32 and x86_64 included.
+- Existing release signing certificate verified; ZIP 16 KB alignment and all 66 inspected 64-bit native ELF libraries passed.
+- Production API address verified; previous local QA endpoint absent.
+- TypeScript and Expo lint passed for this build. The preceding scanner source regression suite passed 72 tests.
+- APK SHA-256: `fac5e141f9035ce89c6e296f3304f87cc3026b12cf968bde6fc216e4ed04bca8`.
+
+Physical Android camera tests with 21 and 50 printed labels remain pending. This build/package verification does not certify scanner speed or accuracy.
+
+Published testing download: [WMS 1.4.0-rc.2 APK](https://srv2091881.hstgr.cloud/wms/downloads/WMS-1.4.0-rc.2.apk). Server-side SHA-256 matches the verified local APK. The public URL returns HTTP 200 and the expected 123,797,204-byte content length. Downloaded all 16 HTTP ranges, verified their sizes, concatenated them in order, and confirmed the complete public download has the same SHA-256. API health reports `ok`, database `connected`. Only the additional testing APK was published; the running web/API release and database were not changed.
