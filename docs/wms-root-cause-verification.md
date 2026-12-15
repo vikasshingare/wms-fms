@@ -51,4 +51,6 @@ Acceptance requires real labels and an actual connected Android camera, comparis
 - [Isolated HTTP verification tool](../tools/verify-putaway-http.mjs)
 - [Full earlier investigation and barcode trace](wms-live-scanner-investigation.md)
 
-The verification tool runs on the deployment server with local root MySQL access, the API environment loaded by Node, and transpiled mobile helpers named `/root/putaway-labels.cjs` and `/root/carton-scanning.cjs`. It creates and removes a fresh `service360_scanqa_*` database/account. The optional `SCANNER_VERIFY_WMS_SOURCE` overrides only the isolated API copy for pre-deployment verification. Failing cases return a nonzero process exit status.
+The verification tool runs on the deployment server with local root MySQL access, the API environment loaded by Node, and transpiled mobile helpers named `/root/putaway-labels.cjs`, `/root/carton-scanning.cjs`, `/root/collection.cjs` and `/root/core.cjs`, plus the existing JsBarcode browser distribution at `/root/JsBarcode.all.cjs`. It creates and removes a fresh `service360_scanqa_*` database/account. The optional `SCANNER_VERIFY_WMS_SOURCE` overrides only the isolated API copy for pre-deployment verification. Failing cases return a nonzero process exit status.
+
+Follow-up, 15 December: [ASN-generated barcode verification](wms-asn-generated-barcode-verification.md) expands the authenticated isolated workflow suite to 34 passing checks and verifies all 130 live eligible master/label associations. Physical phone acceptance is still pending.

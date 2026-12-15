@@ -1,7 +1,8 @@
 /**
  * Deployment-server acceptance probe. Requires local root mysql/mysqldump access,
  * /etc/service360/api.env loaded by Node, and transpiled mobile helper modules
- * /root/putaway-labels.cjs and /root/carton-scanning.cjs.
+ * /root/putaway-labels.cjs, /root/carton-scanning.cjs, /root/collection.cjs,
+ * /root/core.cjs and the existing JsBarcode distribution as /root/JsBarcode.all.cjs.
  * Copies base tables to a fresh service360_scanqa_* database, creates a scoped
  * temporary SQL account, binds its API to loopback, and cleans both in finally.
  * All product serials in this test are software fixtures, never camera results.
@@ -10,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import net from 'node:net';
+import vm from 'node:vm';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {randomBytes} from 'node:crypto';
@@ -17,6 +19,8 @@ import assert from 'node:assert/strict';
 const require=createRequire('/opt/service360/current/server/package.json'),mysql=require('mysql2/promise'),bcrypt=require('bcryptjs');
 const {resolvePendingMaster,automaticLabels}=require('/root/putaway-labels.cjs');
 const {selectInnerBatch,selectProductBatch,putawayReadiness,eligiblePutawayBins}=require('/root/carton-scanning.cjs');
+const {BarcodeCollection}=require('/root/collection.cjs');
+const browserEncoder={window:{}};vm.runInNewContext(fs.readFileSync('/root/JsBarcode.all.cjs','utf8'),browserEncoder);const JsBarcode=browserEncoder.window.JsBarcode;
 const tag=Date.now().toString(),db='service360_scanqa_'+tag,dbUser='scanqa_'+tag,dbPassword=randomBytes(24).toString('hex'),password=randomBytes(16).toString('hex');
 const dir='/root/service360-scanner-verify-'+tag,serverDir=dir+'/server';fs.mkdirSync(serverDir,{recursive:true,mode:0o700});fs.chmodSync(dir,0o700);
 const report={scope:'Authenticated real HTTP/MySQL workflow tests in disposable database copy; no physical camera tests',database:db,cases:[],issues:[],cleanup:false};
@@ -56,8 +60,23 @@ try{
  const opEmail='qa-op-'+tag+'@example.invalid',otherEmail='qa-other-'+tag+'@example.invalid',auditEmail='qa-audit-'+tag+'@example.invalid';
  for(const [mail,role,location] of [[opEmail,'WAREHOUSE_OPERATOR',A.wh.location_id],[otherEmail,'WAREHOUSE_OPERATOR',B.wh.location_id],[auditEmail,'AUDITOR',A.wh.location_id]])await api('POST','/users',{name:'QA role verification',email:mail,password,role,location_id:location},admin,201);
  const op=await login(opEmail),other=await login(otherEmail),auditor=await login(auditEmail);
- const createAsn=async(suffix)=>{const result=(await api('POST','/asns',{warehouse_id:A.wh.id,invoice_no:'QA-'+tag+'-'+suffix,vendor:'Isolated QA',lines:[{product_id:product.id,expected_qty:21}]},admin,200)).data;return (await api('GET','/inbound/asns/'+result.id,undefined,admin,200)).data;};
+ const createAsn=async(suffix,qty=21)=>{const result=(await api('POST','/asns',{warehouse_id:A.wh.id,invoice_no:'QA-'+tag+'-'+suffix,vendor:'Isolated QA',lines:[{product_id:product.id,expected_qty:qty}]},admin,200)).data;return (await api('GET','/inbound/asns/'+result.id,undefined,admin,200)).data;};
  const asn=await createAsn('MAIN'),carton=asn.cartons.find(c=>c.type==='MASTER_CARTON'),line=asn.lines[0];assert.equal(carton.qty,21);
+ const labelPayload=(await api('GET','/inbound/asns/'+asn.id+'/labels',undefined,admin,200)).data;
+ const generatedLabel=labelPayload.labels.find(l=>l.carton_id===carton.id),[stored]=await q('SELECT barcode,asn_id,asn_line_id,product_id,location_id FROM cartons WHERE id=?',[carton.id]);
+ record('ASN creation persists generated master against exact ASN line/product/receiving warehouse',stored.asn_id===asn.id&&stored.asn_line_id===line.id&&stored.product_id===product.id&&stored.location_id===A.wh.location_id);
+ record('label API returns exact stored generated barcode and correct ASN reference',generatedLabel?.barcode===stored.barcode&&generatedLabel?.asn_no===asn.code&&generatedLabel?.type==='MASTER_CARTON');
+ const printed={};JsBarcode(printed,generatedLabel.barcode,{format:'CODE128',displayValue:false,height:65,width:1.6,margin:14});
+ record('actual label CODE128 encoder preserves complete generated barcode',printed.encodings.length>0&&printed.encodings.every(e=>e.text===stored.barcode&&e.options.format==='CODE128'&&e.data.length>0));
+ const reprint=(await api('GET','/inbound/asns/'+asn.id+'/labels',undefined,admin,200)).data;record('label reprint does not regenerate or replace barcode',reprint.labels.find(l=>l.carton_id===carton.id)?.barcode===stored.barcode&&(await q('SELECT barcode FROM cartons WHERE id=?',[carton.id]))[0].barcode===stored.barcode);
+ const collectedMaster=new BarcodeCollection();collectedMaster.add([{value:generatedLabel.barcode,format:'code-128'}]);collectedMaster.add([{value:generatedLabel.barcode,format:'code-128'}]);
+ const scannedMasterValues=automaticLabels(collectedMaster.snapshot().map(r=>r.value));record('mobile collection retains full generated barcode once without suffix/numeric conversion',scannedMasterValues.length===1&&scannedMasterValues[0]===stored.barcode);
+ const multi=await createAsn('MULTI',42),multiLabels=(await api('GET','/inbound/asns/'+multi.id+'/labels',undefined,admin,200)).data.labels;
+ record('multiple cartons under one generated ASN receive distinct registered barcodes',multiLabels.length===2&&new Set(multiLabels.map(l=>l.barcode)).size===2&&multiLabels.every(l=>multi.cartons.some(c=>c.id===l.carton_id&&c.barcode===l.barcode&&c.asn_id===multi.id)));
+ await api('POST','/inbound/asns/'+multi.id+'/entry/manifest',{lines:[{id:multi.lines[0].id,GOOD:2,BAD:0,DAMAGE:0}]},admin,200);
+ const multiOptions=(await api('GET','/inbound/putaway-options',undefined,op,200)).data;
+ record('each generated carton resolves independently to its correct identity under the same ASN',multiLabels.every(l=>{const r=resolvePendingMaster([l.barcode],multiOptions);return r.carton.id===l.carton_id&&r.asn.id===multi.id}));
+ let asnNumberRejected=false;try{resolvePendingMaster([multi.code],multiOptions)}catch{asnNumberRejected=true}record('scanner does not confuse ASN number with master-carton barcode',asnNumberRejected);
  const inners=['QA-I1-'+tag,'QA-I2-'+tag,'QA-I3-'+tag],serials=Array.from({length:21},(_,i)=>'QA-S-'+tag+'-'+String(i).padStart(3,'0'));
  let rows=[];for(let i=0;i<3;i++)rows=selectProductBatch({...carton,units_per_inner:7},inners,rows,inners[i],automaticLabels([carton.barcode,inners[i],...serials.slice(i*7,(i+1)*7)],[],[carton.barcode,...inners]));
  const payload={destination_location_id:A.bin.location_id,rows:rows.map(row=>({...row,master_carton_barcode:carton.barcode,condition:'GOOD'}))},route='/inbound/asns/'+asn.id+'/entry/putaway-mapping';
@@ -66,7 +85,7 @@ try{
  record('missing-manifest rejection leaves no assets',Number((await q('SELECT COUNT(*) n FROM assets WHERE asn_id=?',[asn.id]))[0].n)===0);
  r=await api('POST','/inbound/asns/'+asn.id+'/entry/manifest',{lines:[{id:line.id,GOOD:2,BAD:0,DAMAGE:0}]},op);record('incorrect manifest box total rejected',r.status===400);
  await api('POST','/inbound/asns/'+asn.id+'/entry/manifest',{lines:[{id:line.id,GOOD:1,BAD:0,DAMAGE:0}]},op,200);
- options=(await api('GET','/inbound/putaway-options',undefined,op,200)).data;const resolved=resolvePendingMaster(['00078096437',...serials,carton.barcode],options);record('fresh authorized options resolve master despite product-first batch',resolved.carton.id===carton.id&&String(resolved.asn.id)===String(asn.id));
+ options=(await api('GET','/inbound/putaway-options',undefined,op,200)).data;record('saved-manifest API exposes the unchanged generated/printed master barcode',options.cartons.some(c=>c.id===carton.id&&c.barcode===generatedLabel.barcode&&c.asn_id===asn.id));const generatedMatch=resolvePendingMaster(scannedMasterValues,options);record('scanner submission accepts the ASN-generated label with its exact parent linkage',generatedMatch.carton.id===carton.id&&generatedMatch.asn.id===asn.id);const resolved=resolvePendingMaster(['00078096437',...serials,carton.barcode],options);record('fresh authorized options resolve master despite product-first batch',resolved.carton.id===carton.id&&String(resolved.asn.id)===String(asn.id));
  record('reported barcode not registered in snapshot',!options.cartons.some(c=>c.barcode==='00078096437'));
  const otherOptions=(await api('GET','/inbound/putaway-options',undefined,other,200)).data;record('other warehouse operator cannot see pending master',!otherOptions.cartons.some(c=>c.id===carton.id));
  r=await api('POST',route,payload,other);record('other warehouse operator cannot process ASN',r.status===403);

@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-15",
+  "scope": "ASN barcode generation, label data, CODE128 encoding and software collection/matching; no physical camera verification",
+  "overallPhoneAcceptance": "PENDING",
+  "liveReadOnlyComparison": {
+    "source": "live read-only generated-label API/business-handler comparison with mobile matcher",
+    "checked": 130,
+    "asnCount": 4,
+    "failures": [],
+    "examples": [
+      {
+        "barcode": "FG024M45547257799019",
+        "asn": "BHW04000012",
+        "warehouse": "BHW04",
+        "status": "EXPECTED",
+        "manifestRequired": true
+      },
+      {
+        "barcode": "FG024M42664458932184",
+        "asn": "BHW04000012",
+        "warehouse": "BHW04",
+        "status": "EXPECTED",
+        "manifestRequired": true
+      }
+    ],
+    "physicalCamera": "not_tested"
+  },
+  "isolatedAuthenticatedWorkflow": {
+    "scope": "Authenticated real HTTP/MySQL workflow tests in disposable database copy; no physical camera tests",
+    "cases": [
+      {
+        "name": "real bcrypt/JWT WMS login in isolated API",
+        "result": "PASS"
+      },
+      {
+        "name": "same pallet code in two warehouses has distinct physical locations",
+        "result": "PASS"
+      },
+      {
+        "name": "ASN creation persists generated master against exact ASN line/product/receiving warehouse",
+        "result": "PASS"
+      },
+      {
+        "name": "label API returns exact stored generated barcode and correct ASN reference",
+        "result": "PASS"
+      },
+      {
+        "name": "actual label CODE128 encoder preserves complete generated barcode",
+        "result": "PASS"
+      },
+      {
+        "name": "label reprint does not regenerate or replace barcode",
+        "result": "PASS"
+      },
+      {
+        "name": "mobile collection retains full generated barcode once without suffix/numeric conversion",
+        "result": "PASS"
+      },
+      {
+        "name": "multiple cartons under one generated ASN receive distinct registered barcodes",
+        "result": "PASS"
+      },
+      {
+        "name": "each generated carton resolves independently to its correct identity under the same ASN",
+        "result": "PASS"
+      },
+      {
+        "name": "scanner does not confuse ASN number with master-carton barcode",
+        "result": "PASS"
+      },
+      {
+        "name": "unsaved manifest excluded from options",
+        "result": "PASS"
+      },
+      {
+        "name": "mapping without saved manifest rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "missing-manifest rejection leaves no assets",
+        "result": "PASS"
+      },
+      {
+        "name": "incorrect manifest box total rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "saved-manifest API exposes the unchanged generated/printed master barcode",
+        "result": "PASS"
+      },
+      {
+        "name": "scanner submission accepts the ASN-generated label with its exact parent linkage",
+        "result": "PASS"
+      },
+      {
+        "name": "fresh authorized options resolve master despite product-first batch",
+        "result": "PASS"
+      },
+      {
+        "name": "reported barcode not registered in snapshot",
+        "result": "PASS"
+      },
+      {
+        "name": "other warehouse operator cannot see pending master",
+        "result": "PASS"
+      },
+      {
+        "name": "other warehouse operator cannot process ASN",
+        "result": "PASS"
+      },
+      {
+        "name": "auditor cannot submit putaway",
+        "result": "PASS"
+      },
+      {
+        "name": "mobile pallet options contain correct bin and exclude foreign/inactive bins",
+        "result": "PASS"
+      },
+      {
+        "name": "inner completion enables pallet before final product submission",
+        "result": "PASS"
+      },
+      {
+        "name": "wrong warehouse pallet rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "insufficient bin capacity rejected",
+        "result": "PASS"
+      },
+      {
+        "name": "failed destination submissions roll back receipt and assets",
+        "result": "PASS"
+      },
+      {
+        "name": "server rejects inactive pallet even for direct/stale submission",
+        "result": "PASS",
+        "detail": {
+          "httpStatus": 403
+        }
+      },
+      {
+        "name": "all 21 assets committed to selected pallet with original master/inner ownership",
+        "result": "PASS"
+      },
+      {
+        "name": "three inner cartons stored together on selected pallet",
+        "result": "PASS"
+      },
+      {
+        "name": "putaway task completed for exact destination and 21 pieces",
+        "result": "PASS"
+      },
+      {
+        "name": "duplicate matching submission does not duplicate assets",
+        "result": "PASS"
+      },
+      {
+        "name": "duplicate matching submission does not duplicate movements",
+        "result": "PASS"
+      },
+      {
+        "name": "completed master removed from pending options",
+        "result": "PASS"
+      },
+      {
+        "name": "automatic recommendation rejects warehouses with no active bins",
+        "result": "PASS"
+      }
+    ],
+    "issues": [],
+    "cleanup": true,
+    "liveCountsBefore": "6\t103\t12\t202\t231\t7",
+    "summary": {
+      "passed": 34,
+      "failed": 0
+    },
+    "liveCountsAfter": "6\t103\t12\t202\t231\t7",
+    "liveCountsUnchanged": true
+  }
+}
