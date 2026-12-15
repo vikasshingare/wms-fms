@@ -30,3 +30,13 @@ The existing 79 mobile runtime tests passed. TypeScript and Expo lint passed. Th
 Physical Android button/navigation, camera decoding and the 21/50-label performance tests remain pending because a phone is unavailable. This pass is scoped to master submission/handoff; it does not claim implementation of the separate mixed-format grouping request.
 
 [Live-data verification results](wms-master-submit-verification-results.json) · [Repeatable check](../tools/verify-master-submit.mjs)
+
+## rc.4 package verification
+
+Android release build succeeded in 11m 25s. Package `local.service360.wms`, versionName `1.4.0-rc.4`, versionCode 15, size 123,800,040 bytes. The existing signing certificate, production API address, all three Android ABIs, ZIP 16 KB alignment and all 66 inspected 64-bit ELF alignments passed verification. APK strings and indexed Metro sourcemap confirm the actual `LiveBarcodeScanner` → `submitScanSession` call and `onSubmitted={completeMasterScan}` wiring are bundled.
+
+SHA-256: `2777e3d65bd8d2e6b562b6c42378c129ffd433a6961fa03f1ab5557524febfc0`.
+
+The committed live-data verification script was rerun successfully for all four cases. This is still software/data-flow verification, not physical Android UI or camera acceptance.
+
+[Download WMS 1.4.0-rc.4 APK](https://srv2091881.hstgr.cloud/wms/downloads/WMS-1.4.0-rc.4.apk). The uploaded APK and full public HTTP download match the verified SHA-256. API health reports `ok` and database `connected`. Only this additional testing APK was published; no production API/permission/schema or inventory data change was made for this submission correction.
