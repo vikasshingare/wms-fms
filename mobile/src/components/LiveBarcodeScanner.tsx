@@ -9,10 +9,11 @@ import {BarcodeCollection,serialFormats,type CollectedBarcode} from '../scanning
 import {barcodeKey,formats,type Detection} from '../scanning/core';
 import {exportScanCsv} from '../scanning/export';
 import {automaticLabels} from '../lib/putaway-labels';
+import {submitScanSession} from '../scanning/submit-session';
 
-type Props={session?:BarcodeCollection;label:string;single?:boolean;parentValues?:string[];existingValues?:string[];expectedCount?:number;onClose:()=>void;onSubmit:(values:string[])=>void|Promise<void>};
+type Props={session?:BarcodeCollection;label:string;single?:boolean;parentValues?:string[];existingValues?:string[];expectedCount?:number;onClose:()=>void;onSubmitted?:()=>void;onSubmit:(values:string[])=>void|Promise<void>};
 /** A non-posting collection. Only Continue calls the existing warehouse validator. */
-export function LiveBarcodeScanner({session,label,single=false,parentValues=[],existingValues=[],expectedCount,onClose,onSubmit}:Props){
+export function LiveBarcodeScanner({session,label,single=false,parentValues=[],existingValues=[],expectedCount,onClose,onSubmitted,onSubmit}:Props){
  const {height}=useWindowDimensions();
  const collection=useRef(session||new BarcodeCollection());
  const [rows,setRows]=useState<CollectedBarcode[]>(()=>session?.snapshot()||[]),[paused,setPaused]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[manual,setManual]=useState(''),[tools,setTools]=useState(false),[advanced,setAdvanced]=useState(false),[detail,setDetail]=useState(true),[profile,setProfile]=useState('serial'),[stats,setStats]=useState<CameraScanStats|null>(null);
@@ -27,15 +28,15 @@ export function LiveBarcodeScanner({session,label,single=false,parentValues=[],e
  const collected=automaticLabels(rows.map(r=>r.value),existingValues,parentValues);
  const parents=new Set(parentValues.map(barcodeKey));
  const total=existing.size+collected.length;
- const canContinue=expectedCount===undefined?collected.length>0:total===expectedCount;
+ const canContinue=!!manual.trim()||(expectedCount===undefined?collected.length>0:total===expectedCount);
  function pause(){gate.current=false;setPaused(true)}
  function resume(){gate.current=true;setPaused(false);setTools(false)}
  function clear(rescan=false){collection.current.clear();snapshot();setError('');setManual('');if(rescan)resume()}
  async function submit(){
   if(submitting.current||!canContinue)return;
   submitting.current=true;pause();setBusy(true);setError('');
-  try{await onSubmit(collected);collection.current.clear();if(mounted.current)onClose()}
-  catch(e){if(mounted.current)setError((e as Error).message)}
+  try{await submitScanSession(collection.current,manual,existingValues,parentValues,expectedCount,onSubmit,()=>{if(mounted.current)(onSubmitted||onClose)()})}
+  catch(e){if(mounted.current){snapshot();setManual('');setError((e as Error).message)}}
   finally{submitting.current=false;if(mounted.current)setBusy(false)}
  }
  function enter(){

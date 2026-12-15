@@ -18,3 +18,4 @@ export function automaticLabels(values:string[],existing:string[]=[],parents:str
  for(const value of values){const k=key(value);if(seen.has(k))continue;seen.add(k);result.push(value);}
  return result;
 }
+export function nextMasterScanner(master:Row){return master.transfer&&!master.expected_inner_mapping?.length?null:'inner';}
