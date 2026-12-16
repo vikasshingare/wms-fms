@@ -28,3 +28,17 @@ No table or historical record was deleted or migrated. Legacy packing columns re
 [HTTP/MySQL results](wms-putaway-v2-http-results.json) · [Live-master results](wms-master-scanner-ui-live-results.json) · [Repeatable HTTP checks](../tools/verify-putaway-http.mjs)
 
 Physical Android camera, scanning speed, torch/zoom/focus and device navigation/keyboard acceptance remain pending. No Android device testing or live 21/50-label detection success is claimed.
+
+## Published delivery
+
+The updated API, Service360/WMS admin apps and WMS mobile web app are deployed on `srv2091881.hstgr.cloud`. Health reports API `ok` and database `connected`. Deployment created a database backup and kept the previous release for rollback; it ran no schema/data migration.
+
+[WMS admin](https://srv2091881.hstgr.cloud/wms/) · [WMS mobile web](https://srv2091881.hstgr.cloud/wms/mobile/) · [WMS 1.4.0-rc.5 Android APK](https://srv2091881.hstgr.cloud/wms/downloads/WMS-1.4.0-rc.5.apk)
+
+Android package `local.service360.wms`, versionCode 16, 123,814,412 bytes. The release build, original signing certificate, production API URL, ARM64/ARM32/x86_64 support, ZIP 16 KB alignment and 66 inspected 64-bit native ELF alignments passed verification. APK strings and actual Metro sourcemap confirm the direct-product workflow is packaged. The full public HTTP download matches the verified local APK.
+
+SHA-256: `00cab146d6b5bf7f8c4ded9f8d8fdc5fd5351b2fa315f87fd495b0464accb4b0`.
+
+Package/build verification is not physical Android camera or device acceptance testing.
+
+A final read-only review of the deployed admin UI confirmed the product table and creation dialog show only Pieces per master carton. For real ASN BHW04000012, the mapping page shows direct product instructions, Destination Bin and a disabled Save Mapping and Put Away action without a valid file/bin. No production form was saved during this browser review.

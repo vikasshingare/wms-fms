@@ -20,4 +20,6 @@ Selection applies only to Master Carton submission. New labels are selected auto
 
 No Android phone was connected. Real camera preview/cropping, torch, optical/device zoom, autofocus/exposure, rotation, system permission dialogs, keyboard/navigation safe areas and live barcode detection/performance must still be verified on physical Android hardware. No 21/50-label timing or physical scanning success is claimed. Browser manual entry and software test vectors are not optical scanning results.
 
-Android candidate: WMS 1.4.0-rc.5, versionCode 16. Package verification and download information will be recorded after the build completes.
+Android candidate: WMS 1.4.0-rc.5, versionCode 16. Release build succeeded in 19m 9s. Existing signing certificate, production API address, three ABIs, 16 KB ZIP alignment and 66 native-library alignments verified. Bundle markers and actual Metro sourcemap verify the new UI and direct Putaway component. Physical Android acceptance remains pending.
+
+[Download APK](https://srv2091881.hstgr.cloud/wms/downloads/WMS-1.4.0-rc.5.apk). Size: 123,814,412 bytes. SHA-256: `00cab146d6b5bf7f8c4ded9f8d8fdc5fd5351b2fa315f87fd495b0464accb4b0`. The full public HTTP download matches the signed local APK.
