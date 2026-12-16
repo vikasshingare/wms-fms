@@ -22,9 +22,9 @@ test('unknown product labels cannot create a master or bypass a missing manifest
 test('two scanned pending masters are rejected rather than selecting an arbitrary parent',()=>{
  const data=options();data.cartons.push({...master,id:9,barcode:'SECOND'});assert.throws(()=>resolvePendingMaster(['SECOND','000MASTER'],data),/Multiple pending/);
 });
-test('inconsistent ASN/warehouse links and invalid packing configuration are blocked',()=>{
+test('inconsistent ASN/warehouse links and invalid expected product counts are blocked',()=>{
  let data=options();data.asns[0].warehouse_id=4;assert.throws(()=>resolvePendingMaster(['000MASTER'],data),/warehouse mapping/);
- data=options();data.cartons[0].units_per_inner=0;assert.throws(()=>resolvePendingMaster(['000MASTER'],data),/valid carton configuration/);
+ data=options();data.cartons[0].qty=0;assert.throws(()=>resolvePendingMaster(['000MASTER'],data),/valid expected product count/);
  data=options();data.cartons[0].asn_id=99;assert.throws(()=>resolvePendingMaster(['000MASTER'],data),/warehouse mapping/);
 });
 test('automatic capture keeps all 21 complete serials and excludes duplicates and parent labels',()=>{

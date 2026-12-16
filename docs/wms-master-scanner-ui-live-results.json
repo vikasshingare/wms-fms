@@ -1,0 +1,33 @@
+{
+  "barcode": "FG024M45547257799019",
+  "scope": "Live read-only data and actual mobile submission/handoff helpers; no phone UI/camera test",
+  "cases": [
+    {
+      "name": "old rendered values reproduce no-pending error despite newer valid session value",
+      "result": "PASS"
+    },
+    {
+      "name": "latest live generated master accepted and success handoff is Product S/N scanning",
+      "result": "PASS"
+    },
+    {
+      "name": "pending manual registered barcode included without separate collect tap",
+      "result": "PASS"
+    },
+    {
+      "name": "unknown label remains blocked and retained without transitioning or inventing parent",
+      "result": "PASS"
+    },
+    {
+      "name": "selected registered master accepted using fresh authorized manifest data",
+      "result": "PASS"
+    },
+    {
+      "name": "unselected registered master is not submitted or silently accepted",
+      "result": "PASS"
+    }
+  ],
+  "asn": "BHW04000012",
+  "eligibleBins": 40,
+  "result": "PASS"
+}

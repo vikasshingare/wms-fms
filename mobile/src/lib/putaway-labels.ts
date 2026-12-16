@@ -9,7 +9,7 @@ export function resolvePendingMaster(values:string[],options:PendingPutaway){
  if(matches.length!==1)throw Error('Multiple pending master cartons detected. Rescan one master carton at a time.');
  const carton=matches[0],asn=options.asns.find(a=>String(a.id)===String(carton.asn_id));
  if(!asn||String(asn.warehouse_id)!==String(carton.warehouse_id))throw Error('Pending carton warehouse mapping is inconsistent. Refresh the manifest before continuing.');
- if(![carton.units_per_inner,carton.inners_per_master].every(n=>Number.isSafeInteger(Number(n))&&Number(n)>0))throw Error('The ASN product needs a valid carton configuration');
+ if(!Number.isSafeInteger(Number(carton.qty))||Number(carton.qty)<1)throw Error('The master carton needs a valid expected product count');
  return {carton,asn};
 }
 /** All new labels are automatic; mapped and parent labels remain visible but are not posted twice. */
@@ -18,4 +18,4 @@ export function automaticLabels(values:string[],existing:string[]=[],parents:str
  for(const value of values){const k=key(value);if(seen.has(k))continue;seen.add(k);result.push(value);}
  return result;
 }
-export function nextMasterScanner(master:Row){return master.transfer&&!master.expected_inner_mapping?.length?null:'inner';}
+export function nextMasterScanner(_master:Row):'product'{return 'product';}

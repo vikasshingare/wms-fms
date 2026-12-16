@@ -1,3 +1,4 @@
+import {parseMappingCsv,mappingMatrix,validateDirectMapping} from './direct-putaway.mjs';
 import SearchableSelect from './SearchableSelect';
 import React,{useState} from 'react';
 
@@ -52,7 +53,7 @@ function ManifestHistory({rows,onOpen,busy,mapping}){
 export default function InboundEntry({data,call,refresh,navigate,mapping=false}){
  const [detail,setDetail]=useState(null);
  const [draft,setDraft]=useState({});
- const [file,setFile]=useState(null);
+ const [file,setFile]=useState(null),[fileRows,setFileRows]=useState(null),[masters,setMasters]=useState([]),[destination,setDestination]=useState('');
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const [notice,setNotice]=useState('');
@@ -64,10 +65,10 @@ export default function InboundEntry({data,call,refresh,navigate,mapping=false})
   try{await action()}catch(err){setError(err.message)}finally{setBusy(false)}
  }
  function select(id){
-  setDetail(null);setFile(null);
+  setDetail(null);setFile(null);setFileRows(null);setMasters([]);setDestination('');
   if(!id)return;
   run(async()=>{
-   const next=await call(entryPath(id));
+   const [next,locations]=await Promise.all([call(entryPath(id)),mapping?call('/inbound/masters'):Promise.resolve([])]);setMasters(locations);
    setDetail(next);
    setDraft(Object.fromEntries(next.asn.lines.map(l=>[l.id,next.manifest?.[l.id]||{GOOD:0,BAD:0,DAMAGE:0}])));
   });
@@ -77,19 +78,13 @@ export default function InboundEntry({data,call,refresh,navigate,mapping=false})
   run(async()=>{
    if(mapping){
     if(!file||file.size>5*1024*1024)throw new Error('Select a CSV or Excel (.xlsx) file up to 5 MB.');
-    let payload;
-    if(/\.xlsx$/i.test(file.name)){
-     const {readSheet}=await import('read-excel-file/browser');
-     const [headers,...cells]=await readSheet(file);
-     const keys=columns;
-     const indexes=keys.map(column=>headers?.indexOf(column)??-1);
-     if(indexes.slice(0,3).some(index=>index<0))throw new Error('Use the column names from the mapping template.');
-     payload={rows:cells.filter(row=>row.some(value=>value!=null)).map(row=>Object.fromEntries(keys.map((key,i)=>[key,row[indexes[i]]])))};
-    }else if(/\.csv$/i.test(file.name)){payload={csv:await file.text()};}
-    else throw new Error('Choose a CSV or Excel (.xlsx) file.');
+    if(!destination)throw new Error('Select a Destination Bin.');
+    const checked=validateDirectMapping(fileRows,asn);
+    const payload={workflow_version:'2.0',destination_location_id:Number(destination),rows:checked.rows};
     setDetail(await call(entryPath(asn.id)+'/putaway-mapping',payload));
+    setFileRows(null);
     setFile(null);
-    setNotice(asn.transfer?'Transfer cartons received at the uploaded bin locations.':'Cartons mapped. Cartons without an uploaded bin are ready to confirm in Carton putaway.');
+    setNotice('Master cartons and Product S/N mappings saved. Putaway processed using the selected destination and existing quality rules.');
    }else{
     const lines=asn.lines.map(line=>({id:line.id,...draft[line.id]}));
     setDetail(await call(entryPath(asn.id)+'/manifest',{lines}));
@@ -98,6 +93,19 @@ export default function InboundEntry({data,call,refresh,navigate,mapping=false})
    await refresh();
   });
  }
+ async function chooseFile(next){
+  setFile(next);setFileRows(null);setError('');setNotice('');if(!next)return;
+  setBusy(true);
+  try{
+   if(next.size>5*1024*1024)throw Error('Select a CSV or Excel (.xlsx) file up to 5 MB.');
+   let parsed;
+   if(/\.xlsx$/i.test(next.name)){const {readSheet}=await import('read-excel-file/browser');parsed=mappingMatrix(await readSheet(next));}
+   else if(/\.csv$/i.test(next.name))parsed=parseMappingCsv(await next.text());
+   else throw Error('Choose a CSV or Excel (.xlsx) file.');
+   const checked=validateDirectMapping(parsed,asn);setFileRows(checked.rows);setNotice(checked.products+' Product S/N barcodes validated across '+checked.masters+' master cartons.');
+  }catch(err){setError(err.message)}finally{setBusy(false)}
+ }
+ const bins=masters.filter(m=>m.kind==='PALLET'&&m.active&&Number(m.warehouse_id)===Number(asn?.warehouse_id)&&data.locations.some(l=>Number(l.id)===Number(m.location_id)&&l.type==='BIN'));
  function template(){
   run(async()=>{
    const result=await call(entryPath(asn.id)+'/mapping-template');
@@ -107,7 +115,7 @@ export default function InboundEntry({data,call,refresh,navigate,mapping=false})
    const link=document.createElement('a');
    link.href=url;link.download=asn.code+'-putaway-mapping.csv';document.body.appendChild(link);link.click();link.remove();
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-   setNotice('CSV downloaded: '+link.download+'. Fill the destination location before uploading.');
+   setNotice('CSV downloaded: '+link.download+'. Fill Product S/N values, then select the Destination Bin before saving.');
   });
  }
  const locked=asn?.received_qty>0;
@@ -124,7 +132,7 @@ export default function InboundEntry({data,call,refresh,navigate,mapping=false})
     </SearchableSelect></label></div>
    {error&&<div className="form-error" role="alert">{error}</div>}
    {notice&&<div className="info-banner" role="status">{notice}</div>}
-   {asn?.transfer&&<div className="info-banner">Warehouse transfer: {asn.transfer.source_warehouse} → {asn.transfer.destination_warehouse}. Keep the existing master carton and product_barcode values. Enter the destination bin in putaway_location. Use one row per product.</div>}
+   {asn?.transfer&&<div className="info-banner">Warehouse transfer: {asn.transfer.source_warehouse} → {asn.transfer.destination_warehouse}. Keep the existing master carton and product_barcode values. Select the Destination Bin. Leave putaway_location blank or use the selected bin code. Use one row per product.</div>}
    {asn&&<form className="grn-inspection" onSubmit={submit}>
     <div className="table-scroll"><table className={mapping?'':'manifest-entry-table'}><thead><tr>{['Product','Expected PCS','Expected boxes',...conditions.map(([,label])=>label+' boxes'),'Balance'].map(label=><th key={label}>{label}{conditions.some(([,conditionLabel])=>label===conditionLabel+' boxes')&&canWrite&&!mapping&&!locked&&<em className="required-indicator" aria-label="required">*</em>}</th>)}</tr></thead>
      <tbody>{asn.lines.map(line=>{
@@ -136,11 +144,11 @@ export default function InboundEntry({data,call,refresh,navigate,mapping=false})
        <td>{mapping?line.expected_boxes-processed:line.expected_boxes-total}</td></tr>;
      })}</tbody></table></div>
     {mapping&&canWrite&&<div className="table-toolbar">
-     <p>Use one row per product_barcode. Repeat the master_carton_barcode for products in the same box. Enter barcodes as text in Excel.</p>
+     <p>Use one row per product_barcode. Repeat the master_carton_barcode for products in the same box. Enter barcodes as text in Excel. Select one Destination Bin for this submission.</p><label className="field"><span>Destination Bin *</span><SearchableSelect required disabled={busy} value={destination} onChange={e=>setDestination(e.target.value)}><option value="">Select Destination Bin</option>{bins.map(bin=><option key={bin.id} value={bin.location_id}>{bin.code} · {bin.name}</option>)}</SearchableSelect></label>
      <button className="btn secondary" type="button" onClick={template} disabled={busy||!asn.cartons.some(c=>c.type==='MASTER_CARTON')}>Download CSV template</button>
-     <label className="field"><span>Carton mapping CSV or Excel</span><input key={file?'selected':'empty'} type="file" accept=".csv,.xlsx" required={!file} onChange={e=>setFile(e.target.files[0]||null)}/>{file&&<small>{file.name}</small>}</label>
+     <label className="field"><span>Carton mapping CSV or Excel</span><input key={file?'selected':'empty'} type="file" accept=".csv,.xlsx" required={!file} disabled={busy} onChange={e=>void chooseFile(e.target.files[0]||null)}/>{file&&<small>{file.name}</small>}</label>
     </div>}
-    {canWrite&&(mapping||!locked)&&<div className="table-toolbar"><button className="btn primary" disabled={busy||(mapping&&!file)}>{mapping?'Upload and process cartons':'Save box counts'}</button></div>}
+    {canWrite&&(mapping||!locked)&&<div className="table-toolbar"><button className="btn primary" disabled={busy||(mapping&&(!fileRows||!destination))}>{mapping?'Save Mapping and Put Away':'Save box counts'}</button></div>}
    </form>}
   </section>
   {!!detail?.journey?.length&&<CartonJourney key={asn.id} rows={detail.journey} mapping={mapping}/>}

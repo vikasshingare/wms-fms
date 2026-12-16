@@ -47,7 +47,7 @@ export async function bootstrap(user,c){
    ORDER BY latest.date DESC,latest.id DESC LIMIT 1
   ) WHERE u.role IN ('engineer','FIELD_ENGINEER')`,[],c);
  const locations=user.role==='customer'?await query('SELECT l.* FROM locations l JOIN sites s ON s.location_id=l.id WHERE s.customer_id=?',[user.customer_id],c):await query('SELECT * FROM locations ORDER BY id',[],c);
- const products=await query('SELECT * FROM products ORDER BY id',[],c);
+ const products=await query('SELECT *,units_per_inner_carton*inner_cartons_per_master units_per_master FROM products ORDER BY id',[],c);
  const isAdmin=user.role==='admin';
  const asns=isAdmin?await query(`SELECT a.*,
   (SELECT transfer_id FROM transfer_asns link WHERE link.asn_id=a.id) receiving_transfer_id,

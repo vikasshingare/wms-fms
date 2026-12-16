@@ -2,6 +2,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {AppState,FlatList,Modal,Platform,Pressable,ScrollView,useWindowDimensions,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {Button,C,ErrorText,Field,Icon,s,Text} from './ui';
+import {MasterScannerView} from './MasterScannerView';
 import {SearchableSelect} from './SearchableSelect';
 import {ScanCamera} from '../scanning/ScanCamera';
 import type {CameraScanStats} from '../scanning/ScanCamera.types';
@@ -16,16 +17,17 @@ type Props={session?:BarcodeCollection;label:string;single?:boolean;parentValues
 export function LiveBarcodeScanner({session,label,single=false,parentValues=[],existingValues=[],expectedCount,onClose,onSubmitted,onSubmit}:Props){
  const {height}=useWindowDimensions();
  const collection=useRef(session||new BarcodeCollection());
+ const [cameraAvailable,setCameraAvailable]=useState(false);
  const [rows,setRows]=useState<CollectedBarcode[]>(()=>session?.snapshot()||[]),[paused,setPaused]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[manual,setManual]=useState(''),[tools,setTools]=useState(false),[advanced,setAdvanced]=useState(false),[detail,setDetail]=useState(true),[profile,setProfile]=useState('serial'),[stats,setStats]=useState<CameraScanStats|null>(null);
  const mounted=useRef(true),gate=useRef(true),submitting=useRef(false);
  const snapshot=useCallback(()=>setRows(collection.current.snapshot()),[]);
  useEffect(()=>{mounted.current=true;const sub=AppState.addEventListener('change',state=>{if(state!=='active'){gate.current=false;setPaused(true)}});return()=>{mounted.current=false;gate.current=false;sub.remove()}},[]);
  const receive=useCallback((codes:Detection[])=>{
   if(!mounted.current||!gate.current)return;
-  try{const before=collection.current.invalidCount();if(collection.current.add(codes)){snapshot();setError('')}if(collection.current.invalidCount()>before)setError('A decoded label contains unsupported characters or exceeds 100 characters. Scan the plain master, inner or product serial label.')}catch(e){snapshot();setError((e as Error).message)}
+  try{const before=collection.current.invalidCount();if(collection.current.add(codes)){snapshot();setError('')}if(collection.current.invalidCount()>before)setError('A decoded label contains unsupported characters or exceeds 100 characters. Scan a plain barcode label.')}catch(e){snapshot();setError((e as Error).message)}
  },[snapshot]);
  const existing=new Set(existingValues.map(barcodeKey));
- const collected=automaticLabels(rows.map(r=>r.value),existingValues,parentValues);
+ const collected=automaticLabels(rows.filter(r=>!single||r.selected).map(r=>r.value),existingValues,parentValues);
  const parents=new Set(parentValues.map(barcodeKey));
  const total=existing.size+collected.length;
  const canContinue=!!manual.trim()||(expectedCount===undefined?collected.length>0:total===expectedCount);
@@ -35,12 +37,12 @@ export function LiveBarcodeScanner({session,label,single=false,parentValues=[],e
  async function submit(){
   if(submitting.current||!canContinue)return;
   submitting.current=true;pause();setBusy(true);setError('');
-  try{await submitScanSession(collection.current,manual,existingValues,parentValues,expectedCount,onSubmit,()=>{if(mounted.current)(onSubmitted||onClose)()})}
+  try{await submitScanSession(collection.current,manual,existingValues,parentValues,expectedCount,onSubmit,()=>{if(mounted.current)(onSubmitted||onClose)()},single)}
   catch(e){if(mounted.current){snapshot();setManual('');setError((e as Error).message)}}
   finally{submitting.current=false;if(mounted.current)setBusy(false)}
  }
  function enter(){
-  try{collection.current.add(manual.split(/\r?\n/).filter(v=>v.trim()).map(value=>({value,format:'manual'})),Date.now(),'manual');snapshot();setManual('');setError('')}
+  try{collection.current.add(manual.split(/\r?\n/).filter(v=>v.trim()).map(value=>({value,format:'manual'})),Date.now(),'manual');if(single)for(const row of collection.current.snapshot())if(manual.split(/\r?\n/).some(v=>v.trim()===row.value)&&!row.selected)collection.current.toggle(row.value);snapshot();setManual('');setError('')}
   catch(e){snapshot();setError((e as Error).message)}
  }
  async function exportResults(){
@@ -49,6 +51,16 @@ export function LiveBarcodeScanner({session,label,single=false,parentValues=[],e
   }catch(e){setError((e as Error).message)}finally{if(mounted.current)setBusy(false)}
  }
  const scanFormats=profile==='serial'?serialFormats:formats as unknown as string[];
+ const toggle=useCallback((value:string)=>{collection.current.toggle(value);snapshot()},[snapshot]);
+ const selectAll=useCallback(()=>{collection.current.selectAll();snapshot()},[snapshot]);
+ const unselectAll=useCallback(()=>{collection.current.deselectAll();snapshot()},[snapshot]);
+ const settings=(<ScrollView style={single?{flex:1,backgroundColor:C.bg}:{maxHeight:240}} contentContainerStyle={{padding:12,gap:8}} keyboardShouldPersistTaps="handled">
+    <SearchableSelect label="Barcode formats" value={profile} options={[{value:'serial',label:'Product serials: 1D only'},{value:'all',label:'1D + QR / Data Matrix (if needed)'}]} onChange={setProfile}/>
+    <Button title={detail?'1080p dense-label mode':'720p large-label mode'} secondary icon="aperture" onPress={()=>setDetail(!detail)}/>
+    <Button title={advanced?'Hide focus / exposure controls':'Show focus / exposure controls'} secondary icon="sun" onPress={()=>setAdvanced(!advanced)}/>
+    <Field label="Manual entry — one barcode per line" multiline numberOfLines={2} value={manual} editable={!busy} autoCapitalize="none" autoCorrect={false} onChangeText={setManual}/><Button title="Collect entered values" disabled={busy||!manual.trim()} onPress={enter}/><Button title="Export collected values" secondary icon="download" disabled={busy||!rows.length} onPress={()=>void exportResults()}/>
+   </ScrollView>);
+ if(single)return <Modal visible presentationStyle="fullScreen" statusBarTranslucent navigationBarTranslucent animationType="slide" onRequestClose={()=>{if(!busy){pause();onClose()}}}><MasterScannerView cameraAvailable={cameraAvailable} rows={rows} paused={paused} busy={busy} error={error} tools={tools} stats={stats} description="Match master labels against your authorized saved manifests" canSubmit={canContinue} settings={settings} camera={layout=><ScanCamera fullScreen immersive onAvailability={setCameraAvailable} permissionTop={layout.permissionTop} controlsTop={layout.controlsTop} controlsHeight={layout.controlsHeight} controlsRight={layout.controlsRight} advancedControls={advanced} active={!paused&&!busy} formats={scanFormats} detail={detail} centerOnly={false} accepted={rows.map(r=>r.value)} onCodes={receive} onError={setError} onStats={setStats}/>} onBack={()=>{pause();onClose()}} onPause={()=>paused?resume():pause()} onTools={()=>{if(tools)resume();else{pause();setTools(true)}}} onClear={()=>clear()} onRescan={()=>clear(true)} onToggle={toggle} onSelectAll={selectAll} onUnselectAll={unselectAll} onSubmit={()=>void submit()}/></Modal>;
  return <Modal visible presentationStyle="fullScreen" animationType="slide" onRequestClose={()=>{if(!busy){pause();onClose()}}}>
   <SafeAreaView style={{flex:1,backgroundColor:C.bg}}>
    <View style={{padding:10,gap:4}}>
@@ -62,12 +74,7 @@ export function LiveBarcodeScanner({session,label,single=false,parentValues=[],e
     <Text numberOfLines={2} style={s.small}>{paused?'Scanning paused; collected values retained.':'Continuous scanning'}{stats?` · Frames ${stats.frames} · ${stats.width}×${stats.height} ${stats.pixelFormat} ${stats.orientation} · Last decoder ${stats.decoded} · ${stats.decodeMs} ms`: Platform.OS==='web'?' · Browser fallback; native diagnostics unavailable':' · Waiting for camera frames'}</Text>
     <View style={{flexDirection:'row',gap:8}}><View style={{flex:1}}><CompactAction title={paused?'Resume':'Pause'} disabled={busy} onPress={()=>paused?resume():pause()}/></View><View style={{flex:1}}><CompactAction title={tools?'Camera':'Settings / manual'} disabled={busy} onPress={()=>{if(tools)resume();else{pause();setTools(true)}}}/></View></View>
    </View>
-   {tools&&<ScrollView style={{maxHeight:240}} contentContainerStyle={{padding:12,gap:8}} keyboardShouldPersistTaps="handled">
-    <SearchableSelect label="Barcode formats" value={profile} options={[{value:'serial',label:'Product serials: 1D only'},{value:'all',label:'1D + QR / Data Matrix (if needed)'}]} onChange={setProfile}/>
-    <Button title={detail?'1080p dense-label mode':'720p large-label mode'} secondary icon="aperture" onPress={()=>setDetail(!detail)}/>
-    <Button title={advanced?'Hide focus / exposure controls':'Show focus / exposure controls'} secondary icon="sun" onPress={()=>setAdvanced(!advanced)}/>
-    <Field label="Manual entry — one barcode per line" multiline numberOfLines={2} value={manual} editable={!busy} autoCapitalize="none" autoCorrect={false} onChangeText={setManual}/><Button title="Collect entered values" disabled={busy||!manual.trim()} onPress={enter}/><Button title="Export collected values" secondary icon="download" disabled={busy||!rows.length} onPress={()=>void exportResults()}/>
-   </ScrollView>}
+   {tools&&settings}
    <View style={{padding:12,gap:8}}>
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>
      <CompactAction title="Clear All" disabled={busy||!rows.length} onPress={()=>clear()}/>

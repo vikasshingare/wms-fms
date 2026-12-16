@@ -17,7 +17,7 @@ export async function inboundMasters(user,c){
  const rows=await query('SELECT * FROM inbound_masters ORDER BY kind,name,id',[],c),ids=await permittedLocations(user,c);
  const warehouses=rows.filter(m=>['WAREHOUSE','HUB'].includes(m.kind)&&(!ids||ids.includes(m.location_id)));
  const allowed=new Set(warehouses.map(m=>m.id));
- return rows.filter(m=>['WAREHOUSE','HUB'].includes(m.kind)?allowed.has(m.id):!m.warehouse_id||allowed.has(m.warehouse_id)).map(m=>({...m,items:decode(m.items,[]),active:!!m.active}));
+ return rows.filter(m=>['WAREHOUSE','HUB'].includes(m.kind)?allowed.has(m.id):!m.warehouse_id||allowed.has(m.warehouse_id)).map(m=>({...m,items:decode(m.items,[]),active:!!m.active,...(m.kind==='PACK'?{units_per_master:m.units_per_inner*m.inners_per_master}:{})}));
 }
 export const inboundRouter=Router();
 inboundRouter.get('/putaway-options',async(req,res)=>{
@@ -31,7 +31,7 @@ inboundRouter.get('/putaway-options',async(req,res)=>{
   const asn=await asnDetails(candidate.id,req.user);
   const previousMappings=asn.transfer?[]:await query('SELECT a.master_carton_id,a.serial product_barcode,i.barcode inner_carton_barcode FROM assets a LEFT JOIN cartons i ON i.id=a.inner_carton_id WHERE a.asn_id=?',[asn.id]);
   asns.push({id:asn.id,code:asn.code,warehouse_id:asn.warehouse_id,transfer:!!asn.transfer});
-  cartons.push(...asn.cartons.filter(c=>c.type==='MASTER_CARTON'&&c.status==='EXPECTED').map(c=>({...c,asn_id:asn.id,warehouse_id:asn.warehouse_id,units_per_inner:asn.lines.find(l=>l.id===c.asn_line_id)?.units_per_inner,inners_per_master:asn.lines.find(l=>l.id===c.asn_line_id)?.inners_per_master,expected_inner_mapping:asn.transfer?c.mapping.filter(item=>item.inner_carton_barcode):previousMappings.filter(item=>item.master_carton_id===c.id&&item.inner_carton_barcode),transfer:!!asn.transfer,expected_serials:asn.transfer?c.mapping.map(item=>item.product_barcode):previousMappings.filter(item=>item.master_carton_id===c.id).map(item=>item.product_barcode)})));
+  cartons.push(...asn.cartons.filter(c=>c.type==='MASTER_CARTON'&&c.status==='EXPECTED').map(c=>({...c,asn_id:asn.id,warehouse_id:asn.warehouse_id,units_per_master:asn.lines.find(l=>l.id===c.asn_line_id)?.units_per_master,units_per_inner:asn.lines.find(l=>l.id===c.asn_line_id)?.units_per_inner,inners_per_master:asn.lines.find(l=>l.id===c.asn_line_id)?.inners_per_master,expected_inner_mapping:asn.transfer?c.mapping.filter(item=>item.inner_carton_barcode):previousMappings.filter(item=>item.master_carton_id===c.id&&item.inner_carton_barcode),transfer:!!asn.transfer,expected_serials:asn.transfer?c.mapping.map(item=>item.product_barcode):previousMappings.filter(item=>item.master_carton_id===c.id).map(item=>item.product_barcode)})));
  }
  res.json({asns,cartons});
 });
@@ -151,7 +151,7 @@ export async function createInboundAsn(c,user,b){
   if(products.has(p.id))fail('Use one ASN line per product');products.add(p.id);
   if(!p.serialized)fail('This inbound workflow requires a serialized product');
   const pack=await master(line.pack_config_id,'PACK',c,true);if(pack&&pack.product_id!==p.id)fail('Packing configuration belongs to another product');
-  const units=pack?.units_per_inner||p.units_per_inner_carton,inners=pack?.inners_per_master||p.inner_cartons_per_master;
+  const units=pack?pack.units_per_inner*pack.inners_per_master:p.units_per_inner_carton*p.inner_cartons_per_master,inners=1;
   const qty=int(line.expected_qty,'Expected pieces');const boxes=Math.ceil(qty/(units*inners));
   if(line.serials?.length)fail('Upload product barcodes by master-carton CSV after creating the ASN');
   const serials=[];
@@ -184,7 +184,7 @@ export async function asnDetails(id,user,c){
  const [asn]=await query('SELECT * FROM asns WHERE id=?',[id],c);if(!asn)fail('ASN not found',404);
  if(asn.receiving_location_id)await assertLocation(user,asn.receiving_location_id,c);
  else{const cartons=await query('SELECT DISTINCT location_id FROM cartons WHERE asn_id=?',[id],c);for(const carton of cartons)await assertLocation(user,carton.location_id,c);}
- const lines=await query(`SELECT l.*,p.sku,p.name product_name,(SELECT COUNT(*) FROM movements m JOIN assets a ON a.id=m.asset_id WHERE m.movement_type='RECEIPT' AND m.source_type='asn' AND m.source_id=l.asn_id AND a.product_id=l.product_id) received_qty FROM asn_lines l JOIN products p ON p.id=l.product_id WHERE l.asn_id=? ORDER BY l.id`,[id],c);
+ const lines=await query(`SELECT l.*,l.units_per_inner*l.inners_per_master units_per_master,p.sku,p.name product_name,(SELECT COUNT(*) FROM movements m JOIN assets a ON a.id=m.asset_id WHERE m.movement_type='RECEIPT' AND m.source_type='asn' AND m.source_id=l.asn_id AND a.product_id=l.product_id) received_qty FROM asn_lines l JOIN products p ON p.id=l.product_id WHERE l.asn_id=? ORDER BY l.id`,[id],c);
  let cartons=await query('SELECT c.*,p.sku,p.name product_name,m.barcode parent_barcode FROM cartons c JOIN products p ON p.id=c.product_id LEFT JOIN cartons m ON m.id=c.parent_id WHERE c.asn_id=? ORDER BY c.product_id,c.box_number,c.id',[id],c);
  const [transfer]=await query(`SELECT t.*,s.name source_warehouse,d.name destination_warehouse FROM transfer_asns t
   JOIN inbound_masters s ON s.id=t.source_warehouse_id JOIN inbound_masters d ON d.id=t.destination_warehouse_id WHERE t.asn_id=?`,[id],c);

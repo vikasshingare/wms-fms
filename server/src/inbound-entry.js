@@ -2,7 +2,7 @@ import {persistInnerGroups,validateInnerGroups} from './carton-mapping.js';
 import {Router} from 'express';
 import {parse} from 'csv-parse/sync';
 import {asnDetails} from './inbound.js';
-import {hasPermission} from './authorization.js';
+import {hasPermission,assertLocation} from './authorization.js';
 import {audit} from './data.js';
 import {decode,fail,int,query,transaction} from './db.js';
 import {confirmPutaway,qcCarton,receiveAsn} from './wms.js';
@@ -147,12 +147,26 @@ inboundEntryRouter.post('/putaway-mapping',async(req,res)=>{
  requireWrite(req.user);
  const id=int(req.params.id,'ASN');
  const defaultDestination=req.body.destination_location_id?int(req.body.destination_location_id,'Destination bin'):null;
+ const direct=req.body.workflow_version==='2.0';
+ if(direct&&!defaultDestination)fail('Select a Destination Bin before saving');
  res.json(await transaction(async c=>{
   const asn=await lockAsn(req.user,id,c);
   const groups=mappingGroups(await transferRows(c,asn,req.body));
   const [entry]=await query('SELECT manifest_counts FROM inbound_entries WHERE asn_id=?',[id],c);
   const manifest=decode(entry?.manifest_counts);
   if(!manifest)fail('Save inbound manifest counts first',409);
+  if(direct){
+   await assertLocation(req.user,defaultDestination,c);
+   const [bin]=await query("SELECT l.*,m.code storage_code FROM inbound_masters m JOIN locations l ON l.id=m.location_id WHERE m.active=1 AND m.kind='PALLET' AND m.warehouse_id=? AND l.type='BIN' AND l.id=? FOR UPDATE",[asn.warehouse_id,defaultDestination],c);
+   if(!bin)fail('Select an active Destination Bin in this warehouse');
+   await assertLocation(req.user,bin.id,c);
+   for(const [label,group] of groups){
+    if(group.inners.size)fail('Use the current direct-product mapping template');
+    if(group.location&&![bin.code,bin.storage_code].includes(group.location))fail('Use the selected Destination Bin for every product in this submission');
+    const carton=asn.cartons.find(row=>row.type==='MASTER_CARTON'&&row.barcode===label);
+    if(bin.product_id&&carton&&Number(bin.product_id)!==Number(carton.product_id))fail('Destination bin does not accept this product');
+   }
+  }
   if(await processTransferMapping(c,req.user,asn,groups,manifest,defaultDestination))return loadEntry(req.user,id,c);
   const used=await query('SELECT c.asn_line_id,k.outcome,COUNT(*) qty FROM inbound_carton_checks k JOIN cartons c ON c.id=k.carton_id WHERE c.asn_id=? GROUP BY c.asn_line_id,k.outcome',[id],c);
   for(const row of used){
