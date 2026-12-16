@@ -33,6 +33,7 @@ function Routes() {
               <Stack.Screen name="scanner-check" />
               <Stack.Screen name="warehouse-outbound" />
               <Stack.Screen name="warehouse-putaway" />
+              <Stack.Screen name="warehouse-product-scanner" options={{animation:"none",gestureEnabled:false}} />
               <Stack.Screen name="warehouse-inventory" />
             </Stack.Protected>
             <Stack.Protected guard={!IS_WMS} redirectTo="/login">
