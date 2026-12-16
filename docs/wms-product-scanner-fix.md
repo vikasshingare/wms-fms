@@ -28,4 +28,14 @@ Automatic approval review rejected starting the local Expo preview server with t
 
 Physical Android camera preview, live barcode detection/performance, autofocus/torch/zoom, system Back and actual modal-to-route camera lifecycle testing remain pending. No physical Android or 21/50-label optical scanning success is claimed.
 
-Android testing candidate: WMS 1.4.0-rc.6, versionCode 17. Package and public-download verification will be recorded after the build completes.
+## Verified Android package
+
+[Download WMS 1.4.0-rc.6 APK](https://srv2091881.hstgr.cloud/wms/downloads/WMS-1.4.0-rc.6.apk)
+
+Release build succeeded in 11m 17s. Package local.service360.wms, versionCode 17, size 123,836,232 bytes. The original signing certificate, production API address, ARM64/ARM32/x86_64 support, ZIP 16 KB alignment and all 66 inspected 64-bit native-library ELF alignments passed verification.
+
+APK bundle markers verify the separate product route, selection and Undo controls. Actual release sourcemap content additionally matches the baseline master/camera module hashes. The temporary UI preview is absent. The uploaded APK and full public HTTP download match the verified local package.
+
+SHA-256: `1e49af068135e9fa5b6d067c2ebd888384f5a85fdc615c9313b9b441b0e28a5b`.
+
+Only the additional testing APK was published. No live backend, API, permission, database or unrelated web-client deployment was performed for this update. Package verification is not physical Android testing.
