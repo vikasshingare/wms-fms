@@ -21,7 +21,7 @@ Source: `On_Demand_Services_Marketplace_BRD_Technical_Specification.docx`, Deskt
 Open **Service360 → Services marketplace** using an existing Super Admin, System Admin or HO Operations account.
 
 1. **Catalogue → Add service:** set category, service, price in rupees, tax percentage and serviceable PIN codes. Publish only after checking actual commercial rates.
-2. Register a Merchant and a Service Man from the sign-in page or mobile app. New registrations remain pending. No new default passwords/accounts are created by deployment.
+2. Register a Merchant and a Service Man from the sign-in page or mobile app. Existing customer/engineer logins may instead use **Enrol existing account**. New registrations and existing-account enrollments remain pending. No new default passwords/accounts are created by deployment.
 3. **Accounts:** approve the Merchant after your business verification. For the Service Man, select COMPANY or INDEPENDENT, select approved service skills, enter PIN codes and commission percentage, then record the verification reason and approve.
 4. The Service Man signs in and goes online. Offers require matching service and PIN, an approved available account and no current active booking.
 5. The Merchant chooses the same service and a covered PIN, requests a quote and confirms an appointment. Both parties see their own paginated booking history.
@@ -61,7 +61,9 @@ Local Windows CNG uses `node --require ./tools/windows-expo-glob.cjs .../expo/bi
 ## Verification
 
 - Existing mobile regression suite: **110 passed** after the marketplace routing changes.
-- Real HTTP/MySQL disposable-schema probe: **26 passed**, including registration approval gating, immutable server pricing, idempotency/conflicts, private address projection, ownership, concurrent acceptance, additional-work approval/replay, rescheduling, cancellation, operations permissions/capacity, complaints, audit and WMS-token isolation without headers. Production user counts were unchanged by the test.
+- Real HTTP/MySQL disposable-schema probe: **28 passed**, including registration approval gating, immutable server pricing, idempotency/conflicts, private address projection, ownership, concurrent acceptance, additional-work approval/replay, rescheduling, cancellation, operations permissions/capacity, complaints, audit and WMS-token isolation without headers. Production user counts were unchanged by the test.
+- Additional real WMS HTTP/MySQL regression probe against the candidate server source: **51 passed**, covering master validation, direct product mapping, bins/capacity, warehouse authorization and historical records; test database cleanup completed and production counts remained unchanged.
+- Marketplace domain unit tests: **5 passed**.
 - TypeScript, Expo lint, Service360 web build and WMS web compatibility build are required release checks.
 - No physical Android phone is connected. Android installation, touchscreen, camera, GPS, push, SMS and payment-provider tests must be reported as pending unless actually performed.
 

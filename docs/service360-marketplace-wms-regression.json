@@ -1,0 +1,223 @@
+{
+  "scope": "Authenticated real HTTP/MySQL workflow tests in disposable database copy; no physical camera tests",
+  "database": "service360_scanqa_1797770003318",
+  "cases": [
+    {
+      "name": "real bcrypt/JWT WMS login in isolated API",
+      "result": "PASS"
+    },
+    {
+      "name": "same pallet code in two warehouses has distinct physical locations",
+      "result": "PASS"
+    },
+    {
+      "name": "Product Master accepts and exposes pieces per master carton",
+      "result": "PASS"
+    },
+    {
+      "name": "pack master exposes one pieces-per-master quantity",
+      "result": "PASS"
+    },
+    {
+      "name": "ASN exposes master quantity without requiring packing subdivisions",
+      "result": "PASS"
+    },
+    {
+      "name": "current CSV template contains direct product fields and no grouping field",
+      "result": "PASS"
+    },
+    {
+      "name": "ASN creation persists generated master against exact ASN line/product/receiving warehouse",
+      "result": "PASS"
+    },
+    {
+      "name": "label API returns exact stored generated barcode and correct ASN reference",
+      "result": "PASS"
+    },
+    {
+      "name": "actual label CODE128 encoder preserves complete generated barcode",
+      "result": "PASS"
+    },
+    {
+      "name": "label reprint does not regenerate or replace barcode",
+      "result": "PASS"
+    },
+    {
+      "name": "mobile collection retains full generated barcode once without suffix/numeric conversion",
+      "result": "PASS"
+    },
+    {
+      "name": "multiple cartons under one generated ASN receive distinct registered barcodes",
+      "result": "PASS"
+    },
+    {
+      "name": "each generated carton resolves independently to its correct identity under the same ASN",
+      "result": "PASS"
+    },
+    {
+      "name": "scanner does not confuse ASN number with master-carton barcode",
+      "result": "PASS"
+    },
+    {
+      "name": "Product Scanner running count advances without requiring a grouping step",
+      "result": "PASS"
+    },
+    {
+      "name": "removed last incorrect Product S/N stays removed during continued camera delivery",
+      "result": "PASS"
+    },
+    {
+      "name": "Product Scanner rejects carton labels and ignores case-insensitive repeated products",
+      "result": "PASS"
+    },
+    {
+      "name": "Unselect All prevents Product Scanner completion",
+      "result": "PASS"
+    },
+    {
+      "name": "separate Product Scanner completes exact direct product mapping once",
+      "result": "PASS"
+    },
+    {
+      "name": "unsaved manifest excluded from options",
+      "result": "PASS"
+    },
+    {
+      "name": "mapping without saved manifest rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "missing-manifest rejection leaves no assets",
+      "result": "PASS"
+    },
+    {
+      "name": "incorrect manifest box total rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "saved-manifest API exposes the unchanged generated/printed master barcode",
+      "result": "PASS"
+    },
+    {
+      "name": "scanner submission accepts the ASN-generated label with its exact parent linkage",
+      "result": "PASS"
+    },
+    {
+      "name": "fresh authorized options resolve master despite product-first batch",
+      "result": "PASS"
+    },
+    {
+      "name": "reported barcode not registered in snapshot",
+      "result": "PASS"
+    },
+    {
+      "name": "other warehouse operator cannot see pending master",
+      "result": "PASS"
+    },
+    {
+      "name": "other warehouse operator cannot process ASN",
+      "result": "PASS"
+    },
+    {
+      "name": "auditor cannot submit putaway",
+      "result": "PASS"
+    },
+    {
+      "name": "bootstrap exposes shared direct master quantity",
+      "result": "PASS"
+    },
+    {
+      "name": "mobile pallet options contain correct bin and exclude foreign/inactive bins",
+      "result": "PASS"
+    },
+    {
+      "name": "exact product count enables destination selection and still requires a bin",
+      "result": "PASS"
+    },
+    {
+      "name": "v2 missing destination is rejected before any receipt",
+      "result": "PASS"
+    },
+    {
+      "name": "incomplete product count is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "duplicate product serial is rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "v2 active workflow rejects grouped input without changing legacy API",
+      "result": "PASS"
+    },
+    {
+      "name": "wrong warehouse pallet rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "insufficient bin capacity rejected",
+      "result": "PASS"
+    },
+    {
+      "name": "failed destination submissions roll back receipt and assets",
+      "result": "PASS"
+    },
+    {
+      "name": "server rejects inactive pallet even for direct/stale submission",
+      "result": "PASS",
+      "detail": {
+        "httpStatus": 403
+      }
+    },
+    {
+      "name": "all 21 products committed directly to selected master and destination bin",
+      "result": "PASS"
+    },
+    {
+      "name": "direct Putaway creates no inner cartons",
+      "result": "PASS"
+    },
+    {
+      "name": "putaway task completed for exact destination and 21 pieces",
+      "result": "PASS"
+    },
+    {
+      "name": "duplicate matching submission does not duplicate assets",
+      "result": "PASS"
+    },
+    {
+      "name": "duplicate matching submission does not duplicate movements",
+      "result": "PASS"
+    },
+    {
+      "name": "completed master removed from pending options",
+      "result": "PASS"
+    },
+    {
+      "name": "partial master uses actual five-piece quantity without subdivision counts",
+      "result": "PASS"
+    },
+    {
+      "name": "v2 receives previously grouped products without requiring any inner scan and preserves historical references",
+      "result": "PASS"
+    },
+    {
+      "name": "historical inner carton records are preserved, not recreated or deleted",
+      "result": "PASS"
+    },
+    {
+      "name": "automatic recommendation rejects warehouses with no active bins",
+      "result": "PASS"
+    }
+  ],
+  "issues": [],
+  "cleanup": true,
+  "liveCountsBefore": "6\t127\t12\t202\t281\t8",
+  "summary": {
+    "passed": 51,
+    "failed": 0
+  },
+  "liveCountsAfter": "6\t127\t12\t202\t281\t8",
+  "liveCountsUnchanged": true,
+  "evidencePath": "/root/service360-scanner-verify-1797770003318/result.json"
+}

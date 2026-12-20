@@ -1,7 +1,9 @@
 {
-  "passed": 26,
+  "passed": 28,
   "cases": [
     "isolated candidate API starts",
+    "existing engineer enrols without duplicate login and cannot choose a customer role",
+    "existing account cannot create duplicate marketplace profiles",
     "both account types register pending approval",
     "pending merchants cannot book",
     "merchants cannot create catalogue services or read participant directory",

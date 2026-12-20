@@ -1,10 +1,11 @@
-import React from "react";
+import React,{useEffect,useState} from "react";
+import {request} from "../../lib/api";
 import {
   Pressable,
   StyleSheet,
   View,
 } from "react-native";
-import { router } from "expo-router";
+import { router,Redirect } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { useStore } from "../../lib/store";
 import {
@@ -21,7 +22,8 @@ import {
   s,
 } from "../../components/ui";
 import { dateValue, done } from "../../lib/types";
-export default function Home() {
+export default function Home(){const {token}=useStore();const [destination,setDestination]=useState('loading');useEffect(()=>{let active=true;void Promise.resolve().then(()=>token?request('/marketplace/me',token):null).then(p=>{if(active)setDestination(p?.account?'marketplace':'legacy')}).catch(()=>{if(active)setDestination('legacy')});return()=>{active=false}},[token]);if(destination==='marketplace')return <Redirect href="/marketplace"/>;if(destination==='loading')return <Screen><Text style={s.body}>Opening Service360…</Text></Screen>;return <LegacyHome/>;}
+function LegacyHome() {
   const { user, data, queue, busy, refresh, setNotice } = useStore();
   const jobs = data?.work_orders || [];
   const pending = [...jobs]
