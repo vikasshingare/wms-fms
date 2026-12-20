@@ -61,7 +61,7 @@ Local Windows CNG uses `node --require ./tools/windows-expo-glob.cjs .../expo/bi
 ## Verification
 
 - Existing mobile regression suite: **110 passed** after the marketplace routing changes.
-- Real HTTP/MySQL disposable-schema probe: **30 passed**, including registration approval gating, immutable server pricing, idempotency/conflicts, private address projection, ownership, concurrent acceptance, additional-work approval/replay, rescheduling, cancellation, operations permissions/capacity, complaints, audit and WMS-token isolation without headers. Production user counts were unchanged by the test.
+- Real HTTP/MySQL disposable-schema probe: **32 passed**, including registration approval gating, immutable server pricing, idempotency/conflicts, private address projection, ownership, concurrent acceptance, locked current commission snapshots, simultaneous two-job capacity enforcement, additional-work approval/replay, rescheduling, cancellation, operations permissions/capacity, complaints, audit and WMS-token isolation without headers. Production user counts were unchanged by the test.
 - Additional real WMS HTTP/MySQL regression probe against the candidate server source: **51 passed**, covering master validation, direct product mapping, bins/capacity, warehouse authorization and historical records; test database cleanup completed and production counts remained unchanged.
 - Marketplace domain unit tests: **5 passed**.
 - TypeScript, Expo lint, Service360 web build and WMS web compatibility build are required release checks.

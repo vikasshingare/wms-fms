@@ -1,5 +1,5 @@
 {
-  "passed": 30,
+  "passed": 32,
   "cases": [
     "isolated candidate API starts",
     "existing engineer enrols without duplicate login and cannot choose a customer role",
@@ -28,6 +28,8 @@
     "complaints resolution audited",
     "catalogue price changes require a fresh merchant quote",
     "catalogue changes preserve historical booking price snapshots",
+    "assignment snapshots the locked current commission, not a stale pre-lock read",
+    "one professional cannot concurrently accept two different active jobs",
     "WMS sessions cannot access marketplace, including without an app header",
     "audit timeline includes assignment and additional-work decision",
     "production users unchanged"
