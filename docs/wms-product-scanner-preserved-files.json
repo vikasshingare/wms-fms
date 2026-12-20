@@ -27,21 +27,22 @@
     "server/src/inbound-entry.js": "bae78ee71cc998eb8392f9eb13111cd54fc0ffbe53d3b5525e20f96731ac3f65",
     "server/src/inbound-schema.js": "02fd7192583c2dfcf70e4231c1240fd4d45863a8a6289ac292bdce84804fa6a0",
     "server/src/inbound.js": "7257ed6e9000b605b83cb2053f58a9fa15b3ac2bfb763ab5078bd1073a91dd5e",
-    "server/src/index.js": "6b90f9358b8d4f00937a9328f4380372036c3f65a8005dde61fa3b0f876c979e",
     "server/src/master-import.js": "e93af5f291dbfaf7b3ccd7549074f43d81c68b4b07bb56be527fe4b03012ceef",
     "server/src/migrate-auth.js": "a1094e2ad80ba80d10551bca8e45b742c305e96cd0841b88993c1b04db164765",
     "server/src/migrate-fsm.js": "94e6a7eff3b21a563e9cbf3d0a318d699eedd43292e982e2e2c7ba84b018ecfa",
     "server/src/migrate-inbound.js": "ca00ef582a6c2c7fe808337d6855f539b97725d435b6b9b4365d589eddfd964d",
     "server/src/outbound.js": "2fb109063262772e03816dccc18c1ab6120cd8580b70734ec84b13efe2929866",
     "server/src/schema.js": "463e1bc76882fed2bd82b677bbeb4303e8933742358c99e645e337025889b32e",
-    "server/src/setup.js": "e4595b2702088ff8386be65166ec9e5d6cd86934af45fbc2431e9e077b8db3bf",
+    "server/src/setup.js": "3be65cfd0bcfb5f6f2991f313c4dec9bb7f7af785fd74a5d676ee0dca731e06f",
     "server/src/state-master.js": "d3a6891394177685ce5e4696c3b9a1ad3f021ffc8d1a1158238245170f993a83",
     "server/src/transfer-inbound.js": "504cb55fc18897ed5f7fa9a8ec07053365a6c35317d6f350c027cd4c66cbe0e4",
     "server/src/validation.js": "f5a7b5d08aacf1d75ae5d13352bda6bff812cceab3d797831e0235169fb06964",
     "server/src/warehouse-master-import.js": "1bd24c9a5f7f57c9dbd79edda043c5ef979fcdd7a5214de822adb7607148db11",
     "server/src/warehouse-unification.js": "9c1f8362efdb9cf26bc2e9be8738fdc005200aec6335a1c5a3ca189f60920647",
     "server/src/wms.js": "612c77aadd74043d185fabd9ff2e4350c1b7b9e2da1aa6d35ef1b733917d5565",
-    "server/src/work-orders.js": "ed525bbedde95db4465d3a98f0dec3eb75761da8bef92ebcba11fafea5be370a"
+    "server/src/work-orders.js": "ed525bbedde95db4465d3a98f0dec3eb75761da8bef92ebcba11fafea5be370a",
+    "server/src/index.js": "7bdb175582d63a50e88d1ddf965d11c1ec8c0601d6e2672f6a3b7281c4c35edf"
   },
-  "masterValidationFunctionHash": "c5bc4aedb157d7b81f8a227e1682beaf356461293252d0a94cb8b0fb6b56b257"
+  "masterValidationFunctionHash": "c5bc4aedb157d7b81f8a227e1682beaf356461293252d0a94cb8b0fb6b56b257",
+  "scopeNote": "Original scanner and WMS implementation hashes remain unchanged. index.js and setup.js hashes are advanced only for the separately authorized Service360 marketplace router and additive schema migration. Marketplace real HTTP tests additionally check WMS session isolation."
 }

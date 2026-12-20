@@ -1,4 +1,5 @@
 import {applicationRoutes,applicationData} from './applications.js';
+import {marketplacePublic,marketplaceRouter} from './marketplace.js';
 import {geographyRouter} from './geography.js';
 import {inboundRouter} from './inbound.js';
 import {fsmRouter} from './fsm.js';
@@ -28,6 +29,8 @@ app.use(express.json({limit:'10mb'}));
 const api=express.Router();
 api.get('/health',async(req,res)=>{try{await query('SELECT 1');res.json({status:'ok',service:'service360-api',database:'connected'});}catch{res.status(503).json({status:'error',service:'service360-api',database:'disconnected'});}});
 api.use('/auth',auth);
+api.use('/marketplace/access',marketplacePublic);
+api.use('/marketplace',marketplaceRouter);
 api.use(authenticate);
 api.use(applicationRoutes);
 const admin=req=>{if(req.user.role!=='admin')fail('Operations permission required',403,'FORBIDDEN');};

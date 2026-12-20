@@ -1,3 +1,4 @@
+import ServiceAccess from '../components/ServiceAccess';
 import {WarehouseLogin} from '../components/WarehouseLogin';
 import {IS_WMS,APP_NAME,APP_DESCRIPTION} from '../lib/application';
 import React, { useState } from "react";
@@ -23,7 +24,8 @@ import {
   s,
 } from "../components/ui";
 const demo = process.env.EXPO_PUBLIC_DEMO_MODE !== "false";
-export default function Login() {
+export default function Login(){return IS_WMS?<LegacyLogin/>:<ServiceAccess/>;}
+function LegacyLogin() {
   const { login, token, busy, user } = useStore();
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),

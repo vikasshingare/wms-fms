@@ -1,0 +1,33 @@
+{
+  "passed": 26,
+  "cases": [
+    "isolated candidate API starts",
+    "both account types register pending approval",
+    "pending merchants cannot book",
+    "merchants cannot create catalogue services or read participant directory",
+    "server quote computes integer base, tax and total",
+    "unserviceable PIN rejected",
+    "client cannot override quoted money",
+    "booking retry returns same booking",
+    "idempotency conflicts rejected",
+    "unassigned professionals and other merchants cannot read private booking",
+    "offers contain approximate area without exact merchant identity or address",
+    "simultaneous accept has exactly one winner",
+    "loser cannot read assigned booking",
+    "assigned professional sees full service address",
+    "cannot skip state transitions",
+    "other merchants cannot approve additional charges",
+    "additional charge applied exactly once",
+    "unconfigured SMS, completion and payment fail closed",
+    "merchant can reschedule unassigned work with audit trail",
+    "manual assignment enforces operations permission and capacity",
+    "merchant can cancel unstarted work",
+    "operations summary reconciles persisted bookings and complaints",
+    "complaints resolution audited",
+    "WMS sessions cannot access marketplace, including without an app header",
+    "audit timeline includes assignment and additional-work decision",
+    "production users unchanged"
+  ],
+  "physicalAndroidTested": false,
+  "scope": "Real HTTP/MySQL disposable schema; no production writes or real SMS/payments"
+}

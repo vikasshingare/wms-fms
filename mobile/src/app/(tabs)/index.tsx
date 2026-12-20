@@ -33,6 +33,7 @@ export default function Home() {
     .filter((w) => !done(w.status) && w.status !== "CANCELLED");
   const completed = jobs.filter((w) => done(w.status)).length;
   const shortcuts = [
+    {label:'Services marketplace',icon:'briefcase',route:'/marketplace'},
     { label: "My tasks", icon: "clipboard", route: "/(tabs)/tasks" },
     { label: "Attendance", icon: "calendar", route: "/attendance" },
     { label: "My stock", icon: "box", route: "/(tabs)/stock" },

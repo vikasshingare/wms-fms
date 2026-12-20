@@ -21,7 +21,7 @@ type Store = {
   queue: QueueItem[];
   notice: string;
   setNotice: (s: string) => void;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, portal?: string) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
   submit: (
@@ -176,10 +176,11 @@ export function Provider({ children }: { children: React.ReactNode }) {
       }
     })();
   }, [fetchData, applyQueue]);
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, portal?: string) => {
     setBusy(true);
     try {
       const auth = await request("/auth/login", null, { email, password });
+      if(portal&&!IS_WMS){const p=await request('/marketplace/me',auth.token);const expected=portal==='MERCHANT'?['CUSTOMER_ADMIN','CUSTOMER_USER']:['FIELD_ENGINEER'];if(p.account?p.account.account_type!==portal:!expected.includes(auth.user.role)){await request('/auth/logout',auth.token,{});throw new Error('This account belongs to a different portal. Select the correct account type.');}}
       if (!supportsMobileAccount(auth.user)) {
         await request('/auth/logout',auth.token,{});
         throw new Error(`Use ${IS_WMS?'a warehouse operator':'a field engineer'} account in the ${APP_NAME} Android app. Administrative accounts use the web app.`);
