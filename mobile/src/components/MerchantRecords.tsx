@@ -1,0 +1,8 @@
+import React,{useState} from 'react';
+import {View} from 'react-native';
+import {Button,Card,Field,Text,s,C} from './ui';
+export default function MerchantRecords({kind,context}:{kind:string;context:any}){
+ const [search,setSearch]=useState(''),[page,setPage]=useState(1);
+ const rows=(context?.[kind]||[]).filter((r:any)=>JSON.stringify(r).toLowerCase().includes(search.toLowerCase())),pages=Math.max(1,Math.ceil(rows.length/10)),current=Math.min(page,pages);
+ return <View style={{gap:14}}><Text style={s.sectionTitle}>{kind==='requests'?'Existing service requests':'Merchant '+kind}</Text><Text style={s.small}>Mapped to {context?.customer?.name}. Records remain in your existing Service360 process.</Text><Field label="Search records" value={search} onChangeText={v=>{setSearch(v);setPage(1)}}/>{rows.slice((current-1)*10,current*10).map((r:any)=><Card key={r.id}><View style={{padding:18,gap:8}}><Text style={{color:C.purple,fontWeight:'700'}}>{r.code||r.serial}</Text><Text style={s.sectionTitle}>{r.name||r.product_name||r.summary}</Text><Text style={s.body}>{kind==='sites'?`${r.address||''}, ${r.city||''} ${r.pincode||''}`:kind==='assets'?`${r.status} · ${r.location_name||''}`:`${r.status} · ${r.site_name||''}`}</Text></View></Card>)}{!rows.length&&<Text style={s.body}>No matching records for your customer organization.</Text>}<Text style={s.small}>Page {current} of {pages} · {rows.length} records</Text><View style={{flexDirection:'row',gap:10}}><Button title="Previous" secondary disabled={current===1} onPress={()=>setPage(current-1)}/><Button title="Next" secondary disabled={current===pages} onPress={()=>setPage(current+1)}/></View></View>;
+}

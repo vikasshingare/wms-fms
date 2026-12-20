@@ -1,3 +1,5 @@
+> Update 1.2.1: Existing Customer users are the Merchant users, with the same credentials and customer-master mapping. See [Customer-to-Merchant integration](service360-customer-merchant-mapping.md) for the current process. The original 1.2.0 release notes below are historical.
+
 # Service360 marketplace — implementation and operation
 
 Source: `On_Demand_Services_Marketplace_BRD_Technical_Specification.docx`, Desktop, version 1.0, 13 December 2026. The user confirmed **Merchant = customer requesting services** and **Service Man = professional performing services**. Existing WMS and bank/FSM operations remain separate.

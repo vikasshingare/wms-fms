@@ -1,4 +1,7 @@
 import {fail} from './db.js';
+import {canonicalRole} from './authorization.js';
+export function marketplaceKind(user){const role=canonicalRole(user.authorization_role||user.role);return ['CUSTOMER_ADMIN','CUSTOMER_USER'].includes(role)?'MERCHANT':role==='FIELD_ENGINEER'?'SERVICE_MAN':null;}
+export function merchantOwns(user,booking){return marketplaceKind(user)==='MERCHANT'&&Number(user.customer_id)>0&&(booking.customer_id!=null?Number(booking.customer_id)===Number(user.customer_id):Number(booking.merchant_id)===Number(user.id));}
 export const ADMIN_ROLES=['SUPER_ADMIN','SYSTEM_ADMIN','HO_OPERATIONS'];
 export const transitions={ASSIGNED:['EN_ROUTE'],EN_ROUTE:['ARRIVED'],ARRIVED:['IN_PROGRESS'],IN_PROGRESS:['ON_HOLD','COMPLETION_PENDING_OTP'],ON_HOLD:['IN_PROGRESS']};
 export function positiveMoney(value,label='Amount'){if(!Number.isSafeInteger(value)||value<0||value>100000000)fail(`${label} must be a valid amount in paise`);return value;}

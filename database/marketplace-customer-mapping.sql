@@ -1,0 +1,30 @@
+-- Additive upgrade for existing marketplace installations. Run in one MySQL session.
+-- Legacy bookings remain creator-only until their original customer can be verified.
+SET @mp_sql=IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='marketplace_bookings' AND COLUMN_NAME='customer_id'),'SELECT 1','ALTER TABLE marketplace_bookings ADD COLUMN customer_id INT NULL');
+PREPARE mp_upgrade FROM @mp_sql;
+EXECUTE mp_upgrade;
+DEALLOCATE PREPARE mp_upgrade;
+SET @mp_sql=IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='marketplace_bookings' AND COLUMN_NAME='site_id'),'SELECT 1','ALTER TABLE marketplace_bookings ADD COLUMN site_id INT NULL');
+PREPARE mp_upgrade FROM @mp_sql;
+EXECUTE mp_upgrade;
+DEALLOCATE PREPARE mp_upgrade;
+SET @mp_sql=IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='marketplace_bookings' AND COLUMN_NAME='asset_id'),'SELECT 1','ALTER TABLE marketplace_bookings ADD COLUMN asset_id INT NULL');
+PREPARE mp_upgrade FROM @mp_sql;
+EXECUTE mp_upgrade;
+DEALLOCATE PREPARE mp_upgrade;
+SET @mp_sql=IF(EXISTS(SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND TABLE_NAME='marketplace_bookings' AND CONSTRAINT_NAME='marketplace_booking_customer_fk'),'SELECT 1','ALTER TABLE marketplace_bookings ADD CONSTRAINT marketplace_booking_customer_fk FOREIGN KEY (customer_id) REFERENCES customers(id)');
+PREPARE mp_upgrade FROM @mp_sql;
+EXECUTE mp_upgrade;
+DEALLOCATE PREPARE mp_upgrade;
+SET @mp_sql=IF(EXISTS(SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND TABLE_NAME='marketplace_bookings' AND CONSTRAINT_NAME='marketplace_booking_site_fk'),'SELECT 1','ALTER TABLE marketplace_bookings ADD CONSTRAINT marketplace_booking_site_fk FOREIGN KEY (site_id) REFERENCES sites(id)');
+PREPARE mp_upgrade FROM @mp_sql;
+EXECUTE mp_upgrade;
+DEALLOCATE PREPARE mp_upgrade;
+SET @mp_sql=IF(EXISTS(SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND TABLE_NAME='marketplace_bookings' AND CONSTRAINT_NAME='marketplace_booking_asset_fk'),'SELECT 1','ALTER TABLE marketplace_bookings ADD CONSTRAINT marketplace_booking_asset_fk FOREIGN KEY (asset_id) REFERENCES assets(id)');
+PREPARE mp_upgrade FROM @mp_sql;
+EXECUTE mp_upgrade;
+DEALLOCATE PREPARE mp_upgrade;
+SET @mp_sql=IF(EXISTS(SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='marketplace_bookings' AND INDEX_NAME='marketplace_customer_history'),'SELECT 1','ALTER TABLE marketplace_bookings ADD INDEX marketplace_customer_history(customer_id,created_at)');
+PREPARE mp_upgrade FROM @mp_sql;
+EXECUTE mp_upgrade;
+DEALLOCATE PREPARE mp_upgrade;

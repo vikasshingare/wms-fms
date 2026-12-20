@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canTransition,quote,pin,positiveMoney,publicOffer,ADMIN_ROLES} from '../src/marketplace-domain.js';
+import {canTransition,quote,pin,positiveMoney,publicOffer,ADMIN_ROLES,marketplaceKind,merchantOwns} from '../src/marketplace-domain.js';
 test('marketplace money uses integer paise with server-side tax rounding',()=>{
  assert.deepEqual(quote({price_paise:10001,tax_bps:1800}),{base_paise:10001,tax_paise:1800,total_paise:11801,currency:'INR'});
  for(const invalid of [-1,0.01,Infinity,NaN,'100',null,100000001])assert.throws(()=>positiveMoney(invalid));
@@ -19,4 +19,16 @@ test('offer projection is a whitelist, including fields added to bookings in fut
 });
 test('marketplace administration does not inherit warehouse, customer or auditor writes',()=>{
  for(const role of ['WAREHOUSE_OPERATOR','WAREHOUSE_MANAGER','CUSTOMER_USER','FIELD_ENGINEER','AUDITOR','REGIONAL_MANAGER'])assert.equal(ADMIN_ROLES.includes(role),false);
+});
+test('customer roles are Merchant identities; a customer ID alone grants no Merchant role',()=>{
+ assert.equal(marketplaceKind({role:'customer'}),'MERCHANT');assert.equal(marketplaceKind({role:'CUSTOMER_ADMIN'}),'MERCHANT');
+ assert.equal(marketplaceKind({role:'FIELD_ENGINEER',customer_id:1}),'SERVICE_MAN');assert.equal(marketplaceKind({role:'AUDITOR',customer_id:1}),null);
+});
+test('booking access follows its saved customer organization, including after creator reassignment',()=>{
+ const b={merchant_id:1,customer_id:10};assert.equal(merchantOwns({id:2,role:'CUSTOMER_USER',customer_id:10},b),true);
+ assert.equal(merchantOwns({id:1,role:'CUSTOMER_USER',customer_id:20},b),false);assert.equal(merchantOwns({id:2,role:'FIELD_ENGINEER',customer_id:10},b),false);
+});
+test('unmapped historical bookings retain creator-only access without guessing an organization',()=>{
+ const b={merchant_id:1,customer_id:null};assert.equal(merchantOwns({id:1,role:'CUSTOMER_USER',customer_id:10},b),true);
+ assert.equal(merchantOwns({id:2,role:'CUSTOMER_USER',customer_id:10},b),false);assert.equal(merchantOwns({id:1,role:'CUSTOMER_USER',customer_id:null},b),false);
 });

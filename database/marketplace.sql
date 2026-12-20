@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS marketplace_services (
 );
 CREATE TABLE IF NOT EXISTS marketplace_bookings (
  id CHAR(36) PRIMARY KEY, reference VARCHAR(48) UNIQUE NOT NULL, merchant_id INT NOT NULL,
- professional_id INT NULL, service_id INT NOT NULL, service_name VARCHAR(180) NOT NULL,
+ professional_id INT NULL, customer_id INT NULL, site_id INT NULL, asset_id INT NULL,
+ service_id INT NOT NULL, service_name VARCHAR(180) NOT NULL,
  address VARCHAR(600) NOT NULL, city VARCHAR(100) NOT NULL, pincode CHAR(6) NOT NULL,
  scheduled_at DATETIME NOT NULL, status VARCHAR(40) NOT NULL DEFAULT 'SEARCHING',
  base_paise INT NOT NULL, tax_paise INT NOT NULL, total_paise INT NOT NULL,
@@ -24,7 +25,10 @@ CREATE TABLE IF NOT EXISTS marketplace_bookings (
  idempotency_key VARCHAR(120) NOT NULL, payload_hash CHAR(64) NOT NULL,
  completion_notes TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  UNIQUE KEY marketplace_request(merchant_id,idempotency_key),
- KEY marketplace_dispatch(status,scheduled_at), FOREIGN KEY(merchant_id) REFERENCES users(id),
+ KEY marketplace_dispatch(status,scheduled_at), KEY marketplace_customer_history(customer_id,created_at), FOREIGN KEY(merchant_id) REFERENCES users(id),
+ CONSTRAINT marketplace_booking_customer_fk FOREIGN KEY(customer_id) REFERENCES customers(id),
+ CONSTRAINT marketplace_booking_site_fk FOREIGN KEY(site_id) REFERENCES sites(id),
+ CONSTRAINT marketplace_booking_asset_fk FOREIGN KEY(asset_id) REFERENCES assets(id),
  FOREIGN KEY(professional_id) REFERENCES users(id), FOREIGN KEY(service_id) REFERENCES marketplace_services(id)
 );
 CREATE TABLE IF NOT EXISTS marketplace_offers (

@@ -1,0 +1,3 @@
+import React from 'react';
+import PagedRecords from './PagedRecords';
+export default function MerchantRecords({kind,context}){return <section className="market-panel"><h2>{kind==='requests'?'Existing service requests':'Merchant '+kind}</h2><p>Mapped to {context?.customer?.name}. These are your existing Service360 records.</p><PagedRecords key={kind} rows={context?.[kind]||[]} label={'Merchant '+kind} headers={['Code / Serial','Name / Service','Location / Status']} render={r=><tr key={r.id}><td>{r.code||r.serial}</td><td>{r.name||r.product_name||r.summary}</td><td>{kind==='sites'?`${r.address||''}, ${r.city||''} ${r.pincode||''}`:kind==='assets'?`${r.status} · ${r.location_name||''}`:`${r.status} · ${r.site_name||''}`}</td></tr>}/></section>}

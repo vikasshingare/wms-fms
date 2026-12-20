@@ -139,11 +139,11 @@ function Login({onLogin}){
    <div className="login-capabilities"><span><Truck/>Track Operations in Real-Time</span><span><ShieldCheck/>Ensure Security &amp; Compliance</span><span><Zap/>Boost Efficiency Together</span></div>
   </div><div className="login-story-footer">{APP_SUBTITLE}</div></section>
   <section className="login-form-wrap" aria-label="Sign in"><div className="login-form">
-   {import.meta.env.PROD&&<a className="text-button" href={IS_WMS?'/wms/downloads/WMS-1.4.0-rc.5.apk':'/service360/downloads/Service360-1.2.0.apk'}>Download {APP_NAME} Android app ↓</a>}<span className="login-glyph"><Layers3 size={25}/></span>
+   {import.meta.env.PROD&&<a className="text-button" href={IS_WMS?'/wms/downloads/WMS-1.4.0-rc.5.apk':'/service360/downloads/Service360-1.2.1.apk'}>Download {APP_NAME} Android app ↓</a>}<span className="login-glyph"><Layers3 size={25}/></span>
    <a className="text-button" href={OTHER_APP_URL}>Open {IS_WMS?'Service360':'WMS'} ↗</a><h2>Welcome to <span>{APP_NAME}</span></h2><p>Sign in to keep your operations moving.</p>
    <div className="login-role-tabs" role="group" aria-label="Choose portal">
     <button type="button" aria-pressed={role==='admin'} className={role==='admin'?'active':''} onClick={()=>setRole('admin')}><Warehouse size={17}/>Admin Portal</button>
-    {!IS_WMS&&<button type="button" aria-pressed={role==='customer'} className={role==='customer'?'active':''} onClick={()=>setRole('customer')}><Building2 size={17}/>Merchant</button>}
+    {!IS_WMS&&<button type="button" aria-pressed={role==='customer'} className={role==='customer'?'active':''} onClick={()=>setRole('customer')}><Building2 size={17}/>Merchant / Customer</button>}
    </div>
    {!IS_WMS&&<button className={'btn '+(role==='professional'?'primary':'secondary')} type="button" onClick={()=>setRole('professional')}><Wrench size={17}/>Service Man</button>}
    {!IS_WMS&&<details><summary>Create Merchant / Service Man account</summary><MarketplaceRegistration request={async(path,body)=>{const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json',...APP_HEADERS},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error);return j;}}/></details>}
