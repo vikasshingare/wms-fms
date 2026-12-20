@@ -29,3 +29,5 @@ Customer master → Customer user/login → Merchant access → existing site/br
 - SMS/OTP, payments and previously documented incomplete BRD features remain unchanged. No physical Android device test is claimed.
 
 [Service360 web](https://srv2091881.hstgr.cloud/service360/#marketplace) · [Android 1.2.1](https://srv2091881.hstgr.cloud/service360/downloads/Service360-1.2.1.apk)
+
+Live release 1.2.1: verified the existing customer credential through the actual production login API, automatic Merchant access, and matching customer organization. No duplicate user or password reset. Public HTTPS APK download SHA-256 matches the signed build. Emulator installation and login rendering observed; Android System UI showed a not-responding dialog, so authenticated native workflow remains unverified. Physical device testing remains pending. See service360-customer-mapping-release.json and the emulator screenshot for evidence.

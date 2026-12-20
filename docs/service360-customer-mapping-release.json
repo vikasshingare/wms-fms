@@ -1,0 +1,50 @@
+{
+  "version": "1.2.1",
+  "commit": "b975bf0",
+  "deployment": "/opt/service360/releases/merchant-customer-20261220T181923Z",
+  "apiHealthy": true,
+  "databaseConnected": true,
+  "existingCustomerLogin": {
+    "existingCustomerCredentialVerified": true,
+    "sameCustomerOrganizationVerified": true,
+    "automaticMerchantMappingVerified": true,
+    "duplicateUserCreated": false,
+    "passwordChanged": false,
+    "productionBookingCreated": false
+  },
+  "tests": {
+    "expoLint": "passed",
+    "marketplaceHttpMysql": 47,
+    "wmsRegression": 51,
+    "typeScript": "passed",
+    "mobile": 110,
+    "mobileWebExport": "passed",
+    "webBuilds": "passed",
+    "domain": 8
+  },
+  "apk": {
+    "file": "Service360-1.2.1.apk",
+    "package": "local.service360.field",
+    "version": "1.2.1",
+    "versionCode": 7,
+    "sha256": "10b1b0fced333aaf7af87ba8ef1958d5cbbdd17777f687758f3978252fc7dd5f",
+    "bytes": 123868135,
+    "certificate_sha256": "e8730eb4c35d4cbcf16024e2d3d7e342df8913cb1f749ef4256221974dea6002",
+    "signature_verified": true,
+    "zip_alignment_16k": true,
+    "native_libraries": 99,
+    "libraries_64bit_16k": 66,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86_64"
+    ],
+    "physicalAndroidTested": false
+  },
+  "publicHttpsDownloadHashVerifiedFromServer": true,
+  "android": {
+    "emulatorLoginScreenRendered": true,
+    "limitation": "Android System UI not responding dialog observed; native authenticated workflow and physical device testing remain pending.",
+    "installedVersion": "1.2.1"
+  }
+}
