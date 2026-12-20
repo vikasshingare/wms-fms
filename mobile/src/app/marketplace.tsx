@@ -12,7 +12,7 @@ export default function Marketplace(){
  const call=useCallback((path:string,body?:any)=>request('/marketplace'+path,token,body),[token]);
  const load=useCallback(async()=>{if(!token||IS_WMS)return;const p=await call('/me');setProfile(p);setServices(await call('/services'));if(p.account||p.admin)setBookings(await call('/bookings?page='+page));if(p.account?.account_type==='SERVICE_MAN'&&p.account.approval==='APPROVED'){setOffers(await call('/offers'));setEarnings(await call('/earnings'));}},[call,token,page]);
  useEffect(()=>{void Promise.resolve().then(load).catch((e:any)=>setError(e.message));const timer=setInterval(()=>load().catch(()=>{}),20000);return()=>clearInterval(timer)},[load]);
- const run=async(fn:()=>Promise<any>,refreshSelection=true)=>{if(busy)return;setBusy(true);setError('');try{await fn();await load();if(selected&&refreshSelection)setSelected(await call('/bookings/'+selected.id));}catch(e:any){setError(e.message)}finally{setBusy(false)}};
+ const run=async(fn:()=>Promise<any>,refreshSelection=true)=>{if(busy)return;setBusy(true);setError('');try{await fn();await load();if(selected&&refreshSelection){const detail=await call('/bookings/'+selected.id);setSelected((current:any)=>current?.id===selected.id?detail:current);}}catch(e:any){setError(e.message)}finally{setBusy(false)}};
  if(IS_WMS||!token)return <Redirect href="/login"/>;
  const merchant=profile?.account?.account_type==='MERCHANT',professional=profile?.account?.account_type==='SERVICE_MAN',approved=profile?.account?.approval==='APPROVED';
  const change=(key:string,value:any)=>{setForm(f=>({...f,[key]:value}));setQuote(null);id.current=null};
