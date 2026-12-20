@@ -1,5 +1,5 @@
 {
-  "passed": 28,
+  "passed": 30,
   "cases": [
     "isolated candidate API starts",
     "existing engineer enrols without duplicate login and cannot choose a customer role",
@@ -26,6 +26,8 @@
     "merchant can cancel unstarted work",
     "operations summary reconciles persisted bookings and complaints",
     "complaints resolution audited",
+    "catalogue price changes require a fresh merchant quote",
+    "catalogue changes preserve historical booking price snapshots",
     "WMS sessions cannot access marketplace, including without an app header",
     "audit timeline includes assignment and additional-work decision",
     "production users unchanged"
