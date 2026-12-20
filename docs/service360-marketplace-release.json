@@ -1,0 +1,63 @@
+{
+  "file": "Service360-1.2.0.apk",
+  "package": "local.service360.field",
+  "version": "1.2.0",
+  "versionCode": 6,
+  "sha256": "211a96b49fd079683278bb047f90c87a7f5424964ca917c820d0fe01cc9c5738",
+  "bytes": 123863167,
+  "certificate_sha256": "e8730eb4c35d4cbcf16024e2d3d7e342df8913cb1f749ef4256221974dea6002",
+  "signature_verified": true,
+  "zip_alignment_16k": true,
+  "native_libraries": 99,
+  "libraries_64bit_16k": 66,
+  "abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86_64"
+  ],
+  "physicalAndroidTested": false,
+  "sourceCommit": "26e18d744fe277736858b5dea9f8bf9ae4fd7343",
+  "web": "https://srv2091881.hstgr.cloud/service360/#marketplace",
+  "apk": "https://srv2091881.hstgr.cloud/service360/downloads/Service360-1.2.0.apk",
+  "release": "/opt/service360/releases/marketplace-20261220T173346Z",
+  "checks": {
+    "marketplaceHttp": 32,
+    "marketplaceDomain": 5,
+    "mobileRegression": 110,
+    "wmsHttpRegression": 51,
+    "typeScript": "PASS",
+    "expoLint": "PASS",
+    "service360WebBuild": "PASS",
+    "wmsCompatibilityBuild": "PASS",
+    "webRoleAndRegistrationSmoke": "PASS",
+    "liveApiHealth": "PASS",
+    "unconfiguredSmsGate": "PASS",
+    "wmsScopeGate": "PASS",
+    "productionRecordCountsUnchanged": true,
+    "fullPublicApkChecksum": "PASS"
+  },
+  "emulator": {
+    "name": "Service360_WMS_Test_API34",
+    "android": "14",
+    "install": "PASS",
+    "launch": "PASS",
+    "merchantInitiallySelected": "PASS",
+    "serviceManSelection": "PASS",
+    "registrationFields": "PASS",
+    "statusBarContrast": "PASS",
+    "appRuntimeErrorsObserved": false,
+    "registrationSubmittedToProduction": false,
+    "note": "Initial emulator System UI ANR recovered after Wait. Service360 remained running and controls responded."
+  },
+  "localDatabase": {
+    "migrationApplied": false,
+    "reason": "Configured local MySQL port 3307 was not running. Live additive migration succeeded after backup."
+  },
+  "publicDownload": {
+    "url": "https://srv2091881.hstgr.cloud/service360/downloads/Service360-1.2.0.apk",
+    "bytes": 123863167,
+    "sha256": "211a96b49fd079683278bb047f90c87a7f5424964ca917c820d0fe01cc9c5738",
+    "fullPublicDownloadVerified": true,
+    "method": "HTTPS ranges resumed with 1 MB requests"
+  }
+}

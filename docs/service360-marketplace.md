@@ -64,7 +64,21 @@ Local Windows CNG uses `node --require ./tools/windows-expo-glob.cjs .../expo/bi
 - Real HTTP/MySQL disposable-schema probe: **32 passed**, including registration approval gating, immutable server pricing, idempotency/conflicts, private address projection, ownership, concurrent acceptance, locked current commission snapshots, simultaneous two-job capacity enforcement, additional-work approval/replay, rescheduling, cancellation, operations permissions/capacity, complaints, audit and WMS-token isolation without headers. Production user counts were unchanged by the test.
 - Additional real WMS HTTP/MySQL regression probe against the candidate server source: **51 passed**, covering master validation, direct product mapping, bins/capacity, warehouse authorization and historical records; test database cleanup completed and production counts remained unchanged.
 - Marketplace domain unit tests: **5 passed**.
-- TypeScript, Expo lint, Service360 web build and WMS web compatibility build are required release checks.
+- TypeScript, Expo lint, Service360 web build, WMS web compatibility build and final mobile web export: **passed**.
+- Signed Android APK installed and launched on the existing **Android 14 emulator**. Merchant/Service Man selection, registration field rendering and status-bar contrast were checked. No app runtime error was observed. A boot-time emulator System UI ANR recovered after Wait. No registration was submitted to production.
+- Live API/database health, SMS-unconfigured response and WMS application-scope denial passed. The complete APK was downloaded over public HTTPS and its SHA256 matched the signed local file. Initial large parallel transfers timed out; resuming with smaller ranges completed verification.
+- Local MySQL on port 3307 was stopped, so its migration could not run. The APK uses the successfully migrated live API.
 - No physical Android phone is connected. Android installation, touchscreen, camera, GPS, push, SMS and payment-provider tests must be reported as pending unless actually performed.
 
 Repeat backend checks with `tools/verify-marketplace-http.mjs` on the deployment host against an explicitly staged candidate. It creates a disposable schema/user, uses real bcrypt/JWT/HTTP and drops the test schema/user in `finally`. Test participant names and bookings are software test fixtures confined to that schema.
+
+## Release links and emulator evidence
+
+- [Service360 web](https://srv2091881.hstgr.cloud/service360/#marketplace)
+- [Service360 1.2.0 Android APK](https://srv2091881.hstgr.cloud/service360/downloads/Service360-1.2.0.apk)
+- [Release verification](service360-marketplace-release.json)
+- APK SHA256: `211a96b49fd079683278bb047f90c87a7f5424964ca917c820d0fe01cc9c5738`
+
+![Merchant and Service Man login on Android 14](service360-marketplace-evidence/android-login.png)
+
+![Service Man registration fields on Android 14](service360-marketplace-evidence/android-registration.png)
