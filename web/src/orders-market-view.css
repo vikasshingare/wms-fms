@@ -1,0 +1,2 @@
+.work-orders-shell.market-view .summary-strip{display:none}
+.work-orders-shell.market-view .main-content>.panel:not(:has(.marketplace)){display:none}

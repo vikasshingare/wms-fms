@@ -12,6 +12,7 @@ import React, {useState,useEffect,useMemo,useCallback,useRef} from 'react';
 import {Activity,ArrowDownLeft,ArrowDownToLine,ArrowRight,ArrowUpRight,ArrowUpDown,BarChart3,Bell,Box,Boxes,Building2,CalendarDays,Check,CheckCheck,CheckCircle2,ChevronDown,ChevronRight,ClipboardCheck,ClipboardList,Clock3,Download,ExternalLink,Eye,EyeOff,Filter,HelpCircle,History,Home,Layers3,LayoutDashboard,LifeBuoy,LoaderCircle,LockKeyhole,LogOut,Mail,MapPin,Menu,MoreHorizontal,Package,PackageCheck,PackageOpen,Plus,RefreshCw,ScanLine,Search,Send,Settings2,ShieldCheck,SlidersHorizontal,Smartphone,Sparkles,Truck,User,Users,Warehouse,Wrench,X,XCircle,Zap} from 'lucide-react';
 import './reports-analytics.css';
 import './activity-audit.css';
+import './orders-market-view.css';
 import './unified-marketplace.css';
 import './workspace-settings.css';
 
@@ -61,7 +62,7 @@ export default function App(){
  useEffect(()=>{if(!token||!['orders','requests','dispatch'].includes(page))return;const timer=setInterval(refresh,15000);return()=>clearInterval(timer)},[token,page,refresh]);
  useEffect(()=>{if(page==='users'&&superAdmin)loadUsers()},[page,superAdmin,loadUsers]);
  useEffect(()=>{if(toast){const timer=setTimeout(()=>setToast(null),5000);return()=>clearTimeout(timer)}},[toast]);
- useEffect(()=>{const handler=e=>{const label=e.target?.textContent?.trim().toLowerCase();const tab={bookings:'bookings',catalogue:'catalogue',accounts:'accounts'}[label];if(tab)window.dispatchEvent(new CustomEvent('service360-market-tab',{detail:tab}))};document.addEventListener('click',handler);return()=>document.removeEventListener('click',handler)},[]);
+ useEffect(()=>{const handler=e=>{const label=e.target?.textContent?.trim().toLowerCase();const tab={bookings:'bookings',catalogue:'catalogue',accounts:'accounts'}[label];if(tab){document.querySelector('.work-orders-shell')?.classList.add('market-view');window.dispatchEvent(new CustomEvent('service360-market-tab',{detail:tab}))}else if(['all records','work orders','service requests'].includes(label)){document.querySelector('.work-orders-shell')?.classList.remove('market-view')}};document.addEventListener('click',handler);return()=>document.removeEventListener('click',handler)},[]);
  const [selectedEngineer,setSelectedEngineer]=useState(null);
  const [outboundId,setOutboundId]=useState(null);
  const openOutbound=(page,id=null)=>{setOutboundId(id);navigate(page)};
