@@ -15,6 +15,13 @@ export async function createWork(c,user,b){
  const due=new Date(scheduled.getTime()+site.sla_hours*3600000);
  const code=`WO-${Date.now().toString().slice(-9)}-${randomBytes(5).toString('hex').toUpperCase()}`;
  const row=await query('INSERT INTO work_orders(code,type,status,priority,summary,description,customer_id,site_id,asset_id,product_id,scheduled_at,due_at,checklist,evidence) VALUES (?,?,\'CREATED\',?,?,?,?,?,?,?,?,?,JSON_ARRAY(),JSON_ARRAY())',[code,b.type,priority,required(b.summary,'Summary').slice(0,200),b.description||'',site.customer_id,site.id,b.asset_id||null,b.product_id||null,scheduled.toISOString().slice(0,19).replace('T',' '),due.toISOString().slice(0,19).replace('T',' ')],c);
+ // Customer-created requests enter the shared dispatch queue immediately. Pick the
+ // least-loaded field engineer so the request is visible to an FSE without waiting
+ // for a second manual conversion step; operations can still reassign it.
+ if(user.role==='customer'){
+  const [engineer]=await query("SELECT u.id FROM users u LEFT JOIN work_orders active ON active.engineer_id=u.id AND active.status NOT IN ('COMPLETED','CLOSED','CANCELLED') WHERE u.role IN ('engineer','FIELD_ENGINEER') GROUP BY u.id ORDER BY COUNT(active.id),u.id LIMIT 1",[],c);
+  if(engineer){await query("UPDATE work_orders SET engineer_id=?,status='ASSIGNED',version=version+1 WHERE id=?",[engineer.id,row.insertId],c);await audit(c,user,'work_order',row.insertId,'AUTO_ASSIGNED',`${code} · automatically assigned to field engineer ${engineer.id}`);}
+ }
  await audit(c,user,'work_order',row.insertId,'CREATED',`${code} · ${b.type} request created`);return getWork(row.insertId,user,c);
 }
 export async function assignWork(c,user,id,b){
