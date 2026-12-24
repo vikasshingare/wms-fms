@@ -17,7 +17,7 @@ export async function participantAccount(user,c,lock=false){
  return {...stored,service_ids:decode(stored.service_ids,[]),pincodes:decode(stored.pincodes,[]),derived_from_customer:false,...(customer?{customer_id:customer.id,customer_code:customer.code,customer_name:customer.name,business_name:customer.name,phone:customer.phone||stored.phone||''}:{})};
 }
 
-export const bookingSelect=`SELECT b.*,c.name customer_name,c.code customer_code,s.name site_name,s.code site_code,a.serial asset_serial FROM marketplace_bookings b LEFT JOIN customers c ON c.id=b.customer_id LEFT JOIN sites s ON s.id=b.site_id AND s.customer_id=b.customer_id LEFT JOIN assets a ON a.id=b.asset_id AND a.customer_id=b.customer_id`;
+export const bookingSelect=`SELECT b.*,c.name customer_name,c.code customer_code,s.name site_name,s.code site_code,a.serial asset_serial,wo.code work_order_code,wo.status work_order_status,wo.engineer_id work_order_engineer_id FROM marketplace_bookings b LEFT JOIN customers c ON c.id=b.customer_id LEFT JOIN sites s ON s.id=b.site_id AND s.customer_id=b.customer_id LEFT JOIN assets a ON a.id=b.asset_id AND a.customer_id=b.customer_id LEFT JOIN work_orders wo ON wo.id=b.work_order_id`;
 export function customerBookingWhere(user,alias='b'){return {sql:`(${alias}.customer_id=? OR (${alias}.customer_id IS NULL AND ${alias}.merchant_id=?))`,args:[user.customer_id,user.id]};}
 export async function bookingResource(user,body,c){
  let site=null,asset=null;const customer=Number(user.customer_id);
