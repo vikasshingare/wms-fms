@@ -13,7 +13,8 @@ export async function createWork(c,user,b){
  if(b.product_id&&!((await query('SELECT id FROM products WHERE id=?',[int(b.product_id,'Product')],c)).length))fail('Product not found');
  const scheduled=b.scheduled_at?new Date(b.scheduled_at):new Date();if(Number.isNaN(scheduled.getTime()))fail('Invalid schedule date');
  const due=new Date(scheduled.getTime()+site.sla_hours*3600000);
- const code=`WO-${Date.now().toString().slice(-9)}-${randomBytes(5).toString('hex').toUpperCase()}`;
+ const referencePrefix=user.role==='customer'?'SR':'WO';
+ const code=`${referencePrefix}-${Date.now().toString().slice(-9)}-${randomBytes(5).toString('hex').toUpperCase()}`;
  const row=await query('INSERT INTO work_orders(code,type,status,priority,summary,description,customer_id,site_id,asset_id,product_id,scheduled_at,due_at,checklist,evidence) VALUES (?,?,\'CREATED\',?,?,?,?,?,?,?,?,?,JSON_ARRAY(),JSON_ARRAY())',[code,b.type,priority,required(b.summary,'Summary').slice(0,200),b.description||'',site.customer_id,site.id,b.asset_id||null,b.product_id||null,scheduled.toISOString().slice(0,19).replace('T',' '),due.toISOString().slice(0,19).replace('T',' ')],c);
  // Customer-created requests enter the shared dispatch queue immediately. Pick the
  // least-loaded field engineer so the request is visible to an FSE without waiting
