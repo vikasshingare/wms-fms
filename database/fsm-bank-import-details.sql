@@ -1,0 +1,2 @@
+SET @sql=IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='fsm_ticket_links' AND COLUMN_NAME='import_details'),'SELECT 1','ALTER TABLE fsm_ticket_links ADD COLUMN import_details JSON NULL');
+PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;

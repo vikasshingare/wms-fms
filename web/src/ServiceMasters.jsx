@@ -9,7 +9,7 @@ import './service-masters.css';
 const tabs=[['BANKS','Banks'],['COUNTRIES','Countries'],['STATES','States'],['CITIES','Cities'],['BRANCHES','Branches / addresses'],['REFERENCES','Service masters'],['TERMINALS','PIN / TID mapping'],['IMPORT','Bank file import'],['TICKETS','Bank tickets'],['FSE','FSE'],['USERS','Users / roles']];
 const labels={REGION:'Region',RE_LOCATION:'RE location',STATUS:'Service-call status',REMARK:'Remark',MACHINE_TYPE:'Machine type',SERVICE_PROVIDER:'Data service provider',MODEL:'Model',CLIENT:'Client',REPAIR_CENTRE:'Repair centre',VENDOR:'Vendor',ACCESSORY:'Accessory',PAPER_ROLL:'Paper roll'};
 const roles=['SUPER_ADMIN','SYSTEM_ADMIN','HO_OPERATIONS','WAREHOUSE_MANAGER','WAREHOUSE_OPERATOR','REGIONAL_MANAGER','COORDINATOR','REGIONAL_STOCK_MANAGER','FIELD_ENGINEER','CUSTOMER_ADMIN','CUSTOMER_USER','AUDITOR','REPAIR_TECHNICIAN'];
-const importColumns=['bank_ticket_no','tid','branch_code','service_type','summary','priority','scheduled_at','product_code','remark_code','description'];
+const importColumns=['bank_ticket_no','priority','docket_no','region','sub_region','city','call_type','pincode','fse_code','merchant_name','address','bank','problem_summary','problem_details','rev','mid','tid','phone','ageing','target_date','branch_code','service_type','summary','scheduled_at','product_code','remark_code','description'];
 const empty={banks:[],customers:[],states:[],cities:[],branches:[],references:[],terminals:[],batches:[],fse:[],masterKinds:[],workflowStates:[],serviceTypes:[]};
 const has=(user,p)=>user?.permissions?.some(v=>v==='*'||v===p);
 const Field=({label,children,required=false})=><label className="field"><span>{label}{required&&<em className="required-indicator"> *</em>}</span>{children}</label>;

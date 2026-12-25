@@ -13,7 +13,7 @@ export const fsmSchema=[
 
 export async function migrateFsm(c){
  for(const sql of fsmSchema)await query(sql,[],c);
- const columns={service_states:{gst_code:'VARCHAR(2) NULL'},customers:{organization_type:"VARCHAR(20) NOT NULL DEFAULT 'CUSTOMER'"},sites:{state_id:'INT NULL',city_id:'INT NULL',branch_code:'VARCHAR(60) NULL',pincode:'VARCHAR(6) NULL',region_id:'INT NULL',client_id:'INT NULL',active:'BOOLEAN NOT NULL DEFAULT TRUE'},fsm_ticket_links:{device_confirmed_at:'DATETIME NULL',device_confirmed_by:'INT NULL',confirmed_asset_id:'INT NULL'}};
+ const columns={service_states:{gst_code:'VARCHAR(2) NULL'},customers:{organization_type:"VARCHAR(20) NOT NULL DEFAULT 'CUSTOMER'"},sites:{state_id:'INT NULL',city_id:'INT NULL',branch_code:'VARCHAR(60) NULL',pincode:'VARCHAR(6) NULL',region_id:'INT NULL',client_id:'INT NULL',active:'BOOLEAN NOT NULL DEFAULT TRUE'},fsm_ticket_links:{device_confirmed_at:'DATETIME NULL',device_confirmed_by:'INT NULL',confirmed_asset_id:'INT NULL',import_details:'JSON NULL'}};
  for(const [table,fields] of Object.entries(columns)){
   const existing=await query('SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?',[table],c);
   const names=new Set(existing.map(r=>r.COLUMN_NAME));
