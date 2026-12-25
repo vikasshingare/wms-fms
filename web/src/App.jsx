@@ -197,7 +197,7 @@ function OperationModal({modal,setModal,data,customer,call,mutate,notify}){
  const set=(key,value)=>setValues(v=>({...v,[key]:value}));
  const close=()=>!busy&&setModal(null);
  useEffect(()=>{const handler=e=>{if(e.key==='Escape'&&!busy)setModal(null)};document.addEventListener('keydown',handler);return()=>document.removeEventListener('keydown',handler)},[busy,setModal]);
- useEffect(()=>{if(kind==='asset-history')call(`/assets/${encodeURIComponent(r.serial)}/history`).then(setDetail).catch(e=>setError(e.message));if(kind==='order-detail')call(`/work-orders/${r.id}`).then(async w=>{const evidence=await Promise.all(arr(w.evidence).map(async e=>e.url?e:await call(`/evidence/${e.id}`)));setDetail({...w,evidence})}).catch(e=>setError(e.message))},[kind,r.id]);
+ useEffect(()=>{if(kind==='asset-history')call(`/assets/${encodeURIComponent(r.serial)}/history`).then(setDetail).catch(e=>setError(e.message));if(kind==='order-detail'){if(String(r.id).startsWith('marketplace-'))setDetail(r);else call(`/work-orders/${r.id}`).then(async w=>{const evidence=await Promise.all(arr(w.evidence).map(async e=>e.url?e:await call(`/evidence/${e.id}`)));setDetail({...w,evidence})}).catch(e=>setError(e.message))}},[kind,r.id]);
  const selectedCarton=data.cartons.find(c=>c.id===Number(values.carton_id));
  const selectedProduct=data.products.find(p=>p.id===Number(values.product_id));
  const asnCartons=data.cartons.filter(c=>c.asn_id===r.id&&c.type==='MASTER_CARTON');
