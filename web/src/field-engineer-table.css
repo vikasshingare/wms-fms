@@ -5,3 +5,5 @@
 .field-engineers-shell .engineer-map-panel{max-height:380px;overflow:hidden}.engineer-view-toolbar{position:sticky;top:0;z-index:2;background:#f8f7ff;padding:12px 0}.engineer-view-toolbar .table-search{min-width:300px}
 
 .engineer-view-tabs{display:flex;gap:8px;margin:0 0 16px}.engineer-view-tabs button{border:1px solid #ddd;border-radius:9px;background:#fff;padding:10px 16px;color:#51428f;font-weight:600}.engineer-view-tabs button.active{background:#6437e8;color:#fff}
+
+.engineer-detail-modal .modal-footer .btn:not(.secondary){background:linear-gradient(110deg,#6437e8,#7b4df1);color:#fff;border:0;box-shadow:0 6px 16px #6437e833}.engineer-detail-modal .modal-footer .btn:not(.secondary):hover{filter:brightness(1.06);transform:translateY(-1px)}
