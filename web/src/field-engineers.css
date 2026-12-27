@@ -95,7 +95,7 @@
 }
 
 .field-engineers-shell .engineer-map {
-  height: clamp(300px, 38vw, 440px);
+  height: clamp(240px, 25vw, 300px);
   border-top: 1px solid var(--field-border);
   background: #eeedf7;
 }
@@ -372,7 +372,7 @@
   .field-engineers-shell .engineer-grid { grid-template-columns: minmax(0, 1fr); }
   .field-engineers-shell .engineer-map-panel .section-head { gap: 12px; flex-wrap: wrap; }
   .field-engineers-shell .engineer-map-panel .section-head > button { min-height: 36px; }
-  .field-engineers-shell .engineer-map { height: 300px; }
+  .field-engineers-shell .engineer-map { height: 240px; }
   .field-engineers-shell .engineer-card { padding: 18px; }
   .field-engineers-shell .page-footer { justify-content: flex-start; }
   .field-engineers-shell .page-footer > span { width: 100%; }

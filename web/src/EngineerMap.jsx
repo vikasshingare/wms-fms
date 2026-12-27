@@ -55,7 +55,7 @@ export default function EngineerMap({engineers,orders,selectedId,onSelect}){
 
  return <section className="panel engineer-map-panel">
   <div className="section-head"><div><h2>Field engineer locations</h2>
-   <p>Select an engineer or a map pin to see their area.</p></div>
+   <p>Select an engineer or a map pin to see their area. {points.filter(point=>point.position).length} of {points.length} engineers currently have a mapped location.</p></div>
    {selected&&<button className="btn secondary" onClick={()=>onSelect(null)}>Show all engineers</button>}
   </div>
   {selected&&<div className="engineer-map-summary" aria-live="polite">
